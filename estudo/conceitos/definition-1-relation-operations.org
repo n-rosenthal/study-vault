@@ -1,0 +1,113 @@
+:PROPERTIES:
+:ID:       definition--algebra--relation-ops-1
+:END:
+#+TITLE: (definition-2) Operações e Propriedades de Relações
+#+DATE: [2026-11-28 sáb]
+#+DESCRIPTION: Definição de relação identidade, relação inversa, composição de relações e propriedades de endorrelações
+#+STATUS: semente
+#+NOTE_TYPE: conceito
+#+FILETAGS: :definition:publish:algebra:conceito:
+
+* Definição
+:PROPERTIES:
+:ID:       definition--algebra--relation-ops-1-ext
+:CUSTOM_ID: def-ext
+:ROLE:     definition
+:END:
+
+#+ATTR_HTML: :id definition--algebra--relation-ops-1-ext :class semantic-block definition
+#+begin_definition
+Sejam \( \dot{r} \subseteq A \times B \) e \( \dot{s} \subseteq B \times C \) duas [[id:definition--algebra--binary-relation-1][relações binárias]]:
+- A *relação identidade* \( \mathrm{id}_A \subseteq A \times A \) relaciona cada elemento de \( A \) apenas consigo mesmo.
+- A *relação inversa* (ou *transposta*) \( \dot{r}^{-1} \subseteq B \times A \) contém os pares \( (b, a) \) tais que \( (a, b) \in \dot{r} \).
+- A *composição* \( \dot{s} \circ \dot{r} \subseteq A \times C \) relaciona \( a \in A \) com \( c \in C \) quando existe algum intermediário \( b \in B \) tal que \( a \mathrel{\dot{r}} b \) e \( b \mathrel{\dot{s}} c \).
+Uma endorrelação \( \dot{r} \subseteq A \times A \) é dita *reflexiva*, *simétrica*, *antissimétrica* ou *transitiva* conforme satisfaça os axiomas estruturais abaixo.
+#+end_definition
+
+* Formalização
+:PROPERTIES:
+:ID:       definition--algebra--relation-ops-1-form
+:CUSTOM_ID: def-form
+:ROLE:     formalization
+:END:
+
+#+ATTR_HTML: :id definition--algebra--relation-ops-1-form :class semantic-block formalization
+#+begin_formalization
+\begin{aligned}
+\text{Identidade:} &\quad \mathrm{id}_A := \{ (a, a) \mid a \in A \} \\
+\text{Inversa:} &\quad \dot{r}^{-1} := \{ (b, a) \in B \times A \mid (a, b) \in \dot{r} \} \\
+\text{Composição:} &\quad \dot{s} \circ \dot{r} := \{ (a, c) \in A \times C \mid \exists b \in B,\; (a, b) \in \dot{r} \;\land\; (b, c) \in \dot{s} \} \\
+\text{Reflexiva:} &\quad \forall a \in A,\; (a, a) \in \dot{r} \iff \mathrm{id}_A \subseteq \dot{r} \\
+\text{Simétrica:} &\quad \forall a, b \in A,\; ((a, b) \in \dot{r} \implies (b, a) \in \dot{r}) \iff \dot{r} = \dot{r}^{-1} \\
+\text{Antissimétrica:} &\quad \forall a, b \in A,\; ((a, b) \in \dot{r} \;\land\; (b, a) \in \dot{r} \implies a = b) \iff \dot{r} \cap \dot{r}^{-1} \subseteq \mathrm{id}_A \\
+\text{Transitiva:} &\quad \forall a, b, c \in A,\; ((a, b) \in \dot{r} \;\land\; (b, c) \in \dot{r} \implies (a, c) \in \dot{r}) \iff \dot{r} \circ \dot{r} \subseteq \dot{r}
+\end{aligned}
+#+end_formalization
+
+* Realização
+:PROPERTIES:
+:ID:       definition--algebra--relation-ops-1-lean
+:CUSTOM_ID: def-lean
+:ROLE:     realization
+:LANG:     lean4
+:END:
+
+#+ATTR_HTML: :id definition--algebra--relation-ops-1-lean
+#+begin_src lean4 :tangle lean/StrangeAlgebras/Definitions/RelationOps1.lean
+import StrangeAlgebras.Definitions.BinaryRelation1
+
+namespace StrangeAlgebras.Definitions
+
+namespace BinaryRelation
+
+/-- Relação Identidade `id_A` sobre o tipo A -/
+def id (A : Type u) : BinaryRelation A A where
+  mem pair := pair.1 = pair.2
+
+/-- Relação Inversa `r⁻¹ : BinaryRelation B A` -/
+def inv {A : Type u} {B : Type v} (r : BinaryRelation A B) : BinaryRelation B A where
+  mem pair := r.mem (pair.2, pair.1)
+
+postfix:max "⁻¹ᵣ" => inv
+
+/-- Composição de relações `s ∘ᵣ r : BinaryRelation A C` -/
+def comp {A : Type u} {B : Type v} {C : Type w}
+    (s : BinaryRelation B C) (r : BinaryRelation A B) : BinaryRelation A C where
+  mem pair := ∃ b : B, r.mem (pair.1, b) ∧ s.mem (b, pair.2)
+
+infixr:80 " ∘ᵣ " => comp
+
+/-- Propriedades estruturais de endorrelações `r : BinaryRelation A A` -/
+def IsReflexive {A : Type u} (r : BinaryRelation A A) : Prop :=
+  ∀ a : A, r.mem (a, a)
+
+def IsSymmetric {A : Type u} (r : BinaryRelation A A) : Prop :=
+  ∀ {a b : A}, r.mem (a, b) → r.mem (b, a)
+
+def IsAntisymmetric {A : Type u} (r : BinaryRelation A A) : Prop :=
+  ∀ {a b : A}, r.mem (a, b) → r.mem (b, a) → a = b
+
+def IsTransitive {A : Type u} (r : BinaryRelation A A) : Prop :=
+  ∀ {a b c : A}, r.mem (a, b) → r.mem (b, c) → r.mem (a, c)
+
+/-- Involução da inversa: `(r⁻¹)⁻¹ = r` -/
+theorem inv_inv {A : Type u} {B : Type v} (r : BinaryRelation A B) :
+    (r⁻¹ᵣ)⁻¹ᵣ = r := by
+  apply ext
+  intro a b
+  exact Iff.rfl
+
+/-- Contravariância da inversa na composição: `(s ∘ r)⁻¹ = r⁻¹ ∘ s⁻¹` -/
+theorem inv_comp {A : Type u} {B : Type v} {C : Type w}
+    (s : BinaryRelation B C) (r : BinaryRelation A B) :
+    (s ∘ᵣ r)⁻¹ᵣ = (r⁻¹ᵣ ∘ᵣ s⁻¹ᵣ) := by
+  apply ext
+  intro c a
+  constructor
+  · rintro ⟨b, hab, hbc⟩
+    exact ⟨b, hbc, hab⟩
+  · rintro ⟨b, hbc, hab⟩
+    exact ⟨b, hab, hbc⟩
+
+end BinaryRelation
+end StrangeAlgebras.Definitions

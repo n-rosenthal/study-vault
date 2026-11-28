@@ -1,0 +1,103 @@
+:PROPERTIES:
+:ID:       definition--algebra--set-1
+:END:
+#+TITLE: (definition-1) Conjunto
+#+DATE: [2026-11-28 sáb]
+#+DESCRIPTION: Definição de conjunto, relação de pertinência, extensionalidade e subconjuntos
+#+STATUS: semente
+#+NOTE_TYPE: conceito
+#+FILETAGS: :definition:publish:algebra:conceito:
+
+* Definição
+:PROPERTIES:
+:ID:       definition--algebra--set-1-ext
+:CUSTOM_ID: def-ext
+:ROLE:     definition
+:END:
+
+#+ATTR_HTML: :id definition--algebra--set-1-ext :class semantic-block definition
+#+begin_definition
+Um *conjunto* \( A \) é uma /coleção bem-definida de objetos/, denominados *elementos* \( a \) de \( A \).
+Quando \( a \) pertence à coleção \( A \), escrevemos \( a \in A \); caso contrário, escrevemos \( a \notin A \).
+Dois conjuntos \( A \) e \( B \) são idênticos (\( A = B \)) se, e somente se, possuem exatamente os mesmos elementos.
+#+end_definition
+
+* Formalização
+:PROPERTIES:
+:ID:       definition--algebra--set-1-form
+:CUSTOM_ID: def-form
+:ROLE:     formalization
+:END:
+
+#+ATTR_HTML: :id definition--algebra--set-1-form :class semantic-block formalization
+#+begin_formalization
+\begin{aligned}
+\text{Tipo:} &\quad A : \mathbf{Set} \\
+\text{Pertinência:} &\quad (a \in A) : \mathbf{Prop} \quad (\text{negação: } a \notin A :\iff \neg(a \in A)) \\
+\text{Extensionalidade:} &\quad A = B \iff \forall x,\; (x \in A \iff x \in B) \\
+\text{Inclusão:} &\quad A \subseteq B :\iff \forall x,\; (x \in A \implies x \in B) \\
+\text{Compreensão:} &\quad \{ x \in A \mid P(x) \} \subseteq A \quad \text{para } P : A \to \mathbf{Prop}
+\end{aligned}
+#+end_formalization
+
+* Realização
+:PROPERTIES:
+:ID:       definition--algebra--set-1-lean
+:CUSTOM_ID: def-lean
+:ROLE:     realization
+:LANG:     lean4
+:END:
+
+#+ATTR_HTML: :id definition--algebra--set-1-lean
+#+begin_src lean4 :tangle lean/StrangeAlgebras/Definitions/Set1.lean
+namespace StrangeAlgebras.Definitions
+
+/-- Realização em Teoria de Tipos de um subconjunto de um universo α
+    como predicado característico `mem : α → Prop`. -/
+structure Set (α : Type u) where
+  mem : α → Prop
+
+namespace Set
+
+/-- Pertinência `a ∈ S` -/
+def Mem {α : Type u} (a : α) (S : Set α) : Prop :=
+  S.mem a
+
+infix:50 " ∈ₛ " => Mem
+
+/-- Não-pertinência `a ∉ S` -/
+def NotMem {α : Type u} (a : α) (S : Set α) : Prop :=
+  ¬(a ∈ₛ S)
+
+infix:50 " ∉ₛ " => NotMem
+
+/-- Inclusão de conjuntos `A ⊆ B` -/
+def Subset {α : Type u} (A B : Set α) : Prop :=
+  ∀ x : α, x ∈ₛ A → x ∈ₛ B
+
+infix:50 " ⊆ₛ " => Subset
+
+/-- Compreensão `{ x : α | P x }` -/
+def sep {α : Type u} (P : α → Prop) : Set α where
+  mem := P
+
+/-- Axioma da Extensionalidade: A = B ↔ ∀ x, x ∈ A ↔ x ∈ B -/
+@[ext]
+theorem ext {α : Type u} {A B : Set α}
+    (h : ∀ x : α, x ∈ₛ A ↔ x ∈ₛ B) : A = B := by
+  cases A with
+  | mk mA =>
+    cases B with
+    | mk mB =>
+      have hm : mA = mB := funext fun x => propext (h x)
+      subst hm
+      rfl
+
+/-- Antissimetria da inclusão: A ⊆ B → B ⊆ A → A = B -/
+theorem subset_antisymm {α : Type u} {A B : Set α}
+    (hAB : A ⊆ₛ B) (hBA : B ⊆ₛ A) : A = B :=
+  ext fun x => ⟨hAB x, hBA x⟩
+
+end Set
+end StrangeAlgebras.Definitions
+#+end_src
