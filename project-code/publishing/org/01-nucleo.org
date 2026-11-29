@@ -318,6 +318,9 @@ normalização para o nome canônico (PT). São listas associativas
     ("journal" . "diario")
     ("síntese" . "sintese")
     ("diário" . "diario")
+    ("definição" . "definicao")
+    ("formalização" . "formalizacao")
+    ("realização" . "realizacao")
     )
   "Nomes alternativos de #+NOTE_TYPE: e seu nome canônico.")
 
@@ -325,6 +328,9 @@ normalização para o nome canônico (PT). São listas associativas
   '(("seed" . "semente") ("growing" . "crescendo") ("mature" . "madura")
     ("evergreen" . "madura"))
   "Nomes alternativos de #+STATUS: e seu nome canônico.")
+
+(defconst nr/tipos-conceituais '("definicao" "formalizacao" "realizacao")
+  "Tipos do grafo de conceitos: enunciado, versão formal e implementação.")
 #+end_src
 
 As duas funções de normalização diferem num detalhe importante:

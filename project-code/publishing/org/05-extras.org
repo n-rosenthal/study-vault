@@ -55,6 +55,9 @@ e abre-o.
 (defconst nr/modelos
   '(
     ("conceito" :dir "estudo/conceitos/"  :status t   :corpo nr/--corpo-conceito)
+    ("definicao"    :dir "estudo/definicoes/"    :status t :corpo nr/--corpo-definicao)
+    ("formalizacao" :dir "estudo/formalizacoes/" :status t :corpo nr/--corpo-formalizacao)
+    ("realizacao"   :dir "estudo/realizacoes/"   :status t :corpo nr/--corpo-realizacao)
     ("estudo"   :dir "estudos/"           :status t   :corpo nr/--corpo-estudo)
     ("sintese"  :dir "sinteses/"          :status t   :corpo nr/--corpo-sintese)
     ("diario"   :dir "diario/"            :status nil :corpo nr/--corpo-diario)
@@ -72,6 +75,19 @@ síntese.
 #+begin_src emacs-lisp :tangle ../lisp/nr-template.el
 (defun nr/--corpo-conceito (_tags)
   (concat "* Definição\n\n* Intuição\n\n* Exemplos\n\n* Veja também\n"))
+
+(defun nr/--corpo-definicao (_tags)
+  (concat "#+begin_definicao\nEscreva aqui o enunciado em uma ou duas frases: "
+          "é o texto que aparece ao passar o mouse sobre o nome.\n#+end_definicao\n\n"
+          "* Notação\n\n* Exemplos\n\n* Veja também\n"))
+
+(defun nr/--corpo-formalizacao (_tags)
+  (concat "* Enunciado formal\n\n* Construção ou prova\n\n"
+          "* Correspondência com a definição\n"))
+
+(defun nr/--corpo-realizacao (_tags)
+  (concat "* Implementação\n\n* Como executar\n\n"
+          "* Correspondência com a definição\n"))
 
 (defun nr/--corpo-estudo (_tags)
   (concat "* Ideia central\n\n* Detalhes\n\n* Exemplos\n\n* Perguntas em aberto\n"))
@@ -168,15 +184,24 @@ hífens nas pontas.
   ficheiro já existe, só acrescenta. A hora é sempre a actual.
 
 #+begin_src emacs-lisp :tangle ../lisp/nr-template.el
+(defun nr/id-semantico (dominio conceito sufixo)
+  "Id no formato dominio--conceito--sufixo (ex.: algebra--set--def)."
+  (format "%s--%s--%s" (nr/--slug dominio) (nr/--slug conceito) sufixo))
+
 ;;;###autoload
-(defun nr/nova-nota (tipo titulo tags publicar)
-  "Cria uma nota nova (e a abre). Sem confirmação explícita, ela fica privada."
+(defun nr/nova-nota (tipo titulo tags publicar &optional id)
+  "Cria uma nota nova (e a abre). Sem confirmação explícita, ela fica privada.
+ID opcional (ex.: \"algebra--set--def\"); sem ele, um UUID."
   (interactive
-   (list (completing-read "Tipo: " (mapcar #'car nr/modelos) nil t nil nil "estudo")
-         (read-string "Título: ")
-         (split-string (read-string "Tags (separadas por espaço): ") " " t)
-         (y-or-n-p "Publicar no site? ")))
-  (find-file (nr/criar-nota tipo titulo :tags tags :publicar publicar)))
+   (let* ((tipo (completing-read "Tipo: " (mapcar #'car nr/modelos) nil t nil nil "estudo"))
+          (titulo (read-string "Título: "))
+          (tags (split-string (read-string "Tags (separadas por espaço): ") " " t))
+          (publicar (y-or-n-p "Publicar no site? "))
+          (id (when (member tipo nr/tipos-conceituais)
+                (let ((s (read-string "Id semântico (vazio = UUID): ")))
+                  (unless (string-empty-p s) s)))))
+     (list tipo titulo tags publicar id)))
+  (find-file (nr/criar-nota tipo titulo :tags tags :publicar publicar :id id)))
 
 ;;;###autoload
 (defun nr/nova-nota-estudo (titulo &optional tags)
@@ -313,7 +338,8 @@ A cita B *por id* (não por caminho — coerente com o resto do pipeline).
 (require 'nr-index)
 (require 'nr-sinteses)
 
-(defconst nr/tags-genericas '("conceito" "estudo" "sintese" "diario"))
+(defconst nr/tags-genericas
+  '("conceito" "estudo" "sintese" "diario" "definicao" "formalizacao" "realizacao"))
 
 (defun nr/--tags-relevantes (nota)
   (seq-remove (lambda (tg) (or (equal tg nr/tag-publicar) (member tg nr/tags-genericas)))
@@ -482,6 +508,9 @@ com `nr/escapar-html` no texto — seguro para `<`, `>`, `&` e `"`.
          (cor (pcase tipo
                 ("sintese"  "#2e7d4f")
                 ("conceito" "#6a3d9a")
+                ("definicao" "#1f6f8b")
+                ("formalizacao" "#b5446e")
+                ("realizacao" "#c2631a")
                 (_          "#1f4e8c")))
          (rotulo (upcase (string-join (delq nil (list tipo (nr/nota-status nota))) " · ")))
          (linhas (nr/--quebrar-linhas (nr/nota-titulo nota) 24 3))

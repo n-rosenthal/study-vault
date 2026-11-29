@@ -24,7 +24,7 @@
 
 * Ponto de entrada: =nr.el=
 
-Carrega todos os módulos na ordem correcta de dependência: `core` (customizações) → `index` (struct de nota) → `export` (ox-*) → `diario`, `sinteses`, `relacionadas`, `grafo`, `og`, `template` → `site` (orquestrador). Como cada módulo faz o seu próprio `require`, a ordem não é estritamente necessária, mas documenta a hierarquia.
+Carrega todos os módulos na ordem correcta de dependência: `core` (customizações) → `index` (struct de nota) → `export` (ox-*) → `diario`, `sinteses`, `relacionadas`, `grafo`, `og`, `template`, `previa`, `galeria` → `site` (orquestrador). Como cada módulo faz o seu próprio `require`, a ordem não é estritamente necessária, mas documenta a hierarquia.
 
 #+begin_src emacs-lisp :tangle ../lisp/nr.el
 ;;; nr.el --- Pipeline de publicação org → PDF e web -*- lexical-binding: t; -*-
@@ -45,6 +45,8 @@ Carrega todos os módulos na ordem correcta de dependência: `core` (customizaç
 (require 'nr-relacionadas)
 (require 'nr-grafo)
 (require 'nr-og)
+(require 'nr-previa)
+(require 'nr-galeria)
 (require 'nr-template)
 (require 'nr-site)
 
@@ -662,6 +664,8 @@ O teste grande. Publica tudo com `nr/publicar t`, e depois verifica:
     (nr/atualizar-dblocks)
     (nr/publicar t)
     (dolist (f '("index.html" "feed.xml" "grafo.json" "grafo.html" "css/site.css"
+                 "previas.json" "css/previa.css" "js/previa.js"
+                 "css/galeria.css" "js/galeria.js"
                  "css/estudo.css" "css/sintese.css" "js/grafo-local.js"
                  "ml/retropropagacao.html" "ml/gradiente.html" "ml/sintese-ml.html"))
       (should (file-exists-p (expand-file-name f nr/saida))))
@@ -710,6 +714,9 @@ O teste grande. Publica tudo com `nr/publicar t`, e depois verifica:
       (should (string-search "Estudos" h))
       (should (string-search "Sínteses" h))
       (should (string-search "id=\"search\"" h))
+      (should (string-search "js/galeria.js" h))
+      (should (string-search "class=\"card tipo-estudo\"" h))
+      (should (string-search "/js/previa.js" (nr-test--site "ml/gradiente.html")))
       (should (string-search "data-pagefind-ignore" h))
       (should (< (string-search "ml/retropropagacao.html" h)
                  (string-search "ml/gradiente.html" h))))
@@ -1010,6 +1017,101 @@ níveis, e export LaTeX (sem PDF, para não depender de LuaLaTeX).
       (should-not (string-search "Rascunho" s))
       (should-not (string-search "Sonda]]" s))
       (should (< (string-search "Gradiente" s) (string-search "Regra da cadeia" s))))))
+#+end_src
+
+*** Tipos conceituais, prévias e galeria
+
+Fixture própria (não altera o vault padrão dos outros testes): uma =definicao=
+publicável com bloco =definicao=, e uma =definicao= privada que nunca pode
+aparecer em =previas.json= nem na galeria.
+
+#+begin_src emacs-lisp :tangle ../test/nr-test.el
+;;;; Tipos conceituais, prévias e galeria
+
+(defun nr-test--fixture-definicoes (raiz)
+  (nr-test--escrever
+   raiz "estudo/definicoes/conjunto.org"
+   '(":PROPERTIES:" ":ID: algebra--set--def" ":END:"
+     "#+TITLE: Conjunto" "#+DATE: 2026-11-20" "#+NOTE_TYPE: definition"
+     "#+STATUS: seed" "#+FILETAGS: :algebra:publish:"
+     ""
+     "#+begin_definicao"
+     "Um *conjunto* é uma coleção de objetos, os seus elementos."
+     "#+end_definicao"
+     ""
+     "* Notação"
+     "Compare com [[id: \"algebra--magma--def\"]]."))
+  (nr-test--escrever
+   raiz "estudo/conceitos/magma.org"
+   '(":PROPERTIES:" ":ID: algebra--magma--def" ":END:"
+     "#+TITLE: Magma secreto" "#+NOTE_TYPE: definicao"
+     "#+FILETAGS: :algebra:private:"
+     "" "#+begin_definicao" "Segredo." "#+end_definicao")))
+
+(ert-deftest nr-test-tipos-conceituais ()
+  (nr-test--com-vault
+    (nr-test--fixture-definicoes nr/vault)
+    (nr/indice-construir)
+    (let ((n (nr/nota-por-id "algebra--set--def")))
+      (should (equal (nr/nota-tipo n) "definicao"))
+      (should (equal (nr/nota-status n) "semente"))
+      (should (nr/nota-publicavel n)))
+    (should (equal (nr/normalizar-tipo "Formalização") "formalizacao"))
+    (should (equal (nr/normalizar-tipo "realization") "realizacao"))
+    (dolist (tp nr/tipos-conceituais)
+      (should (assoc tp nr/modelos))
+      (should (assoc tp nr/tipos-de-nota)))
+    (let* ((arq (nr/criar-nota "formalizacao" "Conjunto em Lean"
+                               :tags '("algebra") :id "algebra--set--lean"))
+           (n (nr/nota-ler arq)))
+      (should (string-suffix-p "estudo/formalizacoes/conjunto-em-lean.org" arq))
+      (should (equal (nr/nota-id n) "algebra--set--lean"))
+      (should (equal (nr/nota-tipo n) "formalizacao")))
+    (let ((n (nr/nota-ler (nr/criar-nota "definicao" "Grupo" :publicar t))))
+      (should (equal (nr/nota-tipo n) "definicao"))
+      (should (nr/nota-publicavel n))
+      (should (nr/--bloco-definicao (nr/nota-arquivo n))))
+    (should (equal (nr/id-semantico "Álgebra" "Magma Semigrupo" "lean")
+                   "algebra--magma-semigrupo--lean"))))
+
+(ert-deftest nr-test-previas ()
+  (nr-test--com-vault
+    (nr-test--fixture-definicoes nr/vault)
+    (nr/indice-construir)
+    (should (equal (nr/definicao "algebra--set--def")
+                   "Um *conjunto* é uma coleção de objetos, os seus elementos."))
+    (should (equal (nr/campo "algebra--set--def" :titulo) "Conjunto"))
+    (should (equal (nr/campo "algebra--set--def" :url) "/estudo/definicoes/conjunto.html"))
+    (should (string-search "conjunto" (nr/campo "algebra--set--def" :html)))
+    (should-not (nr/campo "nao-existe" :titulo))
+    ;; sem bloco: descrição; sem descrição: primeiro parágrafo
+    (should (equal (nr/campo "id-grad" :previa) "Derivadas parciais em vetor."))
+    (let* ((d (nr/previa-dados))
+           (c (cdr (assoc "/estudo/definicoes/conjunto.html" d))))
+      (should c)
+      (should (equal (alist-get 'tipo c) "definicao"))
+      (should (string-search "coleção de objetos" (alist-get 'html c)))
+      (should (assoc "/ml/gradiente.html" d))
+      (should-not (assoc "/estudo/conceitos/magma.html" d)))
+    (let ((arq (nr/gerar-previas)))
+      (should-not (string-search "Magma" (nr-test--ler arq)))
+      (should-not (string-search "Segredo" (nr-test--ler arq)))
+      (should (json-parse-string (nr-test--ler arq))))))
+
+(ert-deftest nr-test-galeria ()
+  (nr-test--com-vault
+    (nr-test--fixture-definicoes nr/vault)
+    (nr/indice-construir)
+    (let ((idx (nr/sitemap "T" nil)))
+      (should (string-match-p "\\* Definições\n[^*]*Conjunto" idx))
+      (should (string-search "data-tipo=\"definicao\"" idx))
+      (should (string-search "class=\"chip\"" idx))
+      (should (string-search "href=\"/estudo/definicoes/conjunto.html\"" idx))
+      (should (string-search "coleção de objetos" idx))
+      (should-not (string-search "Magma" idx))
+      (should-not (string-search "Segredo" idx)))
+    (should (equal (nr/--texto-plano "Um *conjunto* e [[id:x][link]]")
+                   "Um conjunto e link"))))
 #+end_src
 
 *** Imagens og:image

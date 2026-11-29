@@ -1,5 +1,5 @@
 :PROPERTIES:
-:ID:       definition--algebra--binary-operation-1
+:ID:       definition--algebra--binary-operation-2
 :END:
 #+TITLE: (definition-5) Operação Binária
 #+DATE: [2026-11-28 sáb]
@@ -10,7 +10,7 @@
 
 * Definição
 :PROPERTIES:
-:ID:       definition--algebra--binary-operation-1-ext
+:ID:       definition--algebra--binary-operation-2-ext
 :CUSTOM_ID: def-ext
 :ROLE:     definition
 :END:
@@ -19,8 +19,9 @@
 #+begin_definition
 Seja \( S \) um [[id:definition--algebra--set-1][conjunto]] qualquer.
 Uma *operação binária* (ou *lei de composição interna*) sobre \( S \) é uma [[id:definition--algebra--function-1][função]] \( \star : S \times S \to S \) definida no [[id:definition--algebra--cartesian-product-1][produto cartesiano]] \( S \times S \) com valores em \( S \).
-Um [[id:definition--algebra--subset-1][subconjunto]] \( H \subseteq S \) é dito *fechado* sob \( \star \) se \( a \star b \in H \) para quaisquer \( a, b \in H \).
 #+end_definition
+
+- [[id:definition--algebra--subset-closed-under-binary-operation-1][ [subconjunto fechado sob relação binária] ]]: quando uma *operação binária* aplica-se a todos os elementos \( e \in H \) de um [[id:definition--algebra--subset-1][subconjunto]]  \( H \subseteq S \), então dizemos que este subconjunto é /fechado sob/ a relação binária.
 
 * Formalização
 :PROPERTIES:
@@ -29,7 +30,7 @@ Um [[id:definition--algebra--subset-1][subconjunto]] \( H \subseteq S \) é dito
 :ROLE:     formalization
 :END:
 
-#+ATTR_HTML: :id definition--algebra--binary-operation-1-form :class semantic-block formalization
+#+ATTR_HTML: :id definition--algebra--binary-operation-2-form :class semantic-block formalization
 #+begin_formalization
 \begin{aligned}
 \text{Assinatura:} &\quad \star : S \times S \to S, \quad (a, b) \mapsto a \star b \\
@@ -49,7 +50,7 @@ Um [[id:definition--algebra--subset-1][subconjunto]] \( H \subseteq S \) é dito
 :LANG:     lean4
 :END:
 
-#+ATTR_HTML: :id definition--algebra--binary-operation-1-lean
+#+ATTR_HTML: :id definition--algebra--binary-operation-2-lean
 #+begin_src lean4 :tangle lean/StrangeAlgebras/Definitions/BinaryOperation1.lean
 import StrangeAlgebras.Definitions.Set1
 import StrangeAlgebras.Definitions.Subset1

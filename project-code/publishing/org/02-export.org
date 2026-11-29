@@ -41,6 +41,7 @@ Defina com =#+NOTE_TYPE:=. Padrão: =estudo=.
 | Tipo      | Classe LaTeX   | CSS extra     | Opções                  |
 |-----------+----------------+---------------+-------------------------|
 | =estudo=  | =notas-estudo= | =estudo.css=  | —                       |
+| =conceito=, =definicao=, =formalizacao=, =realizacao= | =notas-estudo= | =estudo.css= | — |
 | =sintese= | =sintese=      | =sintese.css= | =toc:3=                 |
 | =diario=  | =diario=       | —             | =toc:nil num:nil=       |
 | =indice=  | —              | —             | (reservado: índice gerado) |
@@ -93,6 +94,9 @@ Duas tabelas centrais:
 (defconst nr/tipos-de-nota
   '(
     ("conceito"  :latex "notas-estudo" :css "estudo.css"  :opcoes nil)
+    ("definicao"    :latex "notas-estudo" :css "estudo.css" :opcoes nil)
+    ("formalizacao" :latex "notas-estudo" :css "estudo.css" :opcoes nil)
+    ("realizacao"   :latex "notas-estudo" :css "estudo.css" :opcoes nil)
     ("estudo"    :latex "notas-estudo" :css "estudo.css"  :opcoes nil)
     ("sintese"   :latex "sintese"      :css "sintese.css" :opcoes "toc:3")
     ("diario"    :latex "diario"       :css nil           :opcoes "toc:nil num:nil")
@@ -354,6 +358,8 @@ cabeçalho, já que o Org dá precedência à última ocorrência).
                     (nr/escapar-html nr/titulo-do-site))
             linhas)
       (push "#+HTML_HEAD: <script defer src=\"/js/grafo-local.js\"></script>" linhas)
+      (push "#+HTML_HEAD: <link rel=\"stylesheet\" href=\"/css/previa.css\">" linhas)
+      (push "#+HTML_HEAD: <script defer src=\"/js/previa.js\"></script>" linhas)
       (unless (equal tipo "indice")
         (push "#+HTML_HEAD: <meta property=\"og:type\" content=\"article\">" linhas)
         (when-let ((titulo (funcall val "TITLE")))
@@ -476,17 +482,21 @@ Sequência exata:
 5. insere o topo;
 6. em HTML, insere o rodapé.
 
-O `unless` externo evita qualquer processamento em backends que não sejam
-HTML nem LaTeX.
+O `when` externo evita qualquer processamento em backends que não sejam
+HTML nem LaTeX, e quando `nr/--sem-pre-export` está ligada (usada pelas
+prévias de =06-previas-e-galeria.org=, que exportam só um trecho).
 
 #+begin_src emacs-lisp :tangle ../lisp/nr-export.el
 ;;;; O gancho
+
+(defvar nr/--sem-pre-export nil
+  "Non-nil desliga `nr/pre-export' (exports internos, como as prévias).")
 
 (defun nr/pre-export (backend)
   "Gancho único de pré-processamento; veja org/02-export.org."
   (let ((html (org-export-derived-backend-p backend 'html))
         (latex (org-export-derived-backend-p backend 'latex)))
-    (when (or html latex)
+    (when (and (or html latex) (not nr/--sem-pre-export))
       (let* ((kw (org-collect-keywords
                   '("NOTE_TYPE" "TITLE" "DESCRIPTION" "STATUS" "FILETAGS" "AUTHOR")))
              (tipo (nr/normalizar-tipo (cadr (assoc "NOTE_TYPE" kw))))

@@ -1,0 +1,800 @@
+#+TITLE:        Prévias ao passar o mouse e galeria de cartões
+#+AUTHOR:       n-rosenthal
+#+LANGUAGE:     pt
+#+PROPERTY:     header-args:emacs-lisp :mkdirp yes :comments no
+#+PROPERTY:     header-args:css :mkdirp yes :comments no
+#+PROPERTY:     header-args:js :mkdirp yes :comments no
+#+VERSION:      1.0.4
+#+VERSION-NAME: private-vaults
+#+STARTUP:      overview
+
+* Visão geral
+
+| Módulo / arquivo           | Função                                                              |
+|----------------------------+---------------------------------------------------------------------|
+| =nr-previa.el=             | extrai a definição/resumo de cada nota, gera =previas.json=, API Lisp |
+| =nr-galeria.el=            | monta o índice do site como galeria de cartões com filtros          |
+| =assets/site/js/previa.js= | cartão flutuante ao passar o mouse sobre um link para outra nota    |
+| =assets/site/js/galeria.js=| filtros do índice (tipo, tag, texto), estado na URL                 |
+| =assets/site/css/previa.css=, =galeria.css= | visual                                           |
+
+** Os novos tipos de nota
+
+| Tipo           | Papel                                                       | Convenção de id            |
+|----------------+-------------------------------------------------------------+----------------------------|
+| =definicao=    | o enunciado de um conceito (nível mais básico do grafo)     | =dominio--conceito--def=   |
+| =formalizacao= | versão formal (Lean, teoria de tipos, provas)               | =dominio--conceito--lean=  |
+| =realizacao=   | implementação executável (Rust, Maude, Python...)           | =dominio--conceito--rust=  |
+
+Os sufixos de id são só convenção (o código não os interpreta): o tipo vem de
+=#+NOTE_TYPE:=. Os ids semânticos já usados no vault (=algebra--set--def=,
+=algebra--magma-semigroup--lean=...) funcionam como estão; =nr/id-semantico=
+monta um id nesse formato.
+
+** A "fórmula" de acesso aos valores de uma nota
+
+Uma só regra: *o valor de uma nota é achado pelo id* (=nr/nota-por-id=), e a
+prévia dela é, nesta ordem:
+
+1. o conteúdo do *primeiro* bloco =#+begin_definicao= … =#+end_definicao=;
+2. senão, =#+DESCRIPTION:=;
+3. senão, o primeiro parágrafo do corpo.
+
+Em Lisp:
+
+| Chamada                        | Devolve                                          |
+|--------------------------------+--------------------------------------------------|
+| =(nr/definicao ID)=            | texto Org do bloco de definição (ou nil)         |
+| =(nr/campo ID :titulo)=        | também =:tipo :status :desc :url :definicao :previa :html= |
+
+Na Web, o build grava =previas.json= (=url → {titulo, tipo, status, html}=) só
+com notas *publicáveis* (nunca o diário). O =previa.js= consulta esse arquivo:
+qualquer link interno para uma nota que esteja nele ganha o cartão. Como o
+=[[id:...]]= já vira link para a página da nota (veja =02-export.org=), *não é
+preciso mudar nada nas notas existentes*: basta ter o bloco =definicao=.
+
+** Notas de privacidade
+
+- só entram em =previas.json= e na galeria as notas publicáveis;
+- links =[[id:...]]= dentro de uma prévia viram texto simples (nunca apontam
+  para nota privada nem para página inexistente);
+- o diário nunca tem prévia.
+
+* =nr-previa.el=
+
+** Extração
+
+=nr/--com-arquivo-limpo= lê o arquivo e apaga os blocos =src/example/...=
+(mesmo critério do índice), para que exemplos de documentação não virem
+prévia. Depois procuram-se o bloco =definicao= e o primeiro parágrafo.
+
+#+begin_src emacs-lisp :tangle ../lisp/nr-previa.el
+;;; nr-previa.el --- Prévias (hover) e acesso a campos de notas -*- lexical-binding: t; -*-
+
+;; Gerado por tangle de org/06-previas-e-galeria.org. Edite o .org, não este arquivo.
+
+;;; Code:
+
+(require 'nr-core)
+(require 'nr-index)
+(require 'nr-export)
+(require 'json)
+
+(defun nr/--com-arquivo-limpo (arquivo fn)
+  "Chama FN num buffer com o conteúdo de ARQUIVO, sem blocos src/example/..."
+  (with-temp-buffer
+    (let ((coding-system-for-read 'utf-8))
+      (insert-file-contents arquivo))
+    (nr/--remover-blocos)
+    (goto-char (point-min))
+    (funcall fn)))
+
+(defun nr/--bloco-definicao (arquivo)
+  "Texto do primeiro bloco #+begin_definicao de ARQUIVO, ou nil."
+  (nr/--com-arquivo-limpo
+   arquivo
+   (lambda ()
+     (let ((case-fold-search t))
+       (when (re-search-forward
+              "^[ \t]*#\\+begin_definicao\\b[^\n]*\n\\(\\(?:.*\n\\)*?\\)[ \t]*#\\+end_definicao\\b"
+              nil t)
+         (let ((s (string-trim (match-string 1))))
+           (unless (string-empty-p s) s)))))))
+
+(defun nr/--primeiro-paragrafo (arquivo)
+  "Primeiro parágrafo de texto corrido de ARQUIVO (numa linha só), ou nil.
+Ignora drawers, palavras-chave, títulos e tabelas."
+  (nr/--com-arquivo-limpo
+   arquivo
+   (lambda ()
+     (let (linhas)
+       (catch 'fim
+         (while (not (eobp))
+           (let ((l (buffer-substring-no-properties
+                     (line-beginning-position) (line-end-position))))
+             (cond
+              ((string-match-p "\\`[ \t]*\\(?:#\\|:[A-Za-z_]*:\\|\\*+ \\||\\)" l)
+               (when linhas (throw 'fim nil)))
+              ((string-blank-p l)
+               (when linhas (throw 'fim nil)))
+              (t (push (string-trim l) linhas))))
+           (forward-line 1)))
+       (when linhas (string-join (nreverse linhas) " "))))))
+
+(defun nr/--previa-org (nota)
+  "Texto Org da prévia de NOTA: definição, senão descrição, senão 1º parágrafo."
+  (or (nr/--bloco-definicao (nr/nota-arquivo nota))
+      (let ((d (nr/nota-desc nota)))
+        (and d (not (string-empty-p d)) d))
+      (nr/--primeiro-paragrafo (nr/nota-arquivo nota))))
+#+end_src
+
+** Org → HTML
+
+Links são removidos antes (o texto da descrição fica, o destino some). O
+export roda com =nr/--sem-pre-export= ligado: o gancho =nr/pre-export= não
+deve acrescentar cabeçalhos, backlinks nem filtros a um trecho.
+
+#+begin_src emacs-lisp :tangle ../lisp/nr-previa.el
+(defun nr/--limpar-links-org (texto)
+  "TEXTO sem sintaxe de link Org: [[x][desc]] vira desc; [[x]] some."
+  (let ((s (replace-regexp-in-string "\\[\\[[^]]*\\]\\[\\([^]]*\\)\\]\\]" "\\1" texto)))
+    (replace-regexp-in-string "\\[\\[[^]]*\\]\\]" "" s)))
+
+(defun nr/--org-para-html (org)
+  "HTML (sem <html>/<body>) do trecho ORG; texto escapado se o export falhar."
+  (let ((nr/--sem-pre-export t))
+    (condition-case nil
+        (string-trim
+         (org-export-string-as (nr/--limpar-links-org org) 'html t
+                               '(:with-toc nil :section-numbers nil)))
+      (error (concat "<p>" (nr/escapar-html org) "</p>")))))
+#+end_src
+
+** API de acesso
+
+#+begin_src emacs-lisp :tangle ../lisp/nr-previa.el
+(defun nr/definicao (id)
+  "Texto Org do bloco de definição da nota de ID, ou nil."
+  (when-let* ((n (nr/nota-por-id id)))
+    (nr/--bloco-definicao (nr/nota-arquivo n))))
+
+(defun nr/campo (id campo)
+  "Valor de CAMPO da nota de ID, ou nil se a nota não existe.
+CAMPO: :titulo :tipo :status :desc :url :definicao :previa :html."
+  (when-let* ((n (nr/nota-por-id id)))
+    (pcase campo
+      (:titulo (nr/nota-titulo n))
+      (:tipo (nr/nota-tipo n))
+      (:status (nr/nota-status n))
+      (:desc (nr/nota-desc n))
+      (:url (nr/url n))
+      (:definicao (nr/--bloco-definicao (nr/nota-arquivo n)))
+      (:previa (nr/--previa-org n))
+      (:html (when-let* ((p (nr/--previa-org n))) (nr/--org-para-html p)))
+      (_ (error "Campo desconhecido: %S" campo)))))
+#+end_src
+
+** =previas.json=
+
+Alist =(URL . ((titulo . ..) (tipo . ..) (status . ..) (html . ..)))=. A
+chave é =nr/url=; o JS normaliza (sem =.html= nem barra final) dos dois lados.
+Se não houver nenhuma prévia, grava ={}= (o =json-encode= de =nil= daria =null=).
+
+#+begin_src emacs-lisp :tangle ../lisp/nr-previa.el
+(defun nr/previa-dados ()
+  "Alist URL → dados de prévia, das notas publicáveis (menos o diário)."
+  (let (res)
+    (dolist (n (nr/notas t))
+      (unless (equal (nr/nota-tipo n) "diario")
+        (when-let* ((org (nr/--previa-org n)))
+          (push (cons (nr/url n)
+                      `((titulo . ,(nr/nota-titulo n))
+                        (tipo . ,(nr/nota-tipo n))
+                        (status . ,(or (nr/nota-status n) ""))
+                        (html . ,(nr/--org-para-html org))))
+                res))))
+    (nreverse res)))
+
+(defun nr/gerar-previas (&optional destino)
+  "Escreve previas.json em DESTINO (padrão: raiz do site gerado)."
+  (interactive)
+  (let ((destino (or destino (expand-file-name "previas.json" nr/saida)))
+        (dados (nr/previa-dados))
+        (json-encoding-pretty-print nil))
+    (make-directory (file-name-directory destino) t)
+    (with-temp-file destino
+      (set-buffer-file-coding-system 'utf-8-unix)
+      (insert (if dados (json-encode dados) "{}")))
+    (message "Prévias: %d → %s" (length dados) destino)
+    destino))
+
+(provide 'nr-previa)
+;;; nr-previa.el ends here
+#+end_src
+
+* =previa.js=: o cartão ao passar o mouse
+
+Comportamento:
+
+- só em dispositivos com /hover/ real (no toque, o link abre normalmente);
+- delegação de eventos: funciona em links criados depois (grafo local etc.);
+- atraso de 250 ms para abrir, 200 ms para fechar; o cartão aceita o mouse
+  (dá para selecionar texto) e fecha com =Esc=; foco por teclado também abre;
+- ignora links do menu, do sumário, dos cartões da galeria e links para a
+  própria página;
+- fórmulas: se a prévia tem =\( ... \)=, o MathJax é carregado sob demanda
+  (ou reaproveitado, se a página já o carregou). =window.nrTypeset= é
+  compartilhado com =galeria.js=.
+
+#+begin_src js :tangle ../assets/site/js/previa.js
+(function () {
+  var ROTULOS = {
+    definicao: 'Definição', formalizacao: 'Formalização', realizacao: 'Realização',
+    conceito: 'Conceito', estudo: 'Estudo', sintese: 'Síntese'
+  };
+
+  function normalizar(caminho) {
+    try { caminho = decodeURI(caminho); } catch (e) { /* mantém */ }
+    return caminho.replace(/\.html$/, '').replace(/\/$/, '');
+  }
+
+  /* MathJax sob demanda --------------------------------------------- */
+  var espera = null;
+  function garantirMathJax(cb) {
+    if (window.MathJax && window.MathJax.typesetPromise) { cb(); return; }
+    var jaTem = document.querySelector('script[src*="mathjax"]');
+    if (!jaTem && !espera) {
+      window.MathJax = window.MathJax || {
+        tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]']] },
+        startup: { typeset: false }
+      };
+      var s = document.createElement('script');
+      s.src = 'https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js';
+      s.async = true;
+      document.head.appendChild(s);
+    }
+    if (!espera) {
+      var tentativas = 0;
+      espera = setInterval(function () {
+        tentativas++;
+        if (window.MathJax && window.MathJax.typesetPromise) {
+          clearInterval(espera); espera = null; cb();
+        } else if (tentativas > 100) { clearInterval(espera); espera = null; }
+      }, 100);
+    }
+  }
+
+  window.nrTypeset = function (el) {
+    if (!el || !/\\\(|\\\[/.test(el.textContent)) return Promise.resolve();
+    return new Promise(function (ok) {
+      garantirMathJax(function () {
+        window.MathJax.typesetPromise([el]).then(ok, ok);
+      });
+    });
+  };
+
+  if (!window.matchMedia || !window.matchMedia('(hover: hover)').matches) return;
+
+  /* Cartão ----------------------------------------------------------- */
+  var mapa = null, promessa = null, painel = null;
+  var tAbrir = null, tFechar = null, linkAtual = null;
+
+  function carregar() {
+    if (!promessa) {
+      promessa = fetch('/previas.json')
+        .then(function (r) { return r.json(); })
+        .then(function (d) {
+          mapa = {};
+          Object.keys(d).forEach(function (k) { mapa[normalizar(k)] = d[k]; });
+        })
+        .catch(function () { mapa = {}; });
+    }
+    return promessa;
+  }
+
+  function el(tag, classe, texto) {
+    var e = document.createElement(tag);
+    if (classe) e.className = classe;
+    if (texto) e.textContent = texto;
+    return e;
+  }
+
+  function cancelarFechar() { clearTimeout(tFechar); }
+  function agendarFechar() {
+    clearTimeout(tFechar);
+    tFechar = setTimeout(function () {
+      if (painel) painel.hidden = true;
+      linkAtual = null;
+    }, 200);
+  }
+
+  function criarPainel() {
+    painel = el('div', 'previa');
+    painel.setAttribute('role', 'tooltip');
+    painel.hidden = true;
+    painel.addEventListener('mouseenter', cancelarFechar);
+    painel.addEventListener('mouseleave', agendarFechar);
+    document.body.appendChild(painel);
+  }
+
+  function alvo(no) {
+    var a = no && no.closest ? no.closest('#content a[href]') : null;
+    if (!a || a.closest('.card, .nav, #table-of-contents, .previa')) return null;
+    return a;
+  }
+
+  function dadosDe(a) {
+    var u;
+    try { u = new URL(a.href, location.href); } catch (e) { return null; }
+    if (u.origin !== location.origin) return null;
+    var chave = normalizar(u.pathname);
+    if (chave === normalizar(location.pathname) || !mapa[chave]) return null;
+    return { dados: mapa[chave], caminho: u.pathname };
+  }
+
+  function posicionar(a) {
+    var rs = a.getClientRects();
+    var r = rs.length ? rs[0] : a.getBoundingClientRect();
+    var w = painel.offsetWidth, h = painel.offsetHeight;
+    var x = Math.min(Math.max(8, r.left), window.innerWidth - w - 8);
+    var y = r.bottom + 8;
+    if (y + h > window.innerHeight - 8) y = Math.max(8, r.top - h - 8);
+    painel.style.left = x + 'px';
+    painel.style.top = y + 'px';
+  }
+
+  function mostrar(a) {
+    carregar().then(function () {
+      if (linkAtual !== a) return;
+      var r = dadosDe(a);
+      if (!r) return;
+      if (!painel) criarPainel();
+      var d = r.dados;
+      var tipo = /^[a-z-]+$/.test(d.tipo) ? d.tipo : 'estudo';
+      painel.style.setProperty('--tipo-cor', 'var(--c-' + tipo + ', var(--destaque))');
+      painel.textContent = '';
+      var cab = el('div', 'previa-cab');
+      cab.appendChild(el('span', 'previa-tipo', ROTULOS[tipo] || tipo));
+      if (d.status) cab.appendChild(el('span', 'previa-status', d.status));
+      painel.appendChild(cab);
+      painel.appendChild(el('div', 'previa-titulo', d.titulo));
+      var corpo = el('div', 'previa-corpo');
+      corpo.innerHTML = d.html;           /* HTML gerado pelo build a partir das suas notas */
+      painel.appendChild(corpo);
+      var abrir = el('a', 'previa-abrir', 'Abrir nota →');
+      abrir.href = r.caminho;
+      painel.appendChild(abrir);
+      painel.hidden = false;
+      posicionar(a);
+      window.nrTypeset(painel).then(function () {
+        if (!painel.hidden && linkAtual === a) posicionar(a);
+      });
+    });
+  }
+
+  function abrirComAtraso(a) {
+    cancelarFechar();
+    if (a === linkAtual && painel && !painel.hidden) return;
+    linkAtual = a;
+    clearTimeout(tAbrir);
+    tAbrir = setTimeout(function () { mostrar(a); }, 250);
+  }
+
+  document.addEventListener('mouseover', function (e) {
+    var a = alvo(e.target);
+    if (a) abrirComAtraso(a);
+  });
+  document.addEventListener('mouseout', function (e) {
+    var a = alvo(e.target);
+    if (!a || (e.relatedTarget && a.contains(e.relatedTarget))) return;
+    clearTimeout(tAbrir);
+    agendarFechar();
+  });
+  document.addEventListener('focusin', function (e) {
+    var a = alvo(e.target);
+    if (a) abrirComAtraso(a);
+  });
+  document.addEventListener('focusout', function (e) {
+    if (alvo(e.target)) { clearTimeout(tAbrir); agendarFechar(); }
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && painel) { painel.hidden = true; linkAtual = null; }
+  });
+})();
+#+end_src
+
+** =previa.css=
+
+#+begin_src css :tangle ../assets/site/css/previa.css
+.previa {
+  position: fixed; z-index: 50; min-width: 14rem; max-width: 24rem;
+  padding: 0.7rem 0.9rem 0.6rem;
+  background: var(--fundo); color: var(--texto);
+  border: 1px solid var(--borda);
+  border-top: 3px solid var(--tipo-cor, var(--destaque));
+  border-radius: 8px; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.22);
+  font: 0.85rem/1.5 system-ui, sans-serif;
+}
+.previa[hidden] { display: none; }
+.previa-cab { display: flex; gap: 0.6rem; align-items: center; margin-bottom: 0.2rem; }
+.previa-tipo {
+  font-size: 0.7rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase;
+  color: var(--tipo-cor, var(--destaque));
+}
+.previa-status { font-size: 0.7rem; color: var(--suave); }
+.previa-titulo { font-weight: 650; font-size: 1rem; margin-bottom: 0.3rem; }
+.previa-corpo { font-family: "Libertinus Serif", Georgia, serif; font-size: 0.95rem; line-height: 1.5; }
+.previa-corpo p { margin: 0.3rem 0; }
+.previa-corpo > :first-child { margin-top: 0; }
+.previa-corpo > :last-child { margin-bottom: 0; }
+.previa-abrir { display: inline-block; margin-top: 0.45rem; font-size: 0.78rem; text-decoration: none; }
+.previa-abrir:hover { text-decoration: underline; }
+#+end_src
+
+* =nr-galeria.el=: o índice como galeria
+
+** Por que cartões
+
+Uma lista de centenas de linhas esconde a estrutura do vault. A galeria:
+
+- agrupa por tipo (Definições, Formalizações, Realizações, Sínteses, Estudos,
+  Conceitos, Diário, Outras), cada grupo um /heading/ Org seguido de uma grade
+  de cartões (tipo, selo de status, título, resumo, tags, data);
+- o resumo do cartão é o =#+DESCRIPTION:= ou, se não houver, a definição;
+- uma barra de filtros (texto, tipo, tags mais usadas) esconde cartões e grupos
+  vazios sem recarregar; o estado fica na URL (=#tipo=definicao&tag=algebra=),
+  então um filtro pode ser compartilhado;
+- a lista continua *fora* da busca Pagefind (=data-pagefind-ignore=), que é
+  feita pelo campo de busca de texto completo no topo.
+
+Os grupos continuam sendo /headings/ Org (e não HTML solto) para que o
+=nr/sitemap= siga testável como texto Org.
+
+** Código-fonte
+
+#+begin_src emacs-lisp :tangle ../lisp/nr-galeria.el
+;;; nr-galeria.el --- Índice do site como galeria de cartões -*- lexical-binding: t; -*-
+
+;; Gerado por tangle de org/06-previas-e-galeria.org. Edite o .org, não este arquivo.
+
+;;; Code:
+
+(require 'nr-core)
+(require 'nr-index)
+(require 'nr-previa)
+(require 'nr-sinteses)
+(require 'nr-relacionadas)
+
+(defconst nr/tipos-de-nota-conhecidos
+  '("definicao" "formalizacao" "realizacao"
+    "sintese" "estudo" "conceito" "diario")
+  "Tipos que aparecem em secções próprias do índice.
+Qualquer outro tipo cai na secção \"Outras\".")
+
+(defconst nr/sitemap-grupos
+  '(("definicao"    . "Definições")
+    ("formalizacao" . "Formalizações")
+    ("realizacao"   . "Realizações")
+    ("sintese"      . "Sínteses")
+    ("estudo"       . "Estudos")
+    ("conceito"     . "Conceitos")
+    ("diario"       . "Diário")
+    ;; (nil . ...) é a secção "Outras": tudo que não está acima.
+    (nil            . "Outras"))
+  "Grupos do índice do site. Car é o tipo (ou nil para \"Outras\").")
+
+(defconst nr/rotulos-de-tipo
+  '(("definicao" . "Definição") ("formalizacao" . "Formalização")
+    ("realizacao" . "Realização") ("sintese" . "Síntese")
+    ("estudo" . "Estudo") ("conceito" . "Conceito") ("diario" . "Diário"))
+  "Rótulo singular de cada tipo, para os cartões.")
+
+(defun nr/--rotulo-tipo (tipo)
+  (or (cdr (assoc tipo nr/rotulos-de-tipo)) (capitalize tipo)))
+#+end_src
+
+*** Texto dos cartões
+
+=nr/--texto-plano= tira a sintaxe Org que ficaria feia fora de contexto
+(links, =*negrito*=, ==código==, =~verbatim~=). Fórmulas =\( ... \)= ficam: o
+=galeria.js= pede ao MathJax para renderizá-las.
+
+#+begin_src emacs-lisp :tangle ../lisp/nr-galeria.el
+(defun nr/--texto-plano (org)
+  "ORG sem links nem marcas de ênfase, em uma linha."
+  (let ((s (nr/--limpar-links-org (or org ""))))
+    (setq s (replace-regexp-in-string
+             "\\([*=~]\\)\\([^ \n*=~]\\(?:[^\n]*?[^ \n*=~]\\)?\\)\\1" "\\2" s))
+    (string-trim (replace-regexp-in-string "[ \t\n]+" " " s))))
+
+(defun nr/--resumo-do-card (nota)
+  "Texto curto (≤ 170 caracteres) do cartão de NOTA."
+  (let* ((d (nr/nota-desc nota))
+         (org (or (and d (not (string-empty-p d)) d) (nr/--previa-org nota))))
+    (truncate-string-to-width (nr/--texto-plano org) 170 nil nil "…")))
+#+end_src
+
+*** Cartão e barra de filtros
+
+#+begin_src emacs-lisp :tangle ../lisp/nr-galeria.el
+(defun nr/--tags-do-card (nota)
+  (seq-remove (lambda (tg) (member tg nr/tags-genericas)) (nr/tags-visiveis nota)))
+
+(defun nr/--card-html (nota)
+  "HTML (uma linha) do cartão de NOTA."
+  (let* ((tipo (nr/nota-tipo nota))
+         (status (nr/nota-status nota))
+         (tags (nr/--tags-do-card nota))
+         (resumo (nr/--resumo-do-card nota))
+         (busca (downcase (string-join (list (nr/nota-titulo nota) resumo
+                                             (string-join tags " "))
+                                       " "))))
+    (format (concat "<article class=\"card tipo-%s\" data-tipo=\"%s\" data-tags=\"%s\""
+                    " data-busca=\"%s\"><a class=\"card-link\" href=\"%s\">"
+                    "<span class=\"card-topo\"><span class=\"card-tipo\">%s</span>%s</span>"
+                    "<strong class=\"card-titulo\">%s</strong>%s"
+                    "<span class=\"card-pe\"><span class=\"card-tags\">%s</span>"
+                    "<time>%s</time></span></a></article>")
+            (nr/escapar-html tipo) (nr/escapar-html tipo)
+            (nr/escapar-html (string-join tags " "))
+            (nr/escapar-html busca)
+            (nr/escapar-html (nr/url nota))
+            (nr/escapar-html (nr/--rotulo-tipo tipo))
+            (if status
+                (format "<span class=\"selo selo-%s\">%s</span>"
+                        (if (member status '("semente" "crescendo" "madura")) status "outro")
+                        (nr/escapar-html status))
+              "")
+            (nr/escapar-html (nr/nota-titulo nota))
+            (if (string-empty-p resumo)
+                ""
+              (format "<span class=\"card-resumo\">%s</span>" (nr/escapar-html resumo)))
+            (nr/escapar-html (mapconcat (lambda (tg) (concat "#" tg)) tags " "))
+            (nr/escapar-html (nr/nota-data nota)))))
+
+(defun nr/--chip-html (grupo valor rotulo n)
+  (format "<button type=\"button\" class=\"chip\" data-grupo=\"%s\" data-valor=\"%s\" aria-pressed=\"false\">%s <small>%d</small></button>"
+          grupo (nr/escapar-html valor) (nr/escapar-html rotulo) n))
+
+(defconst nr/galeria-max-tags 12 "Quantas tags aparecem como filtro.")
+
+(defun nr/--barra-html (notas)
+  "HTML da barra de filtros (texto, tipos presentes e tags mais usadas)."
+  (let (tipos tags)
+    (dolist (g nr/sitemap-grupos)
+      (when (car g)
+        (let ((n (seq-count (lambda (x) (equal (nr/nota-tipo x) (car g))) notas)))
+          (when (> n 0)
+            (push (nr/--chip-html "tipo" (car g) (cdr g) n) tipos)))))
+    (let (freq)
+      (dolist (n notas)
+        (dolist (tg (nr/--tags-do-card n))
+          (cl-incf (alist-get tg freq 0 nil #'equal))))
+      (setq freq (sort freq (lambda (a b) (or (> (cdr a) (cdr b))
+                                              (and (= (cdr a) (cdr b))
+                                                   (string< (car a) (car b)))))))
+      (dolist (f (seq-take freq nr/galeria-max-tags))
+        (push (nr/--chip-html "tag" (car f) (concat "#" (car f)) (cdr f)) tags)))
+    (concat
+     "<div class=\"galeria-barra\">\n"
+     "<div class=\"galeria-busca\"><input id=\"filtro-notas\" type=\"search\""
+     " placeholder=\"Filtrar por título, resumo ou tag\" aria-label=\"Filtrar notas\">"
+     "<span class=\"galeria-contagem\" aria-live=\"polite\"></span></div>\n"
+     "<div class=\"chips\" role=\"group\" aria-label=\"Tipo\">"
+     (mapconcat #'identity (nreverse tipos) "") "</div>\n"
+     "<div class=\"chips\" role=\"group\" aria-label=\"Tags\">"
+     (mapconcat #'identity (nreverse tags) "") "</div>\n"
+     "</div>\n")))
+#+end_src
+
+*** Busca de texto completo, grupos e página
+
+A busca (Pagefind) continua como antes. Está montada com =concat= linha a
+linha para não ter linhas começando por =#+= dentro do código.
+
+#+begin_src emacs-lisp :tangle ../lisp/nr-galeria.el
+(defconst nr/busca-html
+  (concat
+   "#+begin_export html\n"
+   "<link href=\"/pagefind/pagefind-ui.css\" rel=\"stylesheet\">\n"
+   "<script src=\"/pagefind/pagefind-ui.js\"></script>\n"
+   "<div id=\"search\"></div>\n"
+   "<script>\n"
+   "window.addEventListener('DOMContentLoaded', function () {\n"
+   "  if (typeof PagefindUI === 'undefined') { return; }\n"
+   "  new PagefindUI({\n"
+   "    element: '#search',\n"
+   "    showSubResults: true,\n"
+   "    showImages: false,\n"
+   "    translations: {\n"
+   "      placeholder: 'Buscar no texto das notas',\n"
+   "      zero_results: 'Nenhum resultado para [SEARCH_TERM]',\n"
+   "      one_result: '[COUNT] resultado para [SEARCH_TERM]',\n"
+   "      many_results: '[COUNT] resultados para [SEARCH_TERM]'\n"
+   "    }\n"
+   "  });\n"
+   "});\n"
+   "</script>\n"
+   "#+end_export\n"))
+
+(defun nr/--grupo-html (grupo notas)
+  "Secção Org de GRUPO (tipo . rótulo) com os cartões das NOTAS desse tipo.
+Devolve \"\" se o grupo está vazio."
+  (let* ((tipo (car grupo))
+         (itens (seq-filter
+                 (lambda (n)
+                   (if tipo
+                       (equal (nr/nota-tipo n) tipo)
+                     (not (member (nr/nota-tipo n) nr/tipos-de-nota-conhecidos))))
+                 notas)))
+    (if itens
+        (concat "* " (cdr grupo) "\n"
+                "#+begin_export html\n<div class=\"cards\">\n"
+                (mapconcat #'nr/--card-html itens "\n")
+                "\n</div>\n#+end_export\n\n")
+      "")))
+
+(defun nr/galeria-conteudo (titulo)
+  "Conteúdo de index.org: busca, barra de filtros e um grupo de cartões por tipo."
+  (let ((notas (nr/--ordenar-notas (nr/notas t) 'recentes)))
+    (concat
+     "#+TITLE: " titulo "\n"
+     "#+NOTE_TYPE: indice\n"
+     "#+OPTIONS: toc:nil num:nil\n"
+     "#+HTML_HEAD: <link rel=\"stylesheet\" href=\"/css/galeria.css\">\n"
+     "#+HTML_HEAD: <script defer src=\"/js/galeria.js\"></script>\n\n"
+     nr/busca-html "\n"
+     "#+begin_export html\n<div data-pagefind-ignore>\n"
+     (nr/--barra-html notas)
+     "#+end_export\n"
+     (mapconcat (lambda (g) (nr/--grupo-html g notas)) nr/sitemap-grupos "")
+     "#+begin_export html\n</div>\n#+end_export\n")))
+
+(provide 'nr-galeria)
+;;; nr-galeria.el ends here
+#+end_src
+
+* =galeria.js=
+
+Filtros combinados (tipo AND tag AND texto). Clicar de novo no chip ativo
+desliga o filtro. O estado é lido/gravado em =location.hash= com
+=history.replaceState= (não polui o histórico).
+
+#+begin_src js :tangle ../assets/site/js/galeria.js
+(function () {
+  function iniciar() {
+    var barra = document.querySelector('.galeria-barra');
+    if (!barra) return;
+    var cards = [].slice.call(document.querySelectorAll('.card'));
+    var grupos = [].slice.call(document.querySelectorAll('.cards'));
+    var chips = [].slice.call(barra.querySelectorAll('.chip'));
+    var campo = barra.querySelector('#filtro-notas');
+    var contagem = barra.querySelector('.galeria-contagem');
+    var estado = { tipo: '', tag: '', q: '' };
+
+    function lerHash() {
+      var p = new URLSearchParams(location.hash.slice(1));
+      estado.tipo = p.get('tipo') || '';
+      estado.tag = p.get('tag') || '';
+      estado.q = p.get('q') || '';
+      campo.value = estado.q;
+    }
+
+    function gravarHash() {
+      var p = new URLSearchParams();
+      if (estado.tipo) p.set('tipo', estado.tipo);
+      if (estado.tag) p.set('tag', estado.tag);
+      if (estado.q) p.set('q', estado.q);
+      var h = p.toString();
+      history.replaceState(null, '', location.pathname + location.search + (h ? '#' + h : ''));
+    }
+
+    function aplicar() {
+      var q = estado.q.trim().toLowerCase();
+      var visiveis = 0;
+      cards.forEach(function (c) {
+        var ok = (!estado.tipo || c.dataset.tipo === estado.tipo) &&
+                 (!estado.tag || (' ' + c.dataset.tags + ' ').indexOf(' ' + estado.tag + ' ') >= 0) &&
+                 (!q || c.dataset.busca.indexOf(q) >= 0);
+        c.hidden = !ok;
+        if (ok) visiveis++;
+      });
+      grupos.forEach(function (g) {
+        var alvo = g.closest('.outline-2') || g;
+        alvo.hidden = !g.querySelector('.card:not([hidden])');
+      });
+      chips.forEach(function (b) {
+        b.setAttribute('aria-pressed', estado[b.dataset.grupo] === b.dataset.valor ? 'true' : 'false');
+      });
+      contagem.textContent = visiveis + (visiveis === 1 ? ' nota' : ' notas');
+      gravarHash();
+    }
+
+    chips.forEach(function (b) {
+      b.addEventListener('click', function () {
+        var g = b.dataset.grupo;
+        estado[g] = estado[g] === b.dataset.valor ? '' : b.dataset.valor;
+        aplicar();
+      });
+    });
+    campo.addEventListener('input', function () { estado.q = campo.value; aplicar(); });
+
+    lerHash();
+    aplicar();
+    if (window.nrTypeset) window.nrTypeset(document.getElementById('content'));
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', iniciar);
+  } else {
+    iniciar();
+  }
+})();
+#+end_src
+
+* =galeria.css=
+
+#+begin_src css :tangle ../assets/site/css/galeria.css
+[hidden] { display: none !important; }
+body:has(.galeria-barra) { max-width: 68rem; }
+
+.galeria-barra {
+  position: sticky; top: 0; z-index: 10;
+  background: var(--fundo); padding: 0.6rem 0 0.4rem;
+  border-bottom: 1px solid var(--borda); margin-bottom: 1rem;
+}
+.galeria-busca { display: flex; gap: 1rem; align-items: center; margin-bottom: 0.5rem; }
+.galeria-busca input {
+  flex: 1; font: inherit; padding: 0.4rem 0.7rem; border: 1px solid var(--borda);
+  border-radius: 6px; background: var(--fundo); color: var(--texto);
+}
+.galeria-contagem { font: 0.8rem system-ui, sans-serif; color: var(--suave); white-space: nowrap; }
+.chips { display: flex; flex-wrap: wrap; gap: 0.35rem; margin: 0.3rem 0; }
+.chip {
+  font: 0.8rem system-ui, sans-serif; padding: 0.15rem 0.7rem; cursor: pointer;
+  border: 1px solid var(--borda); border-radius: 999px; background: var(--fundo); color: var(--texto);
+}
+.chip small { color: var(--suave); }
+.chip:hover { border-color: var(--destaque); }
+.chip[aria-pressed="true"] { background: var(--destaque); border-color: var(--destaque); color: var(--fundo); }
+.chip[aria-pressed="true"] small { color: inherit; opacity: 0.8; }
+
+.cards {
+  display: grid; gap: 0.9rem; margin: 0.6rem 0 1.8rem;
+  grid-template-columns: repeat(auto-fill, minmax(15.5rem, 1fr));
+}
+.card { margin: 0; }
+.card-link {
+  display: flex; flex-direction: column; gap: 0.4rem; height: 100%; box-sizing: border-box;
+  padding: 0.8rem 1rem; text-decoration: none; color: inherit;
+  background: var(--fundo); border: 1px solid var(--borda);
+  border-left: 4px solid var(--tipo-cor, var(--c-outro));
+  border-radius: 8px; transition: transform 0.12s, box-shadow 0.12s, border-color 0.12s;
+}
+.card-link:hover, .card-link:focus-visible {
+  transform: translateY(-2px); box-shadow: 0 6px 18px rgba(0, 0, 0, 0.14);
+  border-color: var(--tipo-cor, var(--destaque));
+}
+.card-topo { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; }
+.card-tipo {
+  font: 700 0.68rem system-ui, sans-serif; letter-spacing: 0.07em; text-transform: uppercase;
+  color: var(--tipo-cor, var(--suave));
+}
+.card .selo { font-size: 0.68rem; padding: 0 0.5rem; }
+.card-titulo { font: 650 1.05rem/1.3 system-ui, sans-serif; color: var(--tipo-cor, var(--destaque)); }
+.card-resumo { font-size: 0.88rem; line-height: 1.45; color: var(--texto); }
+.card.tipo-definicao .card-resumo { font-style: italic; }
+.card-pe {
+  margin-top: auto; display: flex; justify-content: space-between; gap: 0.5rem;
+  font: 0.72rem system-ui, sans-serif; color: var(--suave);
+}
+.card-tags { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.card.tipo-definicao    { --tipo-cor: var(--c-definicao); }
+.card.tipo-formalizacao { --tipo-cor: var(--c-formalizacao); }
+.card.tipo-realizacao   { --tipo-cor: var(--c-realizacao); }
+.card.tipo-conceito     { --tipo-cor: var(--c-conceito); }
+.card.tipo-estudo       { --tipo-cor: var(--c-estudo); }
+.card.tipo-sintese      { --tipo-cor: var(--c-sintese); }
+#+end_src

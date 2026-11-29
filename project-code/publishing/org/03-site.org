@@ -15,7 +15,7 @@
 |--------------------------+----------------------------------------------------------------------|
 | =nr-sinteses.el=         | bloco dinâmico =notas-por-tag= e atualização em lote                 |
 | =nr-grafo.el=            | gera =grafo.json= a partir do índice                                  |
-| =nr-site.el=             | projeto =ox-publish=, preâmbulo, índice com busca, feed, verificador de links, =nr/publicar= |
+| =nr-site.el=             | projeto =ox-publish=, preâmbulo, feed, verificador de links, =nr/publicar= (índice em galeria: =06-previas-e-galeria.org=) |
 | =assets/site/css/*.css=  | visual (claro/escuro), selos, grafo, destaque de código              |
 | =assets/site/js/grafo-local.js=, =assets/site/grafo.html= | grafo local por nota e grafo global (D3) |
 
@@ -264,16 +264,16 @@ para ~centenas de arestas é irrelevante.
    publicável* (por isso o índice e as sínteses nunca listam notas
    privadas);
 5. publica HTML, anexos (imagens e PDFs do vault) e estáticos;
-6. gera =grafo.json=, =feed.xml= e as imagens OG;
+6. gera =grafo.json=, =previas.json=, =feed.xml= e as imagens OG;
 7. roda o Pagefind (se houver =npx= e não estiver no CI).
 
 ** Decisões
 
 - *Um só* =nr/sitemap= e *um só* =nr/publicar=.
-- O índice (=index.html=) é montado a partir do índice do vault, ordenado
-  por data real, agrupado em Definições/Formalizações/Realizações/
-  Sínteses/Estudos/Conceitos/Diário/Outras, e *a lista fica fora da busca*
-  (envolta em =data-pagefind-ignore=).
+- O índice (=index.html=) é uma galeria de cartões com filtros, montada a
+  partir do índice do vault, ordenada por data real, agrupada em
+  Definições/Formalizações/Realizações/Sínteses/Estudos/Conceitos/Diário/Outras,
+  e *a lista fica fora da busca* (envolta em =data-pagefind-ignore=).
 - O cache do =ox-publish= fica desligado por padrão: backlinks, sínteses
   e "Citada em" dependem de /outras/ notas, então uma nota não mudada pode
   precisar ser refeita.
@@ -295,6 +295,8 @@ para ~centenas de arestas é irrelevante.
 (require 'nr-sinteses)
 (require 'nr-relacionadas)
 (require 'nr-grafo)
+(require 'nr-previa)
+(require 'nr-galeria)
 (require 'nr-og)
 (require 'nr-diario)
 (require 'ox-publish)
@@ -370,101 +372,16 @@ por minuto.
 
 *** Índice do site (sitemap)
 
-Estrutura plana para evitar aninhamento profundo (a versão anterior
-era `concat` + `mapconcat` + `lambda` + `let` + `seq-filter` + `lambda`
-+ `if` + `member`, e um `)` a mais fechava a `seq-filter` antes do
-argumento `notas`):
-
-- `nr/tipos-de-nota-conhecidos`: dados — os tipos que têm secção própria.
-- `nr/sitemap-grupos`: dados — a lista `(tipo . rótulo)`. `nil` = "Outras".
-- `nr/sitemap-grupo-html`: uma função por grupo; devolve "" se o grupo
-  está vazio.
-- `nr/sitemap`: só orquestra. `concat` de 3 partes + `mapconcat` de
-  `nr/sitemap-grupo-html` sobre os grupos.
-
-`nr/--item-do-indice` (formatação de uma linha) fica como estava.
+O índice é uma *galeria de cartões* com filtros; o código vive em
+=nr-galeria.el= (veja =06-previas-e-galeria.org=). Aqui só resta o gancho que o
+=ox-publish= chama:
 
 #+begin_src emacs-lisp :tangle ../lisp/nr-site.el
 ;;;; Índice do site (sitemap)
 
-(defconst nr/busca-html
-  "#+begin_export html
-<link href=\"/pagefind/pagefind-ui.css\" rel=\"stylesheet\">
-<script src=\"/pagefind/pagefind-ui.js\"></script>
-<div id=\"search\"></div>
-<script>
-window.addEventListener('DOMContentLoaded', function () {
-  if (typeof PagefindUI === 'undefined') { return; }
-  new PagefindUI({
-    element: '#search',
-    showSubResults: true,
-    showImages: false,
-    translations: {
-      placeholder: 'Buscar nas notas',
-      zero_results: 'Nenhum resultado para [SEARCH_TERM]',
-      one_result: '[COUNT] resultado para [SEARCH_TERM]',
-      many_results: '[COUNT] resultados para [SEARCH_TERM]'
-    }
-  });
-});
-</script>
-,#+end_export
-")
-
-(defconst nr/tipos-de-nota-conhecidos
-  '("definicao" "formalizacao" "realizacao"
-    "sintese" "estudo" "conceito" "diario")
-  "Tipos que aparecem em secções próprias do índice.
-Qualquer outro tipo cai na secção \"Outras\".")
-
-(defconst nr/sitemap-grupos
-  '(("definicao"    . "Definições")
-    ("formalizacao" . "Formalizações")
-    ("realizacao"   . "Realizações")
-    ("sintese"      . "Sínteses")
-    ("estudo"       . "Estudos")
-    ("conceito"     . "Conceitos")
-    ("diario"       . "Diário")
-    ;; (nil . ...) é a secção "Outras": tudo que não está acima.
-    (nil            . "Outras"))
-  "Grupos do índice do site. Car é o tipo (ou nil para \"Outras\").")
-
-(defun nr/--item-do-indice (nota)
-  (format "- [[file:%s][%s]] — %s%s"
-          (nr/nota-rel nota)
-          (nr/--sem-colchetes (nr/nota-titulo nota))
-          (nr/nota-data nota)
-          (if (nr/nota-status nota) (format " · %s" (nr/nota-status nota)) "")))
-
-(defun nr/sitemap-grupo-html (grupo notas)
-  "Secção Org de um GRUPO (par tipo . rótulo) com as NOTAS desse tipo.
-Devolve \"\" se o grupo está vazio."
-  (let* ((tipo (car grupo))
-         (rotulo (cdr grupo))
-         (itens (seq-filter
-                 (lambda (n)
-                   (if tipo
-                       (equal (nr/nota-tipo n) tipo)
-                     (not (member (nr/nota-tipo n) nr/tipos-de-nota-conhecidos))))
-                 notas)))
-    (if itens
-        (concat "* " rotulo "\n"
-                (mapconcat #'nr/--item-do-indice itens "\n")
-                "\n\n")
-      "")))
-
 (defun nr/sitemap (titulo _lista)
-  "Conteúdo de index.org, montado a partir do índice do vault (ignora _LISTA)."
-  (let ((notas (nr/--ordenar-notas (nr/notas t) 'recentes)))
-    (concat
-     "#+TITLE: " titulo "\n"
-     "#+NOTE_TYPE: indice\n"
-     "#+OPTIONS: toc:nil num:nil\n\n"
-     nr/busca-html "\n"
-     "#+begin_export html\n<div data-pagefind-ignore>\n#+end_export\n"
-     (mapconcat (lambda (grupo) (nr/sitemap-grupo-html grupo notas))
-                nr/sitemap-grupos "")
-     "#+begin_export html\n</div>\n#+end_export\n")))
+  "Conteúdo de index.org (galeria de cartões; ignora _LISTA). Veja nr-galeria.el."
+  (nr/galeria-conteudo titulo))
 #+end_src
 
 *** Feed Atom
@@ -778,6 +695,7 @@ com a versão fixada (build reprodutível). `nr/publicar`:
     (make-directory org-publish-timestamp-directory t)
     (org-publish "estudos" (or forcar (not nr/usar-cache))))
   (nr/gerar-grafo)
+  (nr/gerar-previas)
   (nr/gerar-feed)
   (nr/gerar-og)
   (unless (nr/ci-p)
@@ -798,12 +716,14 @@ com a versão fixada (build reprodutível). `nr/publicar`:
   --destaque: #1f4e8c; --borda: #e2e2e0; --codigo: #f4f4f2;
   --c-estudo: var(--destaque); --c-sintese: #2e7d4f; --c-outro: var(--suave);
   --semente: #b7791f; --madura: #2e7d4f;
+  --c-definicao: #1f6f8b; --c-formalizacao: #b5446e; --c-realizacao: #c2631a; --c-conceito: #6a3d9a;
 }
 @media (prefers-color-scheme: dark) {
   :root {
     --fundo: #17181a; --texto: #e6e6e3; --suave: #9a9a96;
     --destaque: #7fb0ea; --borda: #34363a; --codigo: #202225;
     --c-sintese: #6fcf97; --semente: #e0b05a; --madura: #6fcf97;
+    --c-definicao: #5fb7d4; --c-formalizacao: #e08aa9; --c-realizacao: #eba264; --c-conceito: #b48ae0;
   }
 }
 
@@ -883,6 +803,10 @@ th, td { border-bottom: 1px solid var(--borda); padding: 0.35rem 0.7rem; }
 .chave::before { content: "●"; margin-right: 0.3rem; color: var(--c-outro); }
 .chave.tipo-estudo::before  { color: var(--c-estudo); }
 .chave.tipo-sintese::before { color: var(--c-sintese); }
+.chave.tipo-definicao::before    { color: var(--c-definicao); }
+.chave.tipo-formalizacao::before { color: var(--c-formalizacao); }
+.chave.tipo-realizacao::before   { color: var(--c-realizacao); }
+.chave.tipo-conceito::before     { color: var(--c-conceito); }
 #grafo, #grafo-local svg {
   width: 100%; border: 1px solid var(--borda); border-radius: 8px; background: var(--codigo);
 }
@@ -894,6 +818,10 @@ th, td { border-bottom: 1px solid var(--borda); padding: 0.35rem 0.7rem; }
 .no circle { fill: var(--c-outro); stroke: var(--fundo); stroke-width: 1.5; cursor: pointer; }
 .no.tipo-estudo circle  { fill: var(--c-estudo); }
 .no.tipo-sintese circle { fill: var(--c-sintese); }
+.no.tipo-definicao circle    { fill: var(--c-definicao); }
+.no.tipo-formalizacao circle { fill: var(--c-formalizacao); }
+.no.tipo-realizacao circle   { fill: var(--c-realizacao); }
+.no.tipo-conceito circle     { fill: var(--c-conceito); }
 .no text { font: 11px system-ui, sans-serif; fill: var(--texto); opacity: 0; pointer-events: none; }
 .no.rotulo text, .no.ativo text, .no:hover text, #grafo-local .no text { opacity: 1; }
 .no.esmaecido { opacity: 0.15; }
