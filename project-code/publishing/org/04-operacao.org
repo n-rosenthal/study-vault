@@ -552,9 +552,11 @@ presente, e que o vault pode morar em caminho contendo `project-code/`
 
 *** Verificador de links
 
-O teste injecta um ficheiro `ruim.org` com quatro problemas (id desconhecido,
-link para nota privada, link para ficheiro não publicado, link para ficheiro
-inexistente) e verifica que `nr/verificar-links` levanta erro.
+O teste injecta um ficheiro `ruim.org` com três *erros* (link para nota
+privada, link para ficheiro não publicado, link para ficheiro inexistente) e um
+*aviso* (id ainda não criado). `nr/verificar-links` levanta erro por causa dos
+erros; o id desconhecido só avisa (forward reference), e `nr/links-erros` não o
+inclui.
 
 #+begin_src emacs-lisp :tangle ../test/nr-test.el
 ;;;; Verificador de links
@@ -562,7 +564,36 @@ inexistente) e verifica que `nr/verificar-links` levanta erro.
 (ert-deftest nr-test-links-ok ()
   (nr-test--com-vault
     (nr/indice-construir)
-    (should-not (nr/links-problemas))))
+    (should-not (nr/links-erros))
+    (should-not (nr/links-desconhecidos))))
+
+(ert-deftest nr-test-links-id-com-aspas ()
+  "[[id: \"foo\"]] (com espaço e aspas) resolve para :ID: foo."
+  (nr-test--com-vault
+    (nr-test--escrever
+     nr/vault "ml/aspas.org"
+     '(":PROPERTIES:" ":ID: id-aspas" ":END:"
+       "#+TITLE: Aspas" "#+FILETAGS: :ml:estudo:publish:"
+       "* T" "Veja [[id: \"id-grad\"]] e [[id: \"ainda-nao\"]]."))
+    (nr/indice-construir)
+    (should (equal (nr/nota-links-id (nr/nota-por-id "id-aspas"))
+                   '("id-grad" "ainda-nao")))
+    (should-not (nr/links-erros))
+    (should (= 1 (length (nr/links-desconhecidos))))
+    (should (string-match-p "ainda-nao" (car (nr/links-desconhecidos))))))
+
+(ert-deftest nr-test-links-desconhecidos-nao-quebram ()
+  (nr-test--com-vault
+    (nr-test--escrever
+     nr/vault "ml/futura.org"
+     '(":PROPERTIES:" ":ID: id-futura" ":END:"
+       "#+TITLE: Futura" "#+FILETAGS: :ml:estudo:publish:"
+       "* T" "Ver [[id:nota-b][B]]."))
+    (nr/indice-construir)
+    (should-not (nr/links-erros))
+    (should-not (nr/verificar-links))
+    (let ((nr/links-permitir-desconhecidos nil))
+      (should-not (nr/verificar-links)))))
 
 (ert-deftest nr-test-links-problemas ()
   (nr-test--com-vault
@@ -575,12 +606,14 @@ inexistente) e verifica que `nr/verificar-links` levanta erro.
        "[[file:../private/segredo.org][arquivo privado]], [[file:falta.png]] e"
        "[[id:id-grad][um bom]]."))
     (nr/indice-construir)
-    (let ((p (nr/links-problemas)))
-      (should (= 4 (length p)))
+    (let ((p (nr/links-erros)))
+      (should (= 3 (length p)))
       (should (seq-some (lambda (s) (string-match-p "não publicada.*Segredo" s)) p))
-      (should (seq-some (lambda (s) (string-match-p "id desconhecido (nao-existe)" s)) p))
       (should (seq-some (lambda (s) (string-match-p "arquivo não publicado" s)) p))
       (should (seq-some (lambda (s) (string-match-p "arquivo inexistente (falta.png)" s)) p)))
+    (let ((d (nr/links-desconhecidos)))
+      (should (= 1 (length d)))
+      (should (string-match-p "id ainda não criado (nao-existe)" (car d))))
     (should-error (nr/verificar-links))))
 #+end_src
 

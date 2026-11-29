@@ -53,6 +53,18 @@
 (defun nr/--sem-ancora (caminho)
   (car (split-string caminho "::")))
 
+(defun nr/--limpar-id (id)
+  "Normaliza ID de link: sem espaços nas pontas, sem aspas envolventes.
+Aceita `\"foo\"`, `'foo'` e ` foo ` e devolve sempre `foo'.
+Isto é necessário porque alguns vaults escrevem `[[id: \"foo\"]]`
+com aspas, enquanto o :ID: correspondente está sem aspas."
+  (let ((s (string-trim id)))
+    (when (and (> (length s) 1)
+               (or (and (string-prefix-p "\"" s) (string-suffix-p "\"" s))
+                   (and (string-prefix-p "'" s) (string-suffix-p "'" s))))
+      (setq s (substring s 1 -1)))
+    (string-trim s)))
+
 (defun nr/nota-ler (arquivo)
   "Lê ARQUIVO e devolve uma `nr/nota'."
   (with-temp-buffer
@@ -71,8 +83,8 @@
       (goto-char (point-min))
       (while (re-search-forward "^[ \t]*:ID:[ \t]+\\([^ \t\n]+\\)" nil t)
         (when (and (null id-arquivo) (< (match-beginning 0) limite))
-          (setq id-arquivo (match-string 1)))
-        (push (match-string 1) ids))
+          (setq id-arquivo (nr/--limpar-id (match-string 1))))
+        (push (nr/--limpar-id (match-string 1)) ids))
       (nr/nota--novo
        :arquivo arquivo
        :rel rel
@@ -92,7 +104,8 @@
                         (not (nr/diretorio-proibido-p arquivo))
                         t)
        :palavras (count-words (point-min) (point-max))
-       :links-id (nr/--coletar "\\[\\[id:\\([^]:\n]+\\)" 1)
+       :links-id (mapcar #'nr/--limpar-id
+                         (nr/--coletar "\\[\\[id:\\([^]:\n]+\\)" 1))
        :links-arq (mapcar #'nr/--sem-ancora
                           (append (nr/--coletar "\\[\\[file:\\([^]\n]+\\)\\]" 1)
                                   (nr/--coletar "\\[\\[\\(\\.\\.?/[^]\n]+\\)\\]" 1)))))))
@@ -110,7 +123,7 @@
         (unless (equal (nr/nota-tipo n) "indice")
           (puthash arq n notas)
           (dolist (id (nr/nota-ids n))
-            (puthash id n por-id)))))
+            (puthash (nr/--limpar-id id) n por-id)))))
     (maphash
      (lambda (_ n)
        (dolist (id (delete-dups (copy-sequence (nr/nota-links-id n))))
@@ -153,7 +166,7 @@
 
 (defun nr/nota-por-id (id)
   (nr/indice)
-  (gethash id nr/indice--por-id))
+  (gethash (nr/--limpar-id id) nr/indice--por-id))
 
 (defun nr/backlinks (nota)
   "Notas *publicáveis* que linkam para NOTA, em ordem de título."

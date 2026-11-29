@@ -100,12 +100,47 @@ window.addEventListener('DOMContentLoaded', function () {
 #+end_export
 ")
 
+(defconst nr/tipos-de-nota-conhecidos
+  '("definicao" "formalizacao" "realizacao"
+    "sintese" "estudo" "conceito" "diario")
+  "Tipos que aparecem em secções próprias do índice.
+Qualquer outro tipo cai na secção \"Outras\".")
+
+(defconst nr/sitemap-grupos
+  '(("definicao"    . "Definições")
+    ("formalizacao" . "Formalizações")
+    ("realizacao"   . "Realizações")
+    ("sintese"      . "Sínteses")
+    ("estudo"       . "Estudos")
+    ("conceito"     . "Conceitos")
+    ("diario"       . "Diário")
+    ;; (nil . ...) é a secção "Outras": tudo que não está acima.
+    (nil            . "Outras"))
+  "Grupos do índice do site. Car é o tipo (ou nil para \"Outras\").")
+
 (defun nr/--item-do-indice (nota)
   (format "- [[file:%s][%s]] — %s%s"
           (nr/nota-rel nota)
           (nr/--sem-colchetes (nr/nota-titulo nota))
           (nr/nota-data nota)
           (if (nr/nota-status nota) (format " · %s" (nr/nota-status nota)) "")))
+
+(defun nr/sitemap-grupo-html (grupo notas)
+  "Secção Org de um GRUPO (par tipo . rótulo) com as NOTAS desse tipo.
+Devolve \"\" se o grupo está vazio."
+  (let* ((tipo (car grupo))
+         (rotulo (cdr grupo))
+         (itens (seq-filter
+                 (lambda (n)
+                   (if tipo
+                       (equal (nr/nota-tipo n) tipo)
+                     (not (member (nr/nota-tipo n) nr/tipos-de-nota-conhecidos))))
+                 notas)))
+    (if itens
+        (concat "* " rotulo "\n"
+                (mapconcat #'nr/--item-do-indice itens "\n")
+                "\n\n")
+      "")))
 
 (defun nr/sitemap (titulo _lista)
   "Conteúdo de index.org, montado a partir do índice do vault (ignora _LISTA)."
@@ -116,24 +151,8 @@ window.addEventListener('DOMContentLoaded', function () {
      "#+OPTIONS: toc:nil num:nil\n\n"
      nr/busca-html "\n"
      "#+begin_export html\n<div data-pagefind-ignore>\n#+end_export\n"
-     (mapconcat
-      (lambda (grupo)
-        (let ((itens (seq-filter
-                      (lambda (n)
-                        (if (car grupo)
-                            (equal (nr/nota-tipo n) (car grupo))
-                          (not (member (nr/nota-tipo n) '("sintese" "estudo" "conceito" "diario")))))
-                      notas)))
-          (when itens
-            (concat "* " (cdr grupo) "\n"
-                    (mapconcat #'nr/--item-do-indice itens "\n") "\n\n"))))
-      '(("sintese" . "Sínteses")
-        ("estudo" . "Estudos")
-        ("conceito" . "Conceitos")
-        ("diario" . "Diário")
-        ;; ("vault" . "Vault") -> persons, medias, data
-        (nil . "Outras"))
-      "")
+     (mapconcat (lambda (grupo) (nr/sitemap-grupo-html grupo notas))
+                nr/sitemap-grupos "")
      "#+begin_export html\n</div>\n#+end_export\n")))
 
 ;;;; Feed Atom
@@ -177,48 +196,74 @@ window.addEventListener('DOMContentLoaded', function () {
 
 ;;;; Verificador de links
 
-(defun nr/links-problemas ()
-  "Lista de problemas de link nas notas publicáveis (strings; vazia se tudo OK)."
-  (let (problemas)
+(defcustom nr/links-permitir-desconhecidos t
+  "Se non-nil, links para ids que ainda não existem são avisos, não erros.
+Isto permite forward references entre notas (ex.: uma nota menciona
+[[id:nota-b]] antes de nota-b ter sido criada)."
+  :type 'boolean :group 'nr)
+
+(defun nr/links-erros ()
+  "Problemas de link que QUEBRAM o build.
+Inclui: ficheiro inexistente, ficheiro `.org` não publicado,
+link para nota existente mas não publicável (risco de privacidade)."
+  (let (erros)
     (dolist (n (nr/notas t))
       (let ((rel (nr/nota-rel n)))
         (dolist (id (delete-dups (copy-sequence (nr/nota-links-id n))))
           (let ((alvo (nr/nota-por-id id)))
-            (cond
-             ((null alvo)
-              (push (format "%s: id desconhecido (%s)" rel id) problemas))
-             ((not (nr/nota-publicavel alvo))
+            (when (and alvo (not (nr/nota-publicavel alvo)))
               (push (format "%s: aponta para nota não publicada \"%s\""
                             rel (nr/nota-titulo alvo))
-                    problemas)))))
+                    erros))))
         (dolist (caminho (delete-dups (copy-sequence (nr/nota-links-arq n))))
           (let ((abs (expand-file-name caminho (file-name-directory (nr/nota-arquivo n)))))
             (cond
              ((not (file-exists-p abs))
-              (push (format "%s: arquivo inexistente (%s)" rel caminho) problemas))
+              (push (format "%s: arquivo inexistente (%s)" rel caminho) erros))
              ((and (string-suffix-p ".org" abs)
                    (let ((alvo (nr/nota-por-arquivo abs)))
                      (or (null alvo) (not (nr/nota-publicavel alvo)))))
               (push (format "%s: aponta para arquivo não publicado (%s)" rel caminho)
-                    problemas)))))))
-    (nreverse problemas)))
+                    erros)))))))
+    (nreverse erros)))
+
+(defun nr/links-desconhecidos ()
+  "Links para ids que ainda não existem no índice (avisos, não erros).
+Estes podem ser forward references válidas — o utilizador decide."
+  (let (avisos)
+    (dolist (n (nr/notas t))
+      (let ((rel (nr/nota-rel n)))
+        (dolist (id (delete-dups (copy-sequence (nr/nota-links-id n))))
+          (unless (nr/nota-por-id id)
+            (push (format "%s: id ainda não criado (%s)" rel id) avisos)))))
+    (nreverse avisos)))
 
 (defun nr/verificar-links ()
-  "Procura links quebrados ou que apontam para notas não publicadas.
-Em modo batch (CI), sinaliza erro se achar algum."
+  "Verifica links. Erros quebram o build; ids desconhecidos só avisam.
+Em modo batch (CI), erros viram exit non-zero; avisos vão para o log."
   (interactive)
-  (let ((problemas (nr/links-problemas)))
+  (let ((erros (nr/links-erros))
+        (desconhecidos (unless (null nr/links-permitir-desconhecidos)
+                         (nr/links-desconhecidos))))
+    (when desconhecidos
+      (message "AVISO — %d link(s) para ids ainda não criados:\n%s"
+               (length desconhecidos)
+               (mapconcat #'identity desconhecidos "\n")))
     (cond
-     ((null problemas) (message "Links OK") nil)
+     ((null erros) (message "Links OK") nil)
      (noninteractive
-      (message "LINKS COM PROBLEMA:\n%s" (mapconcat #'identity problemas "\n"))
-      (error "%d link(s) com problema" (length problemas)))
+      (message "LINKS COM PROBLEMA:\n%s" (mapconcat #'identity erros "\n"))
+      (error "%d link(s) com problema" (length erros)))
      (t
       (with-current-buffer (get-buffer-create "*nr-links*")
         (erase-buffer)
-        (insert (mapconcat #'identity problemas "\n") "\n")
-        (pop-to-buffer (current-buffer)))
-      problemas))))
+        (insert "=== Erros ===\n"
+                (mapconcat #'identity erros "\n") "\n")
+        (when desconhecidos
+          (insert "\n=== Avisos (ids ainda não criados) ===\n"
+                  (mapconcat #'identity desconhecidos "\n") "\n")))
+      (pop-to-buffer (current-buffer))
+      erros))))
 
 ;;;; Projeto ox-publish
 

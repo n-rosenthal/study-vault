@@ -148,10 +148,6 @@ jusante (=nr/vault= + =rel=).
 =concat nr/site-url "/x.html"= funcionem. =nr/autor= serve aos PDFs;
 =nr/titulo-do-site= aparece no índice e no feed.
 
-;; CORRIGIDO: `nr/autor` agora usa `n-rosenthal` de forma consistente com o
-;; cabeçalho `#+AUTHOR:` do arquivo e com `nr/site-url` (github.io). A tabela
-;; de variáveis de ambiente acima foi alinhada ao mesmo valor.
-
 #+begin_src emacs-lisp :tangle ../lisp/nr-core.el
 (defcustom nr/site-url
   (string-remove-suffix "/" (or (getenv "NR_SITE_URL") "https://n-rosenthal.github.io"))
@@ -216,10 +212,6 @@ alterar =NR_MODO= antes do =require=.
 - =nr/qr-codigo=: ativa QR code no PDF de notas publicáveis (desligado
   automaticamente no modo privado, porque o PDF privado não tem URL pública
   útil).
-
-;; CORRIGIDO: a definição duplicada de `nr/qr-codigo` (que aparecia depois de
-;; `nr/regexp-diretorios-proibidos`) foi removida. Fica apenas esta ocorrência,
-;; agrupada com as demais tags.
 
 #+begin_src emacs-lisp :tangle ../lisp/nr-core.el
 (defcustom nr/tag-publicar "publish"
@@ -538,6 +530,35 @@ Um link =[[file:foo.org::#anchor]]= tem como alvo =foo.org=; o "resto"
   (car (split-string caminho "::")))
 #+end_src
 
+*** Leitura de uma nota: normalização de ids
+
+`nr/--limpar-id` normaliza ids de links removendo espaços nas pontas e aspas
+envolventes. É necessária porque alguns vaults escrevem =[[id: "foo"]]= (com
+espaço e aspas, por hábito ou copy-paste) enquanto o =:ID:= correspondente
+está sem aspas. Sem esta normalização, um link =[[id: "foo"]]= nunca casaria
+com =:ID: foo=, e o verificador acusaria "id desconhecido".
+
+Aplicada em quatro pontos:
+
+- no parsing do =:ID:= do cabeçalho (=nr/nota-ler=);
+- no parsing dos links =[[id:...]]= (=nr/nota-ler=);
+- ao construir o hash =nr/indice--por-id= (=nr/indice-construir=);
+- ao consultar =nr/nota-por-id=.
+
+#+begin_src emacs-lisp :tangle ../lisp/nr-index.el
+(defun nr/--limpar-id (id)
+  "Normaliza ID de link: sem espaços nas pontas, sem aspas envolventes.
+Aceita `\"foo\"`, `'foo'` e ` foo ` e devolve sempre `foo'.
+Isto é necessário porque alguns vaults escrevem `[[id: \"foo\"]]`
+com aspas, enquanto o :ID: correspondente está sem aspas."
+  (let ((s (string-trim id)))
+    (when (and (> (length s) 1)
+               (or (and (string-prefix-p "\"" s) (string-suffix-p "\"" s))
+                   (and (string-prefix-p "'" s) (string-suffix-p "'" s))))
+      (setq s (substring s 1 -1)))
+    (string-trim s)))
+#+end_src
+
 *** Leitura de uma nota: a função principal
 
 Sequência:
@@ -548,7 +569,7 @@ Sequência:
 4. Define um lambda local =kw= que fecha sobre =limite=.
 5. Lê tags e caminho relativo.
 6. Percorre todos os =:ID:=; o *primeiro antes do limite* é o "id do
-   arquivo"; todos entram em =ids=.
+   arquivo"; todos entram em =ids=, normalizados por =nr/--limpar-id=.
 7. Constrói a struct.
 
 Destaques semânticos:
@@ -559,6 +580,8 @@ Destaques semânticos:
   - não está em diretório proibido.
 - `:palavras` conta palavras no buffer *após* remoção de blocos — reflete o
   texto efetivamente publicado.
+- `:links-id` normaliza cada id com =nr/--limpar-id= — sem isso, um link
+  =[[id: "foo"]]= nunca casaria com =:ID: foo=.
 - `:links-arq` normaliza as duas sintaxes de link relativo aceitas pelo Org.
 
 #+begin_src emacs-lisp :tangle ../lisp/nr-index.el
@@ -580,8 +603,8 @@ Destaques semânticos:
       (goto-char (point-min))
       (while (re-search-forward "^[ \t]*:ID:[ \t]+\\([^ \t\n]+\\)" nil t)
         (when (and (null id-arquivo) (< (match-beginning 0) limite))
-          (setq id-arquivo (match-string 1)))
-        (push (match-string 1) ids))
+          (setq id-arquivo (nr/--limpar-id (match-string 1))))
+        (push (nr/--limpar-id (match-string 1)) ids))
       (nr/nota--novo
        :arquivo arquivo
        :rel rel
@@ -601,7 +624,8 @@ Destaques semânticos:
                         (not (nr/diretorio-proibido-p arquivo))
                         t)
        :palavras (count-words (point-min) (point-max))
-       :links-id (nr/--coletar "\\[\\[id:\\([^]:\n]+\\)" 1)
+       :links-id (mapcar #'nr/--limpar-id
+                         (nr/--coletar "\\[\\[id:\\([^]:\n]+\\)" 1))
        :links-arq (mapcar #'nr/--sem-ancora
                           (append (nr/--coletar "\\[\\[file:\\([^]\n]+\\)\\]" 1)
                                   (nr/--coletar "\\[\\[\\(\\.\\.?/[^]\n]+\\)\\]" 1)))))))
@@ -613,7 +637,9 @@ Duas passagens:
 
 1. **Leitura** — para cada =.org= do vault, lê a struct e popula
    =notas= e =por-id=. Notas com =tipo = "indice"= são descartadas
-   (evita que o próprio índice publicado se autoindexe).
+   (evita que o próprio índice publicado se autoindexe). Os ids são
+   normalizados com =nr/--limpar-id= antes de entrar no hash, para
+   casar com o que =nr/nota-ler= já devolve nos links.
 2. **Backlinks** — para cada nota, para cada =:ID:= que ela referencia,
    encontra o alvo e empilha a nota de origem na lista de backlinks do alvo.
    `delete-dups` evita contar duas vezes o mesmo ID na mesma nota;
@@ -636,7 +662,7 @@ Depois, `nr/--sincronizar-org-id` garante que o =ox= consegue resolver
         (unless (equal (nr/nota-tipo n) "indice")
           (puthash arq n notas)
           (dolist (id (nr/nota-ids n))
-            (puthash id n por-id)))))
+            (puthash (nr/--limpar-id id) n por-id)))))
     (maphash
      (lambda (_ n)
        (dolist (id (delete-dups (copy-sequence (nr/nota-links-id n))))
@@ -685,6 +711,8 @@ Camada fina sobre o índice:
 
 `nr/backlinks` filtra por =nr/nota-publicavel= — coerente com a decisão de
 nunca expor referências a notas privadas em páginas públicas.
+`nr/nota-por-id` normaliza o id de entrada com =nr/--limpar-id=, para que
+links com aspas também resolvam.
 
 #+begin_src emacs-lisp :tangle ../lisp/nr-index.el
 (defun nr/indice ()
@@ -705,7 +733,7 @@ nunca expor referências a notas privadas em páginas públicas.
 
 (defun nr/nota-por-id (id)
   (nr/indice)
-  (gethash id nr/indice--por-id))
+  (gethash (nr/--limpar-id id) nr/indice--por-id))
 
 (defun nr/backlinks (nota)
   "Notas *publicáveis* que linkam para NOTA, em ordem de título."
