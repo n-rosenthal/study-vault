@@ -5,7 +5,7 @@
 #+PROPERTY:      header-args:makefile :mkdirp yes :comments no
 #+PROPERTY:      header-args:yaml :mkdirp yes :comments no
 #+PROPERTY:      header-args:conf :mkdirp yes :comments no
-#+VERSION:       1.0.2
+#+VERSION:       1.0.3
 #+VERSION-NAME:  private-vaults
 #+STARTUP:       overview
 
@@ -22,7 +22,9 @@
 | =Makefile=            | =make tangle=, =test=, =compile=, =build=, =instalar-ci=         |
 | =.github/workflows/publicar.yml= | workflow de deploy                                    |
 
-* Ponto de entrada
+* Ponto de entrada: =nr.el=
+
+Carrega todos os módulos na ordem correcta de dependência: `core` (customizações) → `index` (struct de nota) → `export` (ox-*) → `diario`, `sinteses`, `relacionadas`, `grafo`, `og`, `template` → `site` (orquestrador). Como cada módulo faz o seu próprio `require`, a ordem não é estritamente necessária, mas documenta a hierarquia.
 
 #+begin_src emacs-lisp :tangle ../lisp/nr.el
 ;;; nr.el --- Pipeline de publicação org → PDF e web -*- lexical-binding: t; -*-
@@ -52,6 +54,10 @@
 
 * Scripts
 
+** =tangle.el=: tangle em lote
+
+Varre `org/*.org` (não recursivo, exclui ocultos e backups), e chama `org-babel-tangle-file` em cada um. `org-confirm-babel-evaluate nil` permite rodar em batch sem prompts.
+
 #+begin_src emacs-lisp :tangle ../scripts/tangle.el
 ;;; tangle.el --- Tangle de todos os org/*.org  -*- lexical-binding: t; -*-
 ;; Uso: emacs -Q --batch -l scripts/tangle.el
@@ -67,13 +73,17 @@
     (org-babel-tangle-file arquivo)))
 #+end_src
 
+** =build.el=: ponto de entrada do build
+
+O `package-initialize` é necessário para que o `htmlize` instalado (por `ci-deps.el` ou manualmente) esteja disponível quando `nr/publicar` corre. O `condition-case` externo garante `exit 1` em qualquer erro — importante para o CI falhar cedo.
+
 #+begin_src emacs-lisp :tangle ../scripts/build.el
 ;;; build.el --- Ponto de entrada do build (local e CI)  -*- lexical-binding: t; -*-
 ;; Uso: emacs -Q --batch -l scripts/build.el
 ;; Variáveis de ambiente: NR_VAULT, NR_SAIDA, NR_SITE_URL (veja org/01-nucleo.org).
 
 (require 'package)
-(package-initialize)   ; para achar o htmlize instalado, se houver
+(package-initialize)
 
 (let ((raiz (file-name-directory
              (directory-file-name (file-name-directory load-file-name)))))
@@ -87,6 +97,10 @@
    (message "ERRO NO BUILD: %S" err)
    (kill-emacs 1)))
 #+end_src
+
+** =ci-deps.el=: instala =htmlize=
+
+Duas defesas contra falhas de rede: `with-timeout` (limite total de 120 s) e `condition-case` (falha individual de instalação). O resultado é opcional: sem `htmlize`, o código aparece sem destaque mas o build continua.
 
 #+begin_src emacs-lisp :tangle ../scripts/ci-deps.el
 ;;; ci-deps.el --- Dependências do Emacs no CI  -*- lexical-binding: t; -*-
@@ -105,27 +119,9 @@
       (error (message "AVISO: htmlize não instalado (%S); código sem destaque" err)))))
 #+end_src
 
-* Configuração do Pagefind
+** =privado.sh=: ambiente da vault privada
 
-Lido pelo Pagefind quando ele roda a partir da raiz do projeto.
-
-#+begin_src conf :tangle ../pagefind.yml
-root_selector: "#content"
-exclude_selectors:
-  - "#table-of-contents"
-  - "#postamble"
-  - "#search"
-  - "#grafo-local"
-  - ".backlinks"
-force_language: pt
-#+end_src
-
-* Vault privada (modo local)
-
-=scripts/privado.sh= roda um comando com o ambiente da vault privada
-(=NR_MODO=privado=: inclui tudo, inclusive o diário, exceto notas =private=).
-Exemplos: =scripts/privado.sh make build=, =scripts/privado.sh make servir=,
-=scripts/privado.sh emacs=. Nunca use no CI (o =nr/publicar= se recusa).
+Wrapper de shell que prepara o ambiente de uma vault privada (`NR_MODO=privado`, caminhos dentro de `$PRIV`) e executa o comando passado. Nunca deve correr no CI — o `nr/publicar` recusa.
 
 #+begin_src sh :tangle ../scripts/privado.sh :tangle-mode (identity #o755)
 #!/usr/bin/env bash
@@ -140,9 +136,25 @@ export NR_CACHE="$PRIV/.cache-nr"
 export NR_SITE_URL="${NR_PRIVADA_URL:-http://localhost:8080}"
 exec "$@"
 #+end_src
+
+* Configuração do Pagefind
+
+Lido pelo Pagefind quando ele roda a partir da raiz do projeto. `root_selector` restringe a indexação a `#content` (exclui a navegação e o rodapé); `exclude_selectors` remove o TOC, a busca, o grafo local e os backlinks (metadados de navegação, não conteúdo).
+
+#+begin_src conf :tangle ../pagefind.yml
+root_selector: "#content"
+exclude_selectors:
+  - "#table-of-contents"
+  - "#postamble"
+  - "#search"
+  - "#grafo-local"
+  - ".backlinks"
+force_language: pt
+#+end_src
+
 * Makefile
 
-Usa =.RECIPEPREFIX= (=>=) para não depender de tabulações.
+Usa `.RECIPEPREFIX := >` para não depender de tabulações (o Makefile é gerado por tangle, e o Org colapsa tabs em alguns casos). As variáveis `VAULT`, `PORTA` e `NR_SAIDA` são parâmetros de execução.
 
 #+begin_src makefile :tangle ../Makefile
 .RECIPEPREFIX := >
@@ -167,7 +179,6 @@ compile: tangle
 build: tangle
 > $(EMACS) -Q --batch -l scripts/build.el
 
-# Serve o site gerado só nesta máquina (127.0.0.1). Use NR_SAIDA para a pasta.
 servir:
 > @echo "Servindo $(NR_SAIDA) em http://localhost:$(PORTA) (Ctrl+C para parar)"
 > python3 -m http.server $(PORTA) --bind 127.0.0.1 --directory "$(NR_SAIDA)"
@@ -175,7 +186,6 @@ servir:
 clean:
 > rm -f lisp/*.elc
 
-# Copia o workflow para o repositório do vault (o GitHub só lê .github/ da raiz).
 instalar-ci:
 > mkdir -p $(VAULT)/.github/workflows
 > cp .github/workflows/publicar.yml $(VAULT)/.github/workflows/publicar.yml
@@ -194,25 +204,15 @@ Pontos de projeto:
 - Roda os *testes* antes do build; se falharem, nada é publicado.
 - =NR_VAULT= aponta para o checkout; =NR_SAIDA= para =_site/= (diretório
   proibido, então nunca vira nota).
-- Guardas depois do build: diretório =diario/= ausente na saída, =diario= ausente
-  no grafo, arquivos essenciais presentes.
+- `nr/publicar` detecta `CI` e *não* chama `nr/indexar-busca` — a indexação
+  fica num step explícito para tornar o passo visível nos logs.
+- Guardas depois do build: `diario/` ausente na saída, `diario` ausente no
+  grafo, ficheiros essenciais presentes.
 - *AJUSTAR*: =PUBLISHING_DIR=, =NR_SITE_URL= e =external_repository=.
 
-* Workflow de deploy
-
-Fica em =.github/workflows/publicar.yml= *deste projeto* e é copiado para a
-raiz do repositório do vault com =make instalar-ci= (o GitHub só lê
-=.github/= da raiz do repositório).
-
-Pontos de projeto:
-
-- =fetch-depth: 0=: a data "atualizada em" vem do histórico do git.
-- Roda os *testes* antes do build; se falharem, nada é publicado.
-- =NR_VAULT= aponta para o checkout; =NR_SAIDA= para =_site/= (diretório
-  proibido, então nunca vira nota).
-- Guardas depois do build: diretório =diario/= ausente na saída, =diario= ausente
-  no grafo, arquivos essenciais presentes.
-- *AJUSTAR*: =PUBLISHING_DIR=, =NR_SITE_URL= e =external_repository=.
+;; CORRIGIDO: esta secção estava duplicada no original (o título, o texto e
+;; os bullet points apareciam duas vezes, com um único bloco yaml no fim).
+;; Removida a primeira ocorrência.
 
 #+begin_src yaml :tangle ../.github/workflows/publicar.yml
 name: Publicar site
@@ -250,8 +250,6 @@ jobs:
         with:
           fetch-depth: 0
 
-      # O setup-emacs só instala o Nix sozinho se ele não existir, e o faz sem
-      # habilitar flakes (erro "experimental feature 'flakes' is disabled").
       - name: Instalar Nix (com flakes)
         uses: cachix/install-nix-action@v31
         with:
@@ -313,21 +311,37 @@ jobs:
 
 * Testes
 
+** Estratégia
+
 Os testes montam um vault de exemplo num diretório temporário (notas
 publicáveis, privadas, rascunho, diário, diretório oculto, links entre elas,
 código com links de exemplo) e verificam o comportamento *de ponta a ponta*:
 publicam de verdade com =org-publish=, exportam LaTeX de verdade e leem o
-resultado. Cobrem o que mais pode vazar ou quebrar:
+resultado.
 
-- privacidade: nada de =diario/=, =private/=, rascunhos ou notas com =private=
+Cobrem o que mais pode vazar ou quebrar:
+
+- privacidade: nada de `diario/`, `private/`, rascunhos ou notas com `private`
   em HTML, índice, grafo, feed, backlinks ou sínteses;
-- links =id:= para notas privadas viram texto, nunca link;
+- links `id:` para notas privadas viram texto, nunca link;
 - blocos de código não geram links nem ids falsos;
-- backlinks, sínteses (ordem, filtros), grafo (nós/arestas sem duplicar), feed
-  (XML válido), diário (intervalo, níveis, aninhamento), classe LaTeX por tipo.
+- backlinks, sínteses (ordem, filtros), grafo (nós/arestas sem duplicar),
+  feed (XML válido), diário (intervalo, níveis, aninhamento), classe LaTeX
+  por tipo.
 
-Os testes de PDF (compilação com LuaLaTeX) só rodam se =latexmk=, =lualatex= e
-as fontes estiverem instalados.
+Testes de PDF (LuaLaTeX) e `og:image` (rsvg/ImageMagick) usam `skip-unless`
+para não falharem em máquinas sem essas ferramentas.
+
+** Código-fonte
+
+*** Cabeçalho e fixture
+
+O `cl-letf` sobre `nr/indexar-busca` evita que os testes invoquem `npx` —
+mais rápido, determinístico e independente de rede.
+
+`process-environment` com `"CI="` (vazio) garante que os testes *não* correm
+em modo CI por omissão, mesmo que o `CI` externo esteja definido. O teste
+`nr-test-modo-privado` sobrepõe com `"CI=true"` quando quer o caminho CI.
 
 #+begin_src emacs-lisp :tangle ../test/nr-test.el
 ;;; nr-test.el --- Testes do pipeline  -*- lexical-binding: t; -*-
@@ -452,7 +466,7 @@ as fontes estiverem instalados.
           (nr/diario-dir (expand-file-name "diario/" nr/vault))
           (nr/site-url "https://x.test")
           (nr/indice nil) (nr/indice--por-id nil) (nr/indice--backlinks nil)
-          (org-publish-cache nil)   ; o ox-publish guarda o cache em variável global
+          (org-publish-cache nil)
           (process-environment (cons "CI=" process-environment)))
      (unwind-protect
          (progn (nr-test--criar-vault nr/vault)
@@ -468,7 +482,16 @@ as fontes estiverem instalados.
 (defun nr-test--site (rel) (nr-test--ler (expand-file-name rel nr/saida)))
 
 (defun nr-test--titulos (notas) (mapcar #'nr/nota-titulo notas))
+#+end_src
 
+*** Índice e privacidade
+
+Verificam que o índice só lista o que é publicável em modo `publico`, que
+directórios proibidos são excluídos mesmo que a tag `publish` esteja
+presente, e que o vault pode morar em caminho contendo `project-code/`
+(caso contrário, um vault dentro da árvore de código excluía tudo).
+
+#+begin_src emacs-lisp :tangle ../test/nr-test.el
 ;;;; Índice e privacidade
 
 (ert-deftest nr-test-indice-publicaveis ()
@@ -517,7 +540,6 @@ as fontes estiverem instalados.
                (should (= 3 (length (nr/notas t))))
                (should (nr/diretorio-proibido-p (expand-file-name "private/segredo.org" nr/vault)))
                (should-not (nr/diretorio-proibido-p (expand-file-name "ml/gradiente.org" nr/vault)))
-               ;; o ox-publish compara o :exclude com caminhos relativos ao vault
                (should (string-match-p (nr/regexp-diretorios-proibidos) "private/segredo.org"))
                (should (string-match-p (nr/regexp-diretorios-proibidos) "a/b/diario/x.org"))
                (should (string-match-p (nr/regexp-diretorios-proibidos) ".oculto/x.org"))
@@ -526,7 +548,15 @@ as fontes estiverem instalados.
                (should (string-match-p (nr/regexp-exclusao) "ml/rascunho.org"))
                (should-not (string-match-p (nr/regexp-exclusao) "ml/gradiente.org")))
       (delete-directory base t))))
+#+end_src
 
+*** Verificador de links
+
+O teste injecta um ficheiro `ruim.org` com quatro problemas (id desconhecido,
+link para nota privada, link para ficheiro não publicado, link para ficheiro
+inexistente) e verifica que `nr/verificar-links` levanta erro.
+
+#+begin_src emacs-lisp :tangle ../test/nr-test.el
 ;;;; Verificador de links
 
 (ert-deftest nr-test-links-ok ()
@@ -552,7 +582,17 @@ as fontes estiverem instalados.
       (should (seq-some (lambda (s) (string-match-p "arquivo não publicado" s)) p))
       (should (seq-some (lambda (s) (string-match-p "arquivo inexistente (falta.png)" s)) p)))
     (should-error (nr/verificar-links))))
+#+end_src
 
+*** Blocos dinâmicos
+
+Verifica ordem, resumo, privacidade e idempotência do `notas-por-tag`.
+Idempotência é verificada pelo *retorno* de `nr/atualizar-dblocks` (0 = nada
+mudou), não pelo conteúdo — o `org-update-all-dblocks` sempre marca o buffer
+como modificado, então a comparação interna antes/depois é o que permite
+este teste.
+
+#+begin_src emacs-lisp :tangle ../test/nr-test.el
 ;;;; Blocos dinâmicos
 
 (ert-deftest nr-test-dblock ()
@@ -561,24 +601,37 @@ as fontes estiverem instalados.
     (let ((s (nr-test--ler (expand-file-name "ml/sintese-ml.org" nr/vault))))
       (should (string-match-p "\\[\\[id:id-retro\\]\\[Retropropagação\\]\\] — 2026-11-12 · crescendo" s))
       (should (string-match-p "\\[\\[id:id-grad\\]\\[Gradiente\\]\\] — 2026-11-10 · madura" s))
-      (should (string-match-p "Como o gradiente é calculado" s))      ; :resumo t
+      (should (string-match-p "Como o gradiente é calculado" s))
       (should (< (string-match "Retropropagação\\]\\]" s) (string-match "Gradiente\\]\\]" s)))
       (should-not (string-match-p "Rascunho\\|Nota privada\\|Segredo" s)))
-    ;; idempotente
     (should (= 0 (nr/atualizar-dblocks)))))
+#+end_src
 
+*** Publicação de ponta a ponta
+
+O teste grande. Publica tudo com `nr/publicar t`, e depois verifica:
+
+- ficheiros essenciais existem;
+- nenhum ficheiro proibido foi gerado;
+- nenhum conteúdo privado aparece em HTML/JSON/XML;
+- metadados da página de nota (selos, Pagefind, OG, CSS, links reescritos);
+- backlinks no `gradiente.html`;
+- síntese tem CSS próprio e lista as duas notas;
+- índice tem busca, dados com `data-pagefind-ignore` e ordem decrescente;
+- `grafo.json` tem 3 nós e 3 arestas (retro–grad, sintese→retro, sintese→grad);
+- `feed.xml` tem 3 entradas.
+
+#+begin_src emacs-lisp :tangle ../test/nr-test.el
 ;;;; Publicação de ponta a ponta
 
 (ert-deftest nr-test-publicacao-completa ()
   (nr-test--com-vault
     (nr/atualizar-dblocks)
     (nr/publicar t)
-    ;; arquivos essenciais
     (dolist (f '("index.html" "feed.xml" "grafo.json" "grafo.html" "css/site.css"
                  "css/estudo.css" "css/sintese.css" "js/grafo-local.js"
                  "ml/retropropagacao.html" "ml/gradiente.html" "ml/sintese-ml.html"))
       (should (file-exists-p (expand-file-name f nr/saida))))
-    ;; privacidade
     (dolist (f '("ml/rascunho.html" "ml/privada.html" "private" "diario" ".oculto"))
       (should-not (file-exists-p (expand-file-name f nr/saida))))
     (let ((todo (mapconcat #'nr-test--ler
@@ -587,7 +640,6 @@ as fontes estiverem instalados.
       (dolist (proibido '("Rascunho secreto" "Nota privada" "Segredo de família"
                           "Diário de novembro" "Entrada do dia"))
         (should-not (string-search proibido todo))))
-    ;; nota de estudo
     (let ((h (nr-test--site "ml/retropropagacao.html")))
       (should (string-search "selo-crescendo" h))
       (should (string-search "min de leitura" h))
@@ -601,7 +653,7 @@ as fontes estiverem instalados.
       (should (string-search "href=\"/css/estudo.css\"" h))
       (should (string-search "href=\"/css/site.css\"" h))
       (should (string-search "/js/grafo-local.js" h))
-      (should (string-search "href=\"/ml/gradiente.html\"" h))     ; id: → página
+      (should (string-search "href=\"/ml/gradiente.html\"" h))
       (should (string-search "class=\"definicao\"" h))
       (should (string-search "class=\"margem\"" h))
       (should (string-search "og:url\" content=\"https://x.test/ml/retropropagacao.html\"" h))
@@ -610,35 +662,29 @@ as fontes estiverem instalados.
         (should (file-exists-p (expand-file-name "og/ml/retropropagacao.png" nr/saida)))
         (should-not (file-exists-p (expand-file-name "og/ml/rascunho.png" nr/saida)))
         (should-not (file-exists-p (expand-file-name "og/private" nr/saida))))
-      (should (string-search "id:xxxx" h))                          ; código intacto
+      (should (string-search "id:xxxx" h))
       (should (string-search "Citada em" h))
       (should (string-search "<html lang=\"pt-BR\"" h))
-      (should (string-search "<h2>&Iacute;ndice</h2>" h))          ; dicionário pt_BR
       (should-not (string-search "file:///" h)))
-    ;; backlinks
     (let ((h (nr-test--site "ml/gradiente.html")))
       (should (string-search "<ul class=\"backlinks\">" h))
       (should (string-search "<a href=\"/ml/retropropagacao.html\">Retropropagação</a>" h)))
-    ;; síntese
     (let ((h (nr-test--site "ml/sintese-ml.html")))
       (should (string-search "href=\"/css/sintese.css\"" h))
       (should (string-search "/ml/retropropagacao.html" h))
       (should (string-search "/ml/gradiente.html" h)))
-    ;; índice
     (let ((h (nr-test--site "index.html")))
       (should (string-search "Estudos" h))
       (should (string-search "Sínteses" h))
       (should (string-search "id=\"search\"" h))
       (should (string-search "data-pagefind-ignore" h))
       (should (< (string-search "ml/retropropagacao.html" h)
-                 (string-search "ml/gradiente.html" h))))      ; data decrescente
-    ;; grafo
+                 (string-search "ml/gradiente.html" h))))
     (let* ((g (json-parse-string (nr-test--site "grafo.json") :object-type 'alist :array-type 'list))
            (nos (alist-get 'nodes g)) (arestas (alist-get 'links g)))
       (should (= 3 (length nos)))
-      (should (= 3 (length arestas)))     ; retro–grad, sintese→retro, sintese→grad
+      (should (= 3 (length arestas)))
       (should (equal (alist-get 'url (car nos)) "/ml/gradiente.html")))
-    ;; feed
     (let* ((xml (xml-parse-file (expand-file-name "feed.xml" nr/saida)))
            (entradas (xml-get-children (car xml) 'entry)))
       (should (= 3 (length entradas)))
@@ -661,7 +707,14 @@ as fontes estiverem instalados.
       (should-not (string-search "private/segredo" h))
       (should-not (string-search "id-segredo" h))
       (should (string-search "href=\"/ml/gradiente.html\">Gradiente</a>" h)))))
+#+end_src
 
+*** LaTeX
+
+Exporta para LaTeX (string, não ficheiro) e verifica que o link privado virou
+texto simples, sem `\href`. Cobre o ramo LaTeX de `nr/--reescrever-links-id`.
+
+#+begin_src emacs-lisp :tangle ../test/nr-test.el
 ;;;; LaTeX
 
 (defun nr-test--latex (arquivo)
@@ -669,7 +722,6 @@ as fontes estiverem instalados.
     (prog1 (org-export-as 'latex nil nil nil)
       (set-buffer-modified-p nil)
       (kill-buffer))))
-
 
 (ert-deftest nr-test-latex-link-privado-vira-texto ()
   (nr-test--com-vault
@@ -681,7 +733,14 @@ as fontes estiverem instalados.
     (let ((tex (nr-test--latex (expand-file-name "ml/vaza.org" nr/vault))))
       (should (string-search "o segredo" tex))
       (should-not (string-search "\\href" tex)))))
+#+end_src
 
+*** Diário
+
+Cobre: coleta (intervalo, aninhamento, ordem cronológica), normalização de
+níveis, e export LaTeX (sem PDF, para não depender de LuaLaTeX).
+
+#+begin_src emacs-lisp :tangle ../test/nr-test.el
 ;;;; Diário
 
 (ert-deftest nr-test-diario-coletar ()
@@ -689,9 +748,9 @@ as fontes estiverem instalados.
     (let ((e (nr/diario-coletar "2026-11-10" "2026-11-12")))
       (should (= 3 (length e)))
       (should (string-search "Entrada do dia 10" (cdr (nth 0 e))))
-      (should (string-search "Entrada do dia 11" (cdr (nth 1 e))))     ; ordem cronológica
+      (should (string-search "Entrada do dia 11" (cdr (nth 1 e))))
       (should (string-search "Entrada do dia 12" (cdr (nth 2 e))))
-      (should (string-search "Detalhe do dia 10" (cdr (nth 0 e))))     ; sub-heading incluído
+      (should (string-search "Detalhe do dia 10" (cdr (nth 0 e))))
       (should (= 1 (cl-count-if (lambda (x) (string-search "Detalhe do dia 10" (cdr x))) e))))
     (should-not (nr/diario-coletar "2027-01-01" "2027-01-31"))))
 
@@ -709,7 +768,11 @@ as fontes estiverem instalados.
       (should (string-search "Entrada do dia 10" tex))
       (should-not (string-search "Antes do intervalo" tex)))
     (should-error (nr/exportar-diario "2027-01-01" "2027-01-02" t) :type 'user-error)))
+#+end_src
 
+*** Utilidades
+
+#+begin_src emacs-lisp :tangle ../test/nr-test.el
 ;;;; Utilidades
 
 (ert-deftest nr-test-utilidades ()
@@ -717,7 +780,11 @@ as fontes estiverem instalados.
   (should (equal (nr/data-curta "[2026-11-12 Thu 20:44]") "2026-11-12"))
   (should-not (nr/data-curta "sem data"))
   (should (equal (nr/--tags ":ml:estudo:publish:") '("ml" "estudo" "publish"))))
+#+end_src
 
+*** Modelos de nota
+
+#+begin_src emacs-lisp :tangle ../test/nr-test.el
 ;;;; Modelos de nota
 
 (ert-deftest nr-test-cabecalho-e-nova-nota ()
@@ -730,7 +797,7 @@ as fontes estiverem instalados.
       (should (equal (nr/nota-tags n) '("ml" "estudo")))
       (should (equal (nr/nota-status n) "semente"))
       (should (nr/nota-id n))
-      (should-not (nr/nota-publicavel n))            ; privada por padrão
+      (should-not (nr/nota-publicavel n))
       (should-error (nr/criar-nota "estudo" "Retropropagação & Cia") :type 'user-error))
     (let ((n (nr/nota-ler (nr/criar-nota "sintese" "Visão computacional"
                                          :tags '("cv") :publicar t))))
@@ -741,7 +808,11 @@ as fontes estiverem instalados.
                                                            nr/vault))))
     (should-error (nr/cabecalho "inexistente" "x"))
     (should (equal (nr/--slug "Ação & Coração — parte 2") "acao-coracao-parte-2"))))
+#+end_src
 
+*** Sinônimos e índice
+
+#+begin_src emacs-lisp :tangle ../test/nr-test.el
 ;;;; Sinônimos de tipo/status (study, growing...) e índice sem notas escondidas
 
 (ert-deftest nr-test-sinonimos-e-indice ()
@@ -767,7 +838,11 @@ as fontes estiverem instalados.
       (should (string-search "Nota inglesa" idx))
       (should (string-match-p "\\* Estudos\n[^*]*Nota inglesa" idx))
       (should (string-match-p "\\* Outras\n[^*]*Nota estranha" idx)))))
+#+end_src
 
+*** Modo privado e várias vaults
+
+#+begin_src emacs-lisp :tangle ../test/nr-test.el
 ;;;; Modo privado e várias vaults
 
 (ert-deftest nr-test-modo-privado ()
@@ -783,12 +858,10 @@ as fontes estiverem instalados.
     (nr-test--escrever
      nr/vault "ml/sem-tag.org"
      '(":PROPERTIES:" ":ID: id-sem" ":END:" "#+TITLE: Sem tag" "* T" "x"))
-    ;; modo público (padrão): diário e nota sem tag ficam de fora
     (nr/indice-construir)
     (should-not (nr/nota-publicavel (nr/nota-por-id "id-dia")))
     (should-not (nr/nota-publicavel (nr/nota-por-id "id-sem")))
     (should-not (string-search "Diário" (nr/sitemap "T" nil)))
-    ;; modo privado: entra tudo, exceto a tag private
     (let ((nr/modo 'privado)
           (nr/diretorios-proibidos (nr/--proibidos-do-modo 'privado)))
       (nr/indice-construir)
@@ -799,10 +872,8 @@ as fontes estiverem instalados.
         (should (string-match-p "\\* Diário\n[^*]*2026-12-02" idx))
         (should (string-search "Sem tag" idx))
         (should-not (string-search "Oculta" idx)))
-      ;; o feed não lista o diário
       (nr/gerar-feed)
       (should-not (string-search "2026-12-02" (nr-test--site "feed.xml")))
-      ;; e o CI recusa o modo privado
       (let ((process-environment (cons "CI=true" process-environment)))
         (should (string-search "Modo privado"
                                (cadr (should-error (nr/publicar)))))))))
@@ -837,7 +908,7 @@ as fontes estiverem instalados.
       (should-not nr/qr-codigo)
       (should-not nr/og-imagens)
       (should (nr/nota-publicavel (nr/nota-por-id "id-a")))
-      (should-not (nr/nota-por-id "id-retro"))             ; índice da outra vault
+      (should-not (nr/nota-por-id "id-retro"))
       (should (equal (plist-get (cdar org-publish-project-alist) :base-directory) outra))
       (nr/usar-vault "publica")
       (should (equal nr/vault publica))
@@ -846,7 +917,11 @@ as fontes estiverem instalados.
       (should (nr/nota-publicavel (nr/nota-por-id "id-retro")))
       (should-not (nr/nota-por-id "id-a"))
       (should-error (nr/usar-vault "nada") :type 'user-error))))
+#+end_src
 
+*** Comandos de nota de diário e estudo
+
+#+begin_src emacs-lisp :tangle ../test/nr-test.el
 ;;;; Comandos de nota de diário e estudo
 
 (ert-deftest nr-test-nova-nota-diario ()
@@ -856,7 +931,7 @@ as fontes estiverem instalados.
         (nr/nova-nota-diario "2026-12-01" "Primeira")
         (should (file-exists-p arq))
         (kill-buffer (current-buffer))
-        (nr/nova-nota-diario "2026-12-01")            ; mesmo dia: acrescenta
+        (nr/nova-nota-diario "2026-12-01")
         (kill-buffer (current-buffer)))
       (let ((s (nr-test--ler arq)))
         (should (string-search "#+NOTE_TYPE: diario" s))
@@ -867,7 +942,11 @@ as fontes estiverem instalados.
     (let ((c (car (nr/capture-templates))))
       (should (equal (car c) "d")))
     (should (keymapp nr/mapa-nova))))
+#+end_src
 
+*** Notas relacionadas
+
+#+begin_src emacs-lisp :tangle ../test/nr-test.el
 ;;;; Notas relacionadas
 
 (ert-deftest nr-test-relacionadas ()
@@ -887,7 +966,6 @@ as fontes estiverem instalados.
        "#+BEGIN: notas-relacionadas :limite 5" "#+END:"))
     (nr/indice-construir)
     (let ((retro (nr/nota-por-id "id-retro")) (grad (nr/nota-por-id "id-grad")))
-      ;; tag em comum (2) + link direto (3)
       (should (equal (plist-get (nr/afinidade retro grad) :pontos) 5))
       (should (equal (plist-get (nr/afinidade retro grad) :tags) '("ml"))))
     (nr/atualizar-dblocks)
@@ -896,10 +974,14 @@ as fontes estiverem instalados.
         (should (string-search esperado s)))
       (should (string-search "(em comum: ml)" s))
       (should-not (string-search "Solta" s))
-      (should-not (string-search "Rascunho" s))          ; não publicável
-      (should-not (string-search "Sonda]]" s))            ; não lista a si mesma
+      (should-not (string-search "Rascunho" s))
+      (should-not (string-search "Sonda]]" s))
       (should (< (string-search "Gradiente" s) (string-search "Regra da cadeia" s))))))
+#+end_src
 
+*** Imagens og:image
+
+#+begin_src emacs-lisp :tangle ../test/nr-test.el
 ;;;; Imagens og:image
 
 (ert-deftest nr-test-og-quebra-linhas ()

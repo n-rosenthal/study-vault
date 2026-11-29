@@ -122,20 +122,16 @@ window.addEventListener('DOMContentLoaded', function () {
                       (lambda (n)
                         (if (car grupo)
                             (equal (nr/nota-tipo n) (car grupo))
-                          ;; "Outras": nada fica escondido por causa de um tipo inesperado
                           (not (member (nr/nota-tipo n) '("sintese" "estudo" "conceito" "diario")))))
                       notas)))
           (when itens
             (concat "* " (cdr grupo) "\n"
                     (mapconcat #'nr/--item-do-indice itens "\n") "\n\n"))))
-      '(("sintese" . "Sínteses") 
-        ("estudo" . "Estudos") 
+      '(("sintese" . "Sínteses")
+        ("estudo" . "Estudos")
         ("conceito" . "Conceitos")
-
         ("diario" . "Diário")
-
-     ;; ("vault"  . "Vault") -> persons, medias, data
-        
+        ;; ("vault" . "Vault") -> persons, medias, data
         (nil . "Outras"))
       "")
      "#+begin_export html\n</div>\n#+end_export\n")))
@@ -147,23 +143,13 @@ window.addEventListener('DOMContentLoaded', function () {
   (interactive)
   (when (string-search "SEU-USUARIO" nr/site-url)
     (message "AVISO: nr/site-url ainda é o padrão (%s); defina NR_SITE_URL" nr/site-url))
-  (let* (
-       (notas
-        (seq-take
-         (nr/--ordenar-notas
-          (seq-remove (lambda (n) (equal (nr/nota-tipo n) "diario")) (nr/notas t))
-          'recentes)
-         nr/feed-limite))
-
-       (destino
-        (expand-file-name "feed.xml" nr/saida)
-        )
-
-       (atualizado
-        (if notas (nr/nota-data (car notas)) (format-time-string "%Y-%m-%d"))
-        )
-       )
-
+  (let* ((notas (seq-take
+                 (nr/--ordenar-notas
+                  (seq-remove (lambda (n) (equal (nr/nota-tipo n) "diario")) (nr/notas t))
+                  'recentes)
+                 nr/feed-limite))
+         (destino (expand-file-name "feed.xml" nr/saida))
+         (atualizado (if notas (nr/nota-data (car notas)) (format-time-string "%Y-%m-%d"))))
     (make-directory nr/saida t)
     (with-temp-file destino
       (set-buffer-file-coding-system 'utf-8-unix)
@@ -369,7 +355,7 @@ Ajusta caminhos, modo e URL, reconstrói o índice e redefine os projetos."
   (make-directory nr/saida t)
   (let ((org-publish-timestamp-directory (file-name-as-directory
                                           (expand-file-name "timestamps/" nr/cache)))
-        (org-publish-cache nil))   ; não reaproveita cache de outro diretório
+        (org-publish-cache nil))
     (make-directory org-publish-timestamp-directory t)
     (org-publish "estudos" (or forcar (not nr/usar-cache))))
   (nr/gerar-grafo)

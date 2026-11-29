@@ -5,7 +5,7 @@
 #+PROPERTY:       header-args:css :mkdirp yes :comments no
 #+PROPERTY:       header-args:js :mkdirp yes :comments no
 #+PROPERTY:       header-args:html :mkdirp yes :comments no
-#+VERSION:        1.0.2
+#+VERSION:        1.0.3
 #+VERSION-NAME:   private-vaults
 #+STARTUP:        overview
 
@@ -25,6 +25,8 @@ Tudo em =assets/site/= é copiado para a raiz do site no build.
 próprio): os links internos são absolutos (=/css/...=, =/grafo.json=).
 
 * =nr-sinteses.el=
+
+** Bloco =notas-por-tag=
 
 Uma síntese lista sozinha as notas de uma tag:
 
@@ -47,11 +49,19 @@ Atualize com =C-c C-x C-u= (no bloco) ou =C-u C-c C-x C-u= (arquivo todo).
 | =:somente-publicaveis= | padrão =t=: omite notas sem a tag =publish= (ou com =private=)  |
 
 *Por que =:somente-publicaveis t= é o padrão:* o resultado do bloco é texto
-gravado no arquivo. Sem o filtro, o título de uma nota privada poderia vazar
-para uma síntese publicada.
+gravado no ficheiro. Sem o filtro, o título de uma nota privada poderia
+vazar para uma síntese publicada.
 
-Notas com =:ID:= são ligadas por =[[id:...]]= (e por isso aparecem nos
-backlinks); as demais por link de arquivo relativo.
+** Código-fonte
+
+*** Ordenação e formatação de linha
+
+- `nr/--ordenar-notas`: 'titulo → ordem alfabética (case-insensitive);
+  'recentes → data decrescente, com desempate por caminho relativo.
+- `nr/--sem-colchetes`: remove `[` e `]` (quebrariam a sintaxe de link
+  Org e o formato `<a>...</a>`).
+- `nr/--linha-nota`: usa link por `id:` quando a nota tem id (aparece
+  nos backlinks); senão, link por caminho relativo ao ficheiro actual.
 
 #+begin_src emacs-lisp :tangle ../lisp/nr-sinteses.el
 ;;; nr-sinteses.el --- Bloco dinâmico notas-por-tag -*- lexical-binding: t; -*-
@@ -90,7 +100,18 @@ backlinks); as demais por link de arquivo relativo.
     (concat "- " link " — " (nr/nota-data nota)
             (when (nr/nota-status nota) (format " · %s" (nr/nota-status nota)))
             (when desc (format "\n  %s" desc)))))
+#+end_src
 
+*** Escritor do bloco dinâmico
+
+`org-dblock-write:notas-por-tag`:
+
+- parâmetros via `plist-get`, com defaults e validação (tag obrigatória);
+- exclui a própria nota (evita auto-referência);
+- respeita `:somente-publicaveis` (default t);
+- cai num placeholder `(nenhuma nota encontrada)` se nada casar.
+
+#+begin_src emacs-lisp :tangle ../lisp/nr-sinteses.el
 (defun org-dblock-write:notas-por-tag (params)
   "Lista notas por tag. Parâmetros: veja org/03-site.org."
   (let* ((tag (or (plist-get params :tag) (user-error ":tag é obrigatório")))
@@ -114,7 +135,17 @@ backlinks); as demais por link de arquivo relativo.
     (insert (if notas
                 (mapconcat (lambda (n) (nr/--linha-nota n resumo)) notas "\n")
               "/(nenhuma nota encontrada)/"))))
+#+end_src
 
+*** Atualização em lote
+
+`nr/atualizar-dblocks` percorre todas as notas (fora de diretórios
+proibidos) e atualiza os blocos. Detalhe importante: `org-update-all-dblocks`
+* marca o buffer como modificado sempre*; por isso comparamos `antes` vs
+`depois` para (a) só gravar o que mudou de facto e (b) devolver uma
+contagem real.
+
+#+begin_src emacs-lisp :tangle ../lisp/nr-sinteses.el
 (defun nr/--tem-dblock-p (arquivo)
   (with-temp-buffer
     (insert-file-contents arquivo)
@@ -132,8 +163,6 @@ Devolve quantos arquivos mudaram."
         (when (and (not (nr/diretorio-proibido-p arq)) (nr/--tem-dblock-p arq))
           (let ((buf (find-file-noselect arq)))
             (with-current-buffer buf
-              ;; org-update-all-dblocks sempre marca o buffer como modificado:
-              ;; compare o conteúdo para só gravar (e contar) o que mudou de fato.
               (let ((antes (buffer-string)))
                 (org-update-all-dblocks)
                 (when (not (equal antes (buffer-string)))
@@ -150,8 +179,20 @@ Devolve quantos arquivos mudaram."
 
 * =nr-grafo.el=
 
-O build gera =grafo.json= com um nó por nota publicável e uma aresta por par
-de notas ligadas por =[[id:...]]= (em qualquer direção, sem duplicar).
+** Regras
+
+O build gera =grafo.json= com:
+
+- um nó por nota publicável;
+- uma aresta por par de notas ligadas por =[[id:...]]= (em qualquer
+  direção, sem duplicar).
+
+A chave da aresta é o par de ids *ordenado* (`cons` com `string<`), para
+que A→B e B→A colapsem numa só aresta. `vistas` é uma lista de pares
+(não um hash) porque o número de arestas é pequeno; `member` é O(n) mas
+para ~centenas de arestas é irrelevante.
+
+** Código-fonte
 
 #+begin_src emacs-lisp :tangle ../lisp/nr-grafo.el
 ;;; nr-grafo.el --- Grafo de links em JSON -*- lexical-binding: t; -*-
@@ -185,7 +226,7 @@ de notas ligadas por =[[id:...]]= (em qualquer direção, sem duplicar).
           (when (and (nr/nota-publicavel alvo) (not (eq alvo n)))
             (let* ((a (nr/grafo-id n))
                    (b (nr/grafo-id alvo))
-                   (chave (if (string< a b) (cons a b) (cons b a))))   ; sem direção
+                   (chave (if (string< a b) (cons a b) (cons b a))))
               (unless (member chave vistas)
                 (push chave vistas)
                 (push `((source . ,a) (target . ,b)) arestas)))))))
@@ -210,31 +251,35 @@ de notas ligadas por =[[id:...]]= (em qualquer direção, sem duplicar).
 ;;; nr-grafo.el ends here
 #+end_src
 
-#+RESULTS:
-: nr-grafo
-
 * =nr-site.el=
 
-Tudo que monta o site, na ordem em que acontece em =nr/publicar=:
+** Ordem de =nr/publicar=
 
 1. reconstrói o índice;
-2. (CI, ou =nr/atualizar-dblocks-ao-publicar=) atualiza os blocos dinâmicos e reindexa;
-3. *verifica links* (aborta o build em modo batch; avisa no modo interativo);
-4. calcula a exclusão: diretórios proibidos + *todo arquivo não publicável*
-   (por isso o índice e as sínteses nunca listam notas privadas);
+2. (CI, ou =nr/atualizar-dblocks-ao-publicar=) atualiza os blocos
+   dinâmicos e reindexa;
+3. *verifica links* (aborta o build em modo batch; avisa no modo
+   interativo);
+4. calcula a exclusão: diretórios proibidos + *todo ficheiro não
+   publicável* (por isso o índice e as sínteses nunca listam notas
+   privadas);
 5. publica HTML, anexos (imagens e PDFs do vault) e estáticos;
-6. gera =grafo.json= e =feed.xml=;
-7. roda o Pagefind (se houver =npx= e não estiver no CI, onde é um passo próprio).
+6. gera =grafo.json=, =feed.xml= e as imagens OG;
+7. roda o Pagefind (se houver =npx= e não estiver no CI).
 
-Detalhes que mudaram em relação aos rascunhos:
+** Decisões
 
-- *Um só* =nr/sitemap= e *um só* =nr/publicar= (antes eram redefinidos por
-  arquivos carregados depois, e o resultado dependia da ordem de carga).
-- O índice (=index.html=) é montado a partir do índice do vault, ordenado por
-  data real, agrupado em Sínteses/Estudos, e *a lista fica fora da busca*.
-- O cache do =ox-publish= fica desligado por padrão: backlinks, sínteses e
-  "Citada em" dependem de /outras/ notas, então uma nota não mudada pode
-  precisar ser refeita. O site é pequeno; refazer tudo é rápido e correto.
+- *Um só* =nr/sitemap= e *um só* =nr/publicar=.
+- O índice (=index.html=) é montado a partir do índice do vault, ordenado
+  por data real, agrupado em Sínteses/Estudos/Conceitos/Diário/Outros, e
+  *a lista fica fora da busca* (envolta em =data-pagefind-ignore=).
+- O cache do =ox-publish= fica desligado por padrão: backlinks, sínteses
+  e "Citada em" dependem de /outras/ notas, então uma nota não mudada pode
+  precisar ser refeita.
+
+** Código-fonte
+
+*** Cabeçalho, dependências e customizações
 
 #+begin_src emacs-lisp :tangle ../lisp/nr-site.el
 ;;; nr-site.el --- Publicação do site (ox-publish), feed e verificação -*- lexical-binding: t; -*-
@@ -271,7 +316,15 @@ No CI (variável de ambiente CI) isso sempre acontece."
 (defun nr/ci-p ()
   "Non-nil se rodando em integração contínua (variável CI não vazia)."
   (let ((v (getenv "CI"))) (and v (not (string-empty-p v)))))
+#+end_src
 
+*** Metadados de página
+
+`nr/git-data` prefere a data do último commit (=git log -1 --format=%cs=)
+e cai para a mtime do ficheiro. `nr/minutos-de-leitura` usa 200 palavras
+por minuto.
+
+#+begin_src emacs-lisp :tangle ../lisp/nr-site.el
 ;;;; Metadados de página
 
 (defun nr/git-data (arquivo)
@@ -312,7 +365,19 @@ No CI (variável de ambiente CI) isso sempre acontece."
          (format "<span>criada em %s</span>" (nr/nota-data nota))
          (format "<span>atualizada em %s</span>" (nr/git-data arq))
          "</div>")))))
+#+end_src
 
+*** Índice do site (sitemap)
+
+- `nr/busca-html`: bloco =#+begin_export html= com o UI do Pagefind.
+- `nr/--item-do-indice`: formata uma linha =[[file:...][Título]] — data
+  — status=.
+- `nr/sitemap`: função de sitemap, monta `index.org` em memória.
+
+O índice gerado tem `#+NOTE_TYPE: indice` e `toc:nil num:nil`, e a lista
+é envolvida em =<div data-pagefind-ignore>= para não poluir a busca.
+
+#+begin_src emacs-lisp :tangle ../lisp/nr-site.el
 ;;;; Índice do site (sitemap)
 
 (defconst nr/busca-html
@@ -361,24 +426,27 @@ window.addEventListener('DOMContentLoaded', function () {
                       (lambda (n)
                         (if (car grupo)
                             (equal (nr/nota-tipo n) (car grupo))
-                          ;; "Outras": nada fica escondido por causa de um tipo inesperado
                           (not (member (nr/nota-tipo n) '("sintese" "estudo" "conceito" "diario")))))
                       notas)))
           (when itens
             (concat "* " (cdr grupo) "\n"
                     (mapconcat #'nr/--item-do-indice itens "\n") "\n\n"))))
-      '(("sintese" . "Sínteses") 
-        ("estudo" . "Estudos") 
+      '(("sintese" . "Sínteses")
+        ("estudo" . "Estudos")
         ("conceito" . "Conceitos")
-
         ("diario" . "Diário")
-
-     ;; ("vault"  . "Vault") -> persons, medias, data
-        
+        ;; ("vault" . "Vault") -> persons, medias, data
         (nil . "Outras"))
       "")
      "#+begin_export html\n</div>\n#+end_export\n")))
+#+end_src
 
+*** Feed Atom
+
+Filtra o diário, mantém as `nr/feed-limite` mais recentes, e usa a data
+da mais nova como `<updated>` do feed.
+
+#+begin_src emacs-lisp :tangle ../lisp/nr-site.el
 ;;;; Feed Atom
 
 (defun nr/gerar-feed ()
@@ -386,23 +454,13 @@ window.addEventListener('DOMContentLoaded', function () {
   (interactive)
   (when (string-search "SEU-USUARIO" nr/site-url)
     (message "AVISO: nr/site-url ainda é o padrão (%s); defina NR_SITE_URL" nr/site-url))
-  (let* (
-       (notas
-        (seq-take
-         (nr/--ordenar-notas
-          (seq-remove (lambda (n) (equal (nr/nota-tipo n) "diario")) (nr/notas t))
-          'recentes)
-         nr/feed-limite))
-
-       (destino
-        (expand-file-name "feed.xml" nr/saida)
-        )
-
-       (atualizado
-        (if notas (nr/nota-data (car notas)) (format-time-string "%Y-%m-%d"))
-        )
-       )
-
+  (let* ((notas (seq-take
+                 (nr/--ordenar-notas
+                  (seq-remove (lambda (n) (equal (nr/nota-tipo n) "diario")) (nr/notas t))
+                  'recentes)
+                 nr/feed-limite))
+         (destino (expand-file-name "feed.xml" nr/saida))
+         (atualizado (if notas (nr/nota-data (car notas)) (format-time-string "%Y-%m-%d"))))
     (make-directory nr/saida t)
     (with-temp-file destino
       (set-buffer-file-coding-system 'utf-8-unix)
@@ -427,7 +485,21 @@ window.addEventListener('DOMContentLoaded', function () {
       (insert "</feed>\n"))
     (message "Feed: %d entradas → %s" (length notas) destino)
     destino))
+#+end_src
 
+*** Verificador de links
+
+`nr/links-problemas` devolve uma lista de strings para:
+
+- ids desconhecidos;
+- ids de notas não publicadas;
+- ficheiros inexistentes;
+- ficheiros `.org` não publicados.
+
+Em modo batch (`CI=1`), `nr/verificar-links` transforma qualquer problema
+em `error` — o build falha antes de produzir um site quebrado.
+
+#+begin_src emacs-lisp :tangle ../lisp/nr-site.el
 ;;;; Verificador de links
 
 (defun nr/links-problemas ()
@@ -472,7 +544,19 @@ Em modo batch (CI), sinaliza erro se achar algum."
         (insert (mapconcat #'identity problemas "\n") "\n")
         (pop-to-buffer (current-buffer)))
       problemas))))
+#+end_src
 
+*** Projeto ox-publish
+
+`nr/regexp-exclusao` combina *duas* exclusões:
+
+1. a regexp de diretórios proibidos (`nr/regexp-diretorios-proibidos`);
+2. a lista de ficheiros não publicáveis (via `regexp-opt`, ancorada
+   com `\\`"` e `\\'`).
+
+Ambas ancoradas, unidas por `\\|`.
+
+#+begin_src emacs-lisp :tangle ../lisp/nr-site.el
 ;;;; Projeto ox-publish
 
 (defun nr/regexp-exclusao ()
@@ -522,7 +606,20 @@ O ox-publish compara o :exclude com caminhos *relativos* ao vault."
            :publishing-directory ,nr/saida
            :publishing-function org-publish-attachment)
           ("estudos" :components ("estudos-org" "estudos-anexos" "estudos-static")))))
+#+end_src
 
+*** Várias vaults: =nr/usar-vault=
+
+O plist de cada vault tem a forma:
+
+=("nome" :vault DIR [:saida DIR :exports DIR :cache DIR :url URL
+:modo publico|privado :autor TEXTO :qr BOOL :og BOOL :proibidos LISTA])=
+
+`nr/--opcao` distingue "chave ausente" de "chave com valor nil", o que
+permite defaults diferentes por vault. `nr/usar-vault` ajusta caminhos,
+reconstrói o índice e redefine os projetos.
+
+#+begin_src emacs-lisp :tangle ../lisp/nr-site.el
 ;;;; Várias vaults
 
 (defcustom nr/vaults nil
@@ -573,7 +670,23 @@ Ajusta caminhos, modo e URL, reconstrói o índice e redefine os projetos."
     (nr/projetos-definir)
     (message "Vault %s (%s): %d notas, %d no site"
              nome modo (hash-table-count nr/indice) (length (nr/notas t)))))
+#+end_src
 
+*** Busca (Pagefind) e publicação
+
+`nr/indexar-busca` usa `npx` para rodar o Pagefind sobre o site gerado,
+com a versão fixada (build reprodutível). `nr/publicar`:
+
+1. recusa rodar em modo privado com `CI` (proteção contra publicação
+   acidental de notas privadas);
+2. reconstrói o índice;
+3. em CI ou com `nr/atualizar-dblocks-ao-publicar`, atualiza blocos e
+   reindexa;
+4. verifica links;
+5. define projetos e publica;
+6. gera grafo, feed, OG e (fora do CI) indexa a busca.
+
+#+begin_src emacs-lisp :tangle ../lisp/nr-site.el
 ;;;; Busca (Pagefind)
 
 (defcustom nr/pagefind-versao "1.3.0"
@@ -608,7 +721,7 @@ Ajusta caminhos, modo e URL, reconstrói o índice e redefine os projetos."
   (make-directory nr/saida t)
   (let ((org-publish-timestamp-directory (file-name-as-directory
                                           (expand-file-name "timestamps/" nr/cache)))
-        (org-publish-cache nil))   ; não reaproveita cache de outro diretório
+        (org-publish-cache nil))
     (make-directory org-publish-timestamp-directory t)
     (org-publish "estudos" (or forcar (not nr/usar-cache))))
   (nr/gerar-grafo)
@@ -624,8 +737,7 @@ Ajusta caminhos, modo e URL, reconstrói o índice e redefine os projetos."
 
 * Visual (CSS)
 
-Um arquivo base (=site.css=) com tema claro/escuro, e dois pequenos por tipo.
-Tudo usa as mesmas variáveis, então mudar a paleta é mudar um bloco =:root=.
+** =site.css=
 
 #+begin_src css :tangle ../assets/site/css/site.css
 :root {
@@ -654,7 +766,6 @@ img { max-width: 100%; height: auto; }
 .title { margin-bottom: 0.2rem; }
 .subtitle { color: var(--suave); margin-top: 0; }
 
-/* Código */
 pre, code { background: var(--codigo); font-size: 0.85em; }
 pre { padding: 0.8rem 1rem; overflow-x: auto; border-radius: 6px; border: 1px solid var(--borda); }
 code { padding: 0.1em 0.3em; border-radius: 3px; }
@@ -665,13 +776,11 @@ pre code { background: none; padding: 0; }
 .org-function-name, .org-type { color: #8a4fbf; }
 .org-variable-name, .org-constant { color: var(--semente); }
 
-/* Tabelas e sumário */
 table { border-collapse: collapse; margin: 1rem 0; }
 th, td { border-bottom: 1px solid var(--borda); padding: 0.35rem 0.7rem; }
 #table-of-contents { border: 1px solid var(--borda); border-radius: 6px; padding: 0.5rem 1rem; }
 #table-of-contents h2 { font-size: 1rem; margin: 0.3rem 0; }
 
-/* Caixas (blocos especiais do Org) */
 .definicao, .teorema, .exemplo, .nota {
   border-left: 4px solid var(--destaque); background: var(--codigo);
   padding: 0.6rem 1rem; margin: 1rem 0; border-radius: 0 6px 6px 0;
@@ -681,13 +790,11 @@ th, td { border-bottom: 1px solid var(--borda); padding: 0.35rem 0.7rem; }
 .exemplo::before   { content: "Exemplo";   font: 600 0.8rem system-ui; color: var(--destaque); }
 .nota::before      { content: "Nota";      font: 600 0.8rem system-ui; color: var(--destaque); }
 
-/* Nota de margem (no PDF vai para a margem; na web, um aparte) */
 .margem {
   font-size: 0.85rem; color: var(--suave); margin: 0.8rem 0;
   border-left: 2px solid var(--borda); padding-left: 0.8rem;
 }
 
-/* Navegação e metadados */
 .nav { display: flex; gap: 1.2rem; font: 0.9rem system-ui, sans-serif; margin-bottom: 1.5rem; }
 .nav a { text-decoration: none; }
 .nav a:hover { text-decoration: underline; }
@@ -704,7 +811,6 @@ th, td { border-bottom: 1px solid var(--borda); padding: 0.35rem 0.7rem; }
 .pf-meta { display: none; }
 #postamble { color: var(--suave); font-size: 0.8rem; margin-top: 3rem; }
 
-/* Busca (Pagefind) */
 #search {
   --pagefind-ui-primary: var(--destaque);
   --pagefind-ui-text: var(--texto);
@@ -715,7 +821,6 @@ th, td { border-bottom: 1px solid var(--borda); padding: 0.35rem 0.7rem; }
   margin: 1rem 0 2rem;
 }
 
-/* Grafo global e local */
 .grafo-controles { display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; margin: 0.8rem 0; }
 .grafo-controles input {
   font: inherit; padding: 0.35rem 0.6rem; border: 1px solid var(--borda);
@@ -743,13 +848,13 @@ th, td { border-bottom: 1px solid var(--borda); padding: 0.35rem 0.7rem; }
 #grafo-local .no.atual circle { stroke: var(--texto); stroke-width: 2.5; }
 #+end_src
 
+** =estudo.css= e =sintese.css=
+
 #+begin_src css :tangle ../assets/site/css/estudo.css
-/* Notas de estudo: largura confortável para leitura e código. */
 body { max-width: 48rem; }
 #+end_src
 
 #+begin_src css :tangle ../assets/site/css/sintese.css
-/* Sínteses: sumário fixo à esquerda em telas largas. */
 @media (min-width: 70rem) {
   body { max-width: 50rem; margin-left: 22rem; }
   #table-of-contents {
@@ -761,10 +866,12 @@ body { max-width: 48rem; }
 
 * Grafo (JavaScript e página)
 
-*Grafo local:* em cada nota, um mini-grafo com ela e as vizinhas diretas. Casa
-a página atual com o nó do =grafo.json= ignorando =.html= e a barra final, pois
-o GitHub Pages serve =/nota= e =/nota.html= igualmente. Se a nota não tem
-links, a seção não aparece.
+** Grafo local (=grafo-local.js=)
+
+Em cada nota, um mini-grafo com ela e as vizinhas diretas. Casa a página
+actual com o nó do =grafo.json= ignorando =.html= e a barra final, pois o
+GitHub Pages serve =/nota= e =/nota.html= igualmente. Se a nota não tem
+links, a secção não aparece.
 
 #+begin_src js :tangle ../assets/site/js/grafo-local.js
 (function () {
@@ -851,8 +958,10 @@ links, a seção não aparece.
 })();
 #+end_src
 
-*Grafo global* (=/grafo.html=): zoom, arrastar, destaque dos vizinhos ao passar o
-mouse, filtro por título ou tag, cor por tipo.
+** Grafo global (=grafo.html=)
+
+Zoom, arrastar, destaque dos vizinhos ao passar o mouse, filtro por título
+ou tag, cor por tipo.
 
 #+begin_src html :tangle ../assets/site/grafo.html
 <!doctype html>
@@ -956,4 +1065,3 @@ fetch('/grafo.json').then(function (r) { return r.json(); }).then(function (dado
 </body>
 </html>
 #+end_src
-

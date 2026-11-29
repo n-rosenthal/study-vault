@@ -4,9 +4,9 @@
 
 ;;; Code:
 
-(require 'cl-lib)
-(require 'seq)
-(require 'subr-x)
+(require 'cl-lib)   ; cl-pushnew, cl-defstruct (usados em nr-index)
+(require 'seq)      ; seq-some, seq-filter
+(require 'subr-x)   ; string-trim, string-empty-p, string-remove-suffix
 
 (defgroup nr nil
   "Pipeline de publicação org → PDF e web."
@@ -51,11 +51,9 @@
   "Autor usado nos documentos gerados."
   :type 'string :group 'nr)
 
-(defcustom nr/titulo-do-site "Notas de estudo"
+(defcustom nr/titulo-do-site "study-vault"
   "Título do índice e do feed."
   :type 'string :group 'nr)
-
-
 
 (defcustom nr/modo
   (if (equal (getenv "NR_MODO") "privado") 'privado 'publico)
@@ -80,11 +78,6 @@ tudo, inclusive o diário, exceto notas com a tag de privada."
   "Diretórios (relativos ao vault) cujo conteúdo nunca vai para o site."
   :type '(repeat string) :group 'nr)
 
-(defcustom nr/qr-codigo (not (eq nr/modo 'privado))
-  "Se non-nil, o PDF de nota publicável traz QR code e URL da versão web."
-  :type 'boolean :group 'nr)
-
-
 (defcustom nr/tag-publicar "publish"
   "Tag em #+FILETAGS: que torna uma nota publicável."
   :type 'string :group 'nr)
@@ -92,6 +85,10 @@ tudo, inclusive o diário, exceto notas com a tag de privada."
 (defcustom nr/tag-privada "private"
   "Tag em #+FILETAGS: que impede a publicação, mesmo com a tag de publicar."
   :type 'string :group 'nr)
+
+(defcustom nr/qr-codigo (not (eq nr/modo 'privado))
+  "Se non-nil, o PDF de nota publicável traz QR code e URL da versão web."
+  :type 'boolean :group 'nr)
 
 ;;;; Caminhos e privacidade
 (defun nr/diretorio-proibido-p (arquivo)
@@ -111,10 +108,6 @@ O ox-publish compara o :exclude com o caminho *relativo* à raiz do projeto
           "\\(?:" (mapconcat #'regexp-quote nr/diretorios-proibidos "\\|")
           "\\|\\.[^/]+\\)/"))
 
-(defcustom nr/qr-codigo (not (eq nr/modo 'privado))
-  "Se non-nil, o PDF de nota publicável traz QR code e URL da versão web."
-  :type 'boolean :group 'nr)
-
 (defun nr/arquivos-org ()
   "Todos os .org do vault, sem descer em diretórios ocultos nem pegar backups."
   (directory-files-recursively
@@ -123,15 +116,29 @@ O ox-publish compara o :exclude com o caminho *relativo* à raiz do projeto
      (not (string-prefix-p "." (file-name-nondirectory (directory-file-name dir)))))))
 
 ;;;; Texto
-
 (defconst nr/sinonimos-tipo
   '(
-    ("concept" . "conceito") 
-    ("study" . "estudo") 
-    ("synthesis" . "sintese") 
-    ("journal" . "diario") 
-    ("síntese" . "sintese") 
-    ("diário" . "diario") 
+    ;;; nível mais básico do grafo de conhecimento
+    ("definition" . "definicao")
+
+    ;;; nível intermediário
+    ("concept" . "conceito")
+
+    ;;; alto nível
+    ("study" . "estudo")
+
+    ;;; abstrações superiores
+    ("synthesis" . "sintese")
+
+    ;;; principalmente em ciência da computação
+    ;;; podemos formalizar matematicamente os elementos acima
+    ;;; e implementá-las em realizações
+    ("formalization" . "formalizacao")
+    ("realization"   . "realizacao")
+
+    ("journal" . "diario")
+    ("síntese" . "sintese")
+    ("diário" . "diario")
     )
   "Nomes alternativos de #+NOTE_TYPE: e seu nome canônico.")
 

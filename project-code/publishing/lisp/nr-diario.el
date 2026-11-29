@@ -41,7 +41,6 @@
             (org-map-entries
              (lambda ()
                (let ((inicio (point)))
-                 ;; sub-headings de uma entrada já capturada não contam de novo
                  (when (>= inicio ultimo-fim)
                    (when-let* ((tempo (nr/diario-data-da-entrada)))
                      (when (<= ini tempo fim)

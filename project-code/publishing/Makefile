@@ -20,7 +20,6 @@ compile: tangle
 build: tangle
 > $(EMACS) -Q --batch -l scripts/build.el
 
-# Serve o site gerado só nesta máquina (127.0.0.1). Use NR_SAIDA para a pasta.
 servir:
 > @echo "Servindo $(NR_SAIDA) em http://localhost:$(PORTA) (Ctrl+C para parar)"
 > python3 -m http.server $(PORTA) --bind 127.0.0.1 --directory "$(NR_SAIDA)"
@@ -28,7 +27,6 @@ servir:
 clean:
 > rm -f lisp/*.elc
 
-# Copia o workflow para o repositório do vault (o GitHub só lê .github/ da raiz).
 instalar-ci:
 > mkdir -p $(VAULT)/.github/workflows
 > cp .github/workflows/publicar.yml $(VAULT)/.github/workflows/publicar.yml

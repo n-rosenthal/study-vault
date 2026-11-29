@@ -3,7 +3,7 @@
 ;; Variáveis de ambiente: NR_VAULT, NR_SAIDA, NR_SITE_URL (veja org/01-nucleo.org).
 
 (require 'package)
-(package-initialize)   ; para achar o htmlize instalado, se houver
+(package-initialize)
 
 (let ((raiz (file-name-directory
              (directory-file-name (file-name-directory load-file-name)))))

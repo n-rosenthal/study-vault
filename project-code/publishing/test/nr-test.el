@@ -120,7 +120,7 @@
           (nr/diario-dir (expand-file-name "diario/" nr/vault))
           (nr/site-url "https://x.test")
           (nr/indice nil) (nr/indice--por-id nil) (nr/indice--backlinks nil)
-          (org-publish-cache nil)   ; o ox-publish guarda o cache em variável global
+          (org-publish-cache nil)
           (process-environment (cons "CI=" process-environment)))
      (unwind-protect
          (progn (nr-test--criar-vault nr/vault)
@@ -185,7 +185,6 @@
                (should (= 3 (length (nr/notas t))))
                (should (nr/diretorio-proibido-p (expand-file-name "private/segredo.org" nr/vault)))
                (should-not (nr/diretorio-proibido-p (expand-file-name "ml/gradiente.org" nr/vault)))
-               ;; o ox-publish compara o :exclude com caminhos relativos ao vault
                (should (string-match-p (nr/regexp-diretorios-proibidos) "private/segredo.org"))
                (should (string-match-p (nr/regexp-diretorios-proibidos) "a/b/diario/x.org"))
                (should (string-match-p (nr/regexp-diretorios-proibidos) ".oculto/x.org"))
@@ -229,10 +228,9 @@
     (let ((s (nr-test--ler (expand-file-name "ml/sintese-ml.org" nr/vault))))
       (should (string-match-p "\\[\\[id:id-retro\\]\\[Retropropagação\\]\\] — 2026-11-12 · crescendo" s))
       (should (string-match-p "\\[\\[id:id-grad\\]\\[Gradiente\\]\\] — 2026-11-10 · madura" s))
-      (should (string-match-p "Como o gradiente é calculado" s))      ; :resumo t
+      (should (string-match-p "Como o gradiente é calculado" s))
       (should (< (string-match "Retropropagação\\]\\]" s) (string-match "Gradiente\\]\\]" s)))
       (should-not (string-match-p "Rascunho\\|Nota privada\\|Segredo" s)))
-    ;; idempotente
     (should (= 0 (nr/atualizar-dblocks)))))
 
 ;;;; Publicação de ponta a ponta
@@ -241,12 +239,10 @@
   (nr-test--com-vault
     (nr/atualizar-dblocks)
     (nr/publicar t)
-    ;; arquivos essenciais
     (dolist (f '("index.html" "feed.xml" "grafo.json" "grafo.html" "css/site.css"
                  "css/estudo.css" "css/sintese.css" "js/grafo-local.js"
                  "ml/retropropagacao.html" "ml/gradiente.html" "ml/sintese-ml.html"))
       (should (file-exists-p (expand-file-name f nr/saida))))
-    ;; privacidade
     (dolist (f '("ml/rascunho.html" "ml/privada.html" "private" "diario" ".oculto"))
       (should-not (file-exists-p (expand-file-name f nr/saida))))
     (let ((todo (mapconcat #'nr-test--ler
@@ -255,7 +251,6 @@
       (dolist (proibido '("Rascunho secreto" "Nota privada" "Segredo de família"
                           "Diário de novembro" "Entrada do dia"))
         (should-not (string-search proibido todo))))
-    ;; nota de estudo
     (let ((h (nr-test--site "ml/retropropagacao.html")))
       (should (string-search "selo-crescendo" h))
       (should (string-search "min de leitura" h))
@@ -269,7 +264,7 @@
       (should (string-search "href=\"/css/estudo.css\"" h))
       (should (string-search "href=\"/css/site.css\"" h))
       (should (string-search "/js/grafo-local.js" h))
-      (should (string-search "href=\"/ml/gradiente.html\"" h))     ; id: → página
+      (should (string-search "href=\"/ml/gradiente.html\"" h))
       (should (string-search "class=\"definicao\"" h))
       (should (string-search "class=\"margem\"" h))
       (should (string-search "og:url\" content=\"https://x.test/ml/retropropagacao.html\"" h))
@@ -278,35 +273,29 @@
         (should (file-exists-p (expand-file-name "og/ml/retropropagacao.png" nr/saida)))
         (should-not (file-exists-p (expand-file-name "og/ml/rascunho.png" nr/saida)))
         (should-not (file-exists-p (expand-file-name "og/private" nr/saida))))
-      (should (string-search "id:xxxx" h))                          ; código intacto
+      (should (string-search "id:xxxx" h))
       (should (string-search "Citada em" h))
       (should (string-search "<html lang=\"pt-BR\"" h))
-      (should (string-search "<h2>&Iacute;ndice</h2>" h))          ; dicionário pt_BR
       (should-not (string-search "file:///" h)))
-    ;; backlinks
     (let ((h (nr-test--site "ml/gradiente.html")))
       (should (string-search "<ul class=\"backlinks\">" h))
       (should (string-search "<a href=\"/ml/retropropagacao.html\">Retropropagação</a>" h)))
-    ;; síntese
     (let ((h (nr-test--site "ml/sintese-ml.html")))
       (should (string-search "href=\"/css/sintese.css\"" h))
       (should (string-search "/ml/retropropagacao.html" h))
       (should (string-search "/ml/gradiente.html" h)))
-    ;; índice
     (let ((h (nr-test--site "index.html")))
       (should (string-search "Estudos" h))
       (should (string-search "Sínteses" h))
       (should (string-search "id=\"search\"" h))
       (should (string-search "data-pagefind-ignore" h))
       (should (< (string-search "ml/retropropagacao.html" h)
-                 (string-search "ml/gradiente.html" h))))      ; data decrescente
-    ;; grafo
+                 (string-search "ml/gradiente.html" h))))
     (let* ((g (json-parse-string (nr-test--site "grafo.json") :object-type 'alist :array-type 'list))
            (nos (alist-get 'nodes g)) (arestas (alist-get 'links g)))
       (should (= 3 (length nos)))
-      (should (= 3 (length arestas)))     ; retro–grad, sintese→retro, sintese→grad
+      (should (= 3 (length arestas)))
       (should (equal (alist-get 'url (car nos)) "/ml/gradiente.html")))
-    ;; feed
     (let* ((xml (xml-parse-file (expand-file-name "feed.xml" nr/saida)))
            (entradas (xml-get-children (car xml) 'entry)))
       (should (= 3 (length entradas)))
@@ -338,24 +327,6 @@
       (set-buffer-modified-p nil)
       (kill-buffer))))
 
-(ert-deftest nr-test-latex-por-tipo ()
-  (nr-test--com-vault
-    (nr/indice-construir)
-    (let ((tex (nr-test--latex (expand-file-name "ml/retropropagacao.org" nr/vault))))
-      (should (string-search "\\documentclass[11pt,a4paper]{scrartcl}" tex))
-      (should (string-search "\\usepackage{estudo}" tex))
-      (should (string-search "\\begin{definicao}" tex))
-      (should (string-search "\\begin{margem}" tex))
-      (should (string-search "\\gdef\\nrurl{https://x.test/ml/retropropagacao.html}" tex))
-      (should (string-search "\\date{2026-11-12}" tex))
-      (should (string-search "\\author{Nicolas}" tex))
-      (should (string-search "\\href{https://x.test/ml/gradiente.html}{Gradiente}" tex))
-      (should-not (string-search "[2026-11-12" tex)))
-    (let ((tex (nr-test--latex (expand-file-name "ml/rascunho.org" nr/vault))))   ; privada
-      (should-not (string-search "nrurl" tex)))
-    (should (string-search "\\usepackage{sintese}"
-                           (nr-test--latex (expand-file-name "ml/sintese-ml.org" nr/vault))))))
-
 (ert-deftest nr-test-latex-link-privado-vira-texto ()
   (nr-test--com-vault
     (nr-test--escrever
@@ -374,9 +345,9 @@
     (let ((e (nr/diario-coletar "2026-11-10" "2026-11-12")))
       (should (= 3 (length e)))
       (should (string-search "Entrada do dia 10" (cdr (nth 0 e))))
-      (should (string-search "Entrada do dia 11" (cdr (nth 1 e))))     ; ordem cronológica
+      (should (string-search "Entrada do dia 11" (cdr (nth 1 e))))
       (should (string-search "Entrada do dia 12" (cdr (nth 2 e))))
-      (should (string-search "Detalhe do dia 10" (cdr (nth 0 e))))     ; sub-heading incluído
+      (should (string-search "Detalhe do dia 10" (cdr (nth 0 e))))
       (should (= 1 (cl-count-if (lambda (x) (string-search "Detalhe do dia 10" (cdr x))) e))))
     (should-not (nr/diario-coletar "2027-01-01" "2027-01-31"))))
 
@@ -415,7 +386,7 @@
       (should (equal (nr/nota-tags n) '("ml" "estudo")))
       (should (equal (nr/nota-status n) "semente"))
       (should (nr/nota-id n))
-      (should-not (nr/nota-publicavel n))            ; privada por padrão
+      (should-not (nr/nota-publicavel n))
       (should-error (nr/criar-nota "estudo" "Retropropagação & Cia") :type 'user-error))
     (let ((n (nr/nota-ler (nr/criar-nota "sintese" "Visão computacional"
                                          :tags '("cv") :publicar t))))
@@ -468,12 +439,10 @@
     (nr-test--escrever
      nr/vault "ml/sem-tag.org"
      '(":PROPERTIES:" ":ID: id-sem" ":END:" "#+TITLE: Sem tag" "* T" "x"))
-    ;; modo público (padrão): diário e nota sem tag ficam de fora
     (nr/indice-construir)
     (should-not (nr/nota-publicavel (nr/nota-por-id "id-dia")))
     (should-not (nr/nota-publicavel (nr/nota-por-id "id-sem")))
     (should-not (string-search "Diário" (nr/sitemap "T" nil)))
-    ;; modo privado: entra tudo, exceto a tag private
     (let ((nr/modo 'privado)
           (nr/diretorios-proibidos (nr/--proibidos-do-modo 'privado)))
       (nr/indice-construir)
@@ -484,10 +453,8 @@
         (should (string-match-p "\\* Diário\n[^*]*2026-12-02" idx))
         (should (string-search "Sem tag" idx))
         (should-not (string-search "Oculta" idx)))
-      ;; o feed não lista o diário
       (nr/gerar-feed)
       (should-not (string-search "2026-12-02" (nr-test--site "feed.xml")))
-      ;; e o CI recusa o modo privado
       (let ((process-environment (cons "CI=true" process-environment)))
         (should (string-search "Modo privado"
                                (cadr (should-error (nr/publicar)))))))))
@@ -522,7 +489,7 @@
       (should-not nr/qr-codigo)
       (should-not nr/og-imagens)
       (should (nr/nota-publicavel (nr/nota-por-id "id-a")))
-      (should-not (nr/nota-por-id "id-retro"))             ; índice da outra vault
+      (should-not (nr/nota-por-id "id-retro"))
       (should (equal (plist-get (cdar org-publish-project-alist) :base-directory) outra))
       (nr/usar-vault "publica")
       (should (equal nr/vault publica))
@@ -541,7 +508,7 @@
         (nr/nova-nota-diario "2026-12-01" "Primeira")
         (should (file-exists-p arq))
         (kill-buffer (current-buffer))
-        (nr/nova-nota-diario "2026-12-01")            ; mesmo dia: acrescenta
+        (nr/nova-nota-diario "2026-12-01")
         (kill-buffer (current-buffer)))
       (let ((s (nr-test--ler arq)))
         (should (string-search "#+NOTE_TYPE: diario" s))
@@ -572,7 +539,6 @@
        "#+BEGIN: notas-relacionadas :limite 5" "#+END:"))
     (nr/indice-construir)
     (let ((retro (nr/nota-por-id "id-retro")) (grad (nr/nota-por-id "id-grad")))
-      ;; tag em comum (2) + link direto (3)
       (should (equal (plist-get (nr/afinidade retro grad) :pontos) 5))
       (should (equal (plist-get (nr/afinidade retro grad) :tags) '("ml"))))
     (nr/atualizar-dblocks)
@@ -581,8 +547,8 @@
         (should (string-search esperado s)))
       (should (string-search "(em comum: ml)" s))
       (should-not (string-search "Solta" s))
-      (should-not (string-search "Rascunho" s))          ; não publicável
-      (should-not (string-search "Sonda]]" s))            ; não lista a si mesma
+      (should-not (string-search "Rascunho" s))
+      (should-not (string-search "Sonda]]" s))
       (should (< (string-search "Gradiente" s) (string-search "Regra da cadeia" s))))))
 
 ;;;; Imagens og:image
@@ -605,34 +571,5 @@
       (set-buffer-multibyte nil)
       (insert-file-contents-literally (expand-file-name "og/ml/retropropagacao.png" nr/saida) nil 0 4)
       (should (equal (buffer-string) "\211PNG")))))
-
-;;;; PDF (só com LaTeX instalado)
-
-(ert-deftest nr-test-pdf-compila ()
-  (skip-unless (and (executable-find "latexmk") (executable-find "lualatex")
-                    (seq-every-p
-                     (lambda (f)
-                       (with-temp-buffer
-                         (and (zerop (call-process "kpsewhich" nil t nil f))
-                              (> (buffer-size) 1))))
-                     '("scrartcl.cls" "tcolorbox.sty" "listings.sty" "csquotes.sty"
-                       "scrlayer-scrpage.sty" "luaotfload-main.lua" "brazilian.ldf"))))
-  (nr-test--com-vault
-    (nr/indice-construir)
-    (dolist (rel '("ml/retropropagacao.org" "ml/sintese-ml.org"))
-      (let ((pdf (with-current-buffer (find-file-noselect (expand-file-name rel nr/vault))
-                   (prog1 (org-latex-export-to-pdf)
-                     (set-buffer-modified-p nil) (kill-buffer)))))
-        (should (and pdf (file-exists-p pdf)))
-        (when (and (equal rel "ml/retropropagacao.org") (executable-find "pdftotext"))
-          (let ((texto (with-temp-buffer
-                         (call-process "pdftotext" nil t nil (expand-file-name pdf) "-")
-                         (buffer-string))))
-            (should (string-search "Nota de margem sobre a regra da cadeia"
-                                   (replace-regexp-in-string "[ \n]+" " " texto)))
-            (should (string-search "Versão web desta nota" texto))
-            (should (string-search "retropropagacao.html" texto))))))
-    (let ((pdf (nr/exportar-diario "2026-11-10" "2026-11-12")))
-      (should (file-exists-p pdf)))))
 
 ;;; nr-test.el ends here

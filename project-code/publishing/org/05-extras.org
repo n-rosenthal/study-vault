@@ -1,6 +1,6 @@
 #+TITLE: Extras: modelos de nota, notas relacionadas e imagens de pré-visualização
-#+AUTHOR: Nicolas
-#+LANGUAGE: pt_BR
+#+AUTHOR: n-rosenthal
+#+LANGUAGE: pt
 #+PROPERTY: header-args:emacs-lisp :mkdirp yes :comments no
 #+STARTUP: overview
 
@@ -21,17 +21,24 @@ Fora deste arquivo, três recursos entram em módulos existentes:
 
 * =nr-template.el=: cabeçalhos e notas novas
 
-*Sobre o seu =documents.org=:* eu não tenho o conteúdo atual dele aqui, então
-não o alterei. Em vez disso, o gerador de cabeçalho é *uma função pura*,
-=nr/cabecalho=, com uma interface pequena (tipo, título e um plist). Você pode
-chamá-la de dentro do =documents.org= (ou trocar o corpo dela pelas suas
-structs =drawer= / =key-value-pair=, mantendo a assinatura) sem mexer no resto.
+** Princípios
 
-*Privacidade por padrão:* uma nota nova *não* recebe a tag =publish=. Só recebe
-se você responder "sim" ao criar (ou passar =:publicar t=).
+- *Privacidade por padrão:* uma nota nova *não* recebe a tag =publish=. Só
+  recebe se você responder "sim" ao criar (ou passar =:publicar t=).
+- *Função pura de cabeçalho:* =nr/cabecalho= recebe tipo, título e um plist;
+  devolve uma string. Pode ser chamada de dentro do seu =documents.org= (ou
+  trocada pelas suas structs) sem mexer no resto.
+- *Um modelo por tipo:* a tabela =nr/modelos= mapeia cada tipo para
+  =(:dir :status :corpo)=. Adicionar um tipo novo é acrescentar uma linha
+  nesta tabela (mais uma função de corpo, se quiser texto inicial diferente).
 
-Uso: =M-x nr/nova-nota= pergunta tipo, título, tags e se publica; cria o arquivo
-em =estudos/=, =sinteses/= ou =diario/= do vault, com =:ID:= novo, e o abre.
+Uso: =M-x nr/nova-nota= pergunta tipo, título, tags e se publica; cria o
+ficheiro em =estudos/=, =sinteses/= ou =diario/= do vault, com =:ID:= novo,
+e abre-o.
+
+** Código-fonte
+
+*** Cabeçalho e tabela de modelos
 
 #+begin_src emacs-lisp :tangle ../lisp/nr-template.el
 ;;; nr-template.el --- Cabeçalhos e notas novas por tipo -*- lexical-binding: t; -*-
@@ -53,7 +60,16 @@ em =estudos/=, =sinteses/= ou =diario/= do vault, com =:ID:= novo, e o abre.
     ("diario"   :dir "diario/"            :status nil :corpo nr/--corpo-diario)
     )
   "Modelos por #+NOTE_TYPE: diretório, se leva #+STATUS: e função do corpo.")
+#+end_src
 
+*** Corpos por tipo
+
+`nr/--corpo-sintese` é a única com lógica: extrai a primeira tag relevante
+(sem `publish`) e injecta-a num bloco `notas-por-tag` e num bloco
+`notas-relacionadas` — o utilizador só precisa de preencher o texto da
+síntese.
+
+#+begin_src emacs-lisp :tangle ../lisp/nr-template.el
 (defun nr/--corpo-conceito (_tags)
   (concat "* Definição\n\n* Intuição\n\n* Exemplos\n\n* Veja também\n"))
 
@@ -70,7 +86,18 @@ em =estudos/=, =sinteses/= ou =diario/= do vault, com =:ID:= novo, e o abre.
             "#+END:\n")))
 
 (defun nr/--corpo-diario (_tags) "")
+#+end_src
 
+*** Construção do cabeçalho
+
+- `tags` combina as tags do utilizador + o próprio tipo (excepto no diário)
+  + a tag de publicação (só se `:publicar`). `delete-dups` evita duplicados
+  quando o utilizador já passou o tipo ou `publish`.
+- `id` é gerado com `org-id-uuid` (UUID v4).
+- `#+DATE:` inclui o dia da semana (formato Org canónico). `nr-index` reduz
+  a `AAAA-MM-DD` na leitura.
+
+#+begin_src emacs-lisp :tangle ../lisp/nr-template.el
 (defun nr/cabecalho (tipo titulo &rest plist)
   "Texto do cabeçalho de uma nota de TIPO com TITULO.
 PLIST aceita :tags (lista), :descricao, :status, :data (AAAA-MM-DD), :id
@@ -96,7 +123,15 @@ e :publicar (non-nil adiciona a tag de publicação)."
             (format "#+NOTE_TYPE: %s\n" tipo)
             (if tags (format "#+FILETAGS: :%s:\n" (string-join tags ":")) "")
             "\n")))
+#+end_src
 
+*** Slug e criação de ficheiro
+
+`nr/--slug` decompõe com `ucs-normalize-NFD-string`, remove as marcas
+combinantes (acentos) e normaliza tudo o resto em `-`. `string-trim` remove
+hífens nas pontas.
+
+#+begin_src emacs-lisp :tangle ../lisp/nr-template.el
 (defun nr/--slug (texto)
   "TEXTO em minúsculas, sem acentos, com hífens (slug de arquivo)."
   (let* ((s (ucs-normalize-NFD-string (downcase texto)))
@@ -122,7 +157,17 @@ e :publicar (non-nil adiciona a tag de publicação)."
       (insert (apply #'nr/cabecalho tipo titulo plist)
               (funcall (plist-get cfg :corpo) (plist-get plist :tags))))
     arq))
+#+end_src
 
+*** Comandos interactivos
+
+- `nr/nova-nota`: fluxo completo (tipo, título, tags, publicar).
+- `nr/nova-nota-estudo` / `nr/nova-nota-conceito`: fluxo simplificado; com
+  prefixo (`C-u`), pergunta também se publica. O default é privado.
+- `nr/nova-nota-diario`: abre o diário do dia e inicia uma entrada. Se o
+  ficheiro já existe, só acrescenta. A hora é sempre a actual.
+
+#+begin_src emacs-lisp :tangle ../lisp/nr-template.el
 ;;;###autoload
 (defun nr/nova-nota (tipo titulo tags publicar)
   "Cria uma nota nova (e a abre). Sem confirmação explícita, ela fica privada."
@@ -154,7 +199,15 @@ Com prefixo (\\[universal-argument]) pergunta também se ela é publicada."
   (find-file (nr/criar-nota "conceito" titulo :tags tags
                             :publicar (and current-prefix-arg
                                            (y-or-n-p "Publicar no site? ")))))
+#+end_src
 
+*** Entrada do diário
+
+`nr/--entrada-diario` produz `* HH:MM — Título` com a propriedade
+`:CREATED:` a incluir data e hora actuais. `nr/diario-data-da-entrada`
+(em `nr-diario.el`) lê essa propriedade, por isso a integração é automática.
+
+#+begin_src emacs-lisp :tangle ../lisp/nr-template.el
 (defun nr/--entrada-diario (&optional titulo data)
   "Texto de uma entrada nova do diário; :CREATED: é DATA (padrão hoje) + hora."
   (format "* %s%s\n:PROPERTIES:\n:CREATED:  %s\n:END:\n\n"
@@ -182,7 +235,14 @@ uma entrada com a hora atual. Com prefixo, pergunta a data."
     (unless (bolp) (insert "\n"))
     (insert (nr/--entrada-diario titulo data))
     (save-buffer)))
+#+end_src
 
+*** Atalhos e org-capture
+
+Mapa `C-c n` com três atalhos (`e`=estudo, `d`=diário, `n`=qualquer) e um
+template de `org-capture` (`"d"`) que reaproveita `nr/capture-diario`.
+
+#+begin_src emacs-lisp :tangle ../lisp/nr-template.el
 ;;;; Atalhos e org-capture
 
 (defvar nr/mapa-nova (make-sparse-keymap) "Atalhos para criar notas.")
@@ -215,6 +275,8 @@ Uso: (add-to-list \='org-capture-templates (car (nr/capture-templates)))."
 
 * =nr-relacionadas.el=: notas relacionadas
 
+** Pontuação
+
 Bloco dinâmico para sínteses (e para o fim de qualquer nota):
 
 #+begin_example
@@ -222,7 +284,7 @@ Bloco dinâmico para sínteses (e para o fim de qualquer nota):
 ,#+END:
 #+end_example
 
-Pontuação de cada outra nota em relação à nota atual:
+Pontuação de cada outra nota em relação à nota actual:
 
 | Critério                                                  | Pontos       |
 |-----------------------------------------------------------+--------------|
@@ -232,7 +294,13 @@ Pontuação de cada outra nota em relação à nota atual:
 
 Parâmetros: =:limite= (padrão 5), =:min= (pontuação mínima, padrão 1),
 =:tipo= (restringe o tipo), =:somente-publicaveis= (padrão =t=, pelo mesmo
-motivo do =notas-por-tag=: o resultado é texto gravado no arquivo).
+motivo do =notas-por-tag=: o resultado é texto gravado no ficheiro).
+
+** Código-fonte
+
+`nr/afinidade` calcula os pontos de um par (A, B). `nr/--linka-p` testa se
+A cita B *por id* (não por caminho — coerente com o resto do pipeline).
+`seq-intersection` com `#'equal` evita problemas com `eq` em strings.
 
 #+begin_src emacs-lisp :tangle ../lisp/nr-relacionadas.el
 ;;; nr-relacionadas.el --- Bloco dinâmico notas-relacionadas -*- lexical-binding: t; -*-
@@ -266,7 +334,13 @@ motivo do =notas-por-tag=: o resultado é texto gravado no arquivo).
                  (append (nr/nota-ids a) (nr/nota-ids b)) #'equal)))
     (list :pontos (+ (* 2 (length comuns)) (if direto 3 0) (length alvos))
           :tags comuns)))
+#+end_src
 
+`nr/relacionadas` devolve pares `(NOTA . AFINIDADE)` ordenados por pontos
+descendente, com desempate por título. Exclui a própria nota, aplica
+filtros `:tipo` e `:somente-publicaveis`.
+
+#+begin_src emacs-lisp :tangle ../lisp/nr-relacionadas.el
 (defun nr/relacionadas (nota &optional tipo so-publicaveis)
   "Lista de (NOTA-RELACIONADA . AFINIDADE), da mais para a menos relacionada."
   (let (res)
@@ -283,7 +357,12 @@ motivo do =notas-por-tag=: o resultado é texto gravado no arquivo).
                       (and (= px py)
                            (string< (downcase (nr/nota-titulo (car x)))
                                     (downcase (nr/nota-titulo (car y)))))))))))
+#+end_src
 
+O escritor do dblock aplica `:min` e `:limite` *depois* da ordenação, e
+formata cada linha com `nr/--linha-nota` (que junta `(em comum: ...)`).
+
+#+begin_src emacs-lisp :tangle ../lisp/nr-relacionadas.el
 (defun org-dblock-write:notas-relacionadas (params)
   "Lista notas relacionadas à nota atual. Parâmetros: veja org/05-extras.org."
   (let* ((arq (and (buffer-file-name) (expand-file-name (buffer-file-name))))
@@ -313,22 +392,31 @@ motivo do =notas-por-tag=: o resultado é texto gravado no arquivo).
 ;;; nr-relacionadas.el ends here
 #+end_src
 
-*Atualização em lote:* =nr/atualizar-dblocks= (em =nr-sinteses.el=) só procura
-blocos =notas-por-tag=. Ele passa a procurar também =notas-relacionadas=
-(veja a edição em =03-site.org=).
+*Atualização em lote:* =nr/atualizar-dblocks= (em =nr-sinteses.el=) procura
+blocos =notas-por-tag= *e* =notas-relacionadas= (veja a edição em
+=03-site.org=).
 
 * =nr-og.el=: imagem de pré-visualização
+
+** Estratégia
 
 Quando alguém compartilha o link de uma nota, WhatsApp, Slack, LinkedIn e
 afins mostram a =og:image=. Cada nota *publicável* ganha um cartão PNG
 1200×630 (tipo, status, título, tags, nome do site), gerado a partir de um SVG.
 
 - Conversor: =rsvg-convert= (pacote =librsvg2-bin=) ou ImageMagick (=magick= /
-  =convert=). Sem nenhum deles, o recurso se desliga sozinho: não há imagem e
+  =convert=). Sem nenhum deles, o recurso desliga-se sozinho: não há imagem e
   as =<meta>= de imagem não são emitidas (nada quebra).
 - As imagens vão para =og/= no site, com a mesma estrutura de pastas das notas.
 - Pelo padrão da Open Graph, a URL da imagem é /absoluta/: defina =NR_SITE_URL=.
 - A tipografia do cartão usa a fonte =sans-serif= do sistema.
+
+** Código-fonte
+
+*** Detecção do conversor e caminho
+
+`nr/--conversor-svg` devolve o símbolo do conversor ou nil. `nr/og-imagens`
+é t quando há conversor (pode ser desligada em `nr/usar-vault` com `:og nil`).
 
 #+begin_src emacs-lisp :tangle ../lisp/nr-og.el
 ;;; nr-og.el --- Imagens de pré-visualização (og:image) -*- lexical-binding: t; -*-
@@ -357,7 +445,15 @@ afins mostram a =og:image=. Cada nota *publicável* ganha um cartão PNG
                      (split-string (file-name-sans-extension (nr/nota-rel nota)) "/")
                      "/")
           ".png"))
+#+end_src
 
+*** Quebra de linhas
+
+Algoritmo *greedy*: acumula palavras enquanto couberem na largura; quando
+não cabe, fecha a linha. Se o resultado exceder `max-linhas`, trunca e
+adiciona `…` à última. Testado em `nr-test-og-quebra-linhas`.
+
+#+begin_src emacs-lisp :tangle ../lisp/nr-og.el
 (defun nr/--quebrar-linhas (texto largura max-linhas)
   "Quebra TEXTO em linhas de até LARGURA caracteres; no máximo MAX-LINHAS."
   (let (linhas atual)
@@ -371,7 +467,15 @@ afins mostram a =og:image=. Cada nota *publicável* ganha um cartão PNG
         linhas
       (append (seq-take linhas (1- max-linhas))
               (list (concat (nth (1- max-linhas) linhas) "…"))))))
+#+end_src
 
+*** SVG do cartão
+
+Layout: barra lateral colorida por tipo, rótulo `TIPO · STATUS` em cima,
+título em 3 linhas no meio, tags em baixo, nome do site no rodapé. Tudo
+com `nr/escapar-html` no texto — seguro para `<`, `>`, `&` e `"`.
+
+#+begin_src emacs-lisp :tangle ../lisp/nr-og.el
 (defun nr/og-svg (nota)
   "Texto SVG do cartão de NOTA."
   (let* ((tipo (nr/nota-tipo nota))
@@ -402,7 +506,16 @@ afins mostram a =og:image=. Cada nota *publicável* ganha um cartão PNG
      (format "<text x=\"96\" y=\"588\" font-family=\"sans-serif\" font-size=\"28\" fill=\"#666666\">%s</text>\n"
              (nr/escapar-html nr/titulo-do-site))
      "</svg>\n")))
+#+end_src
 
+*** Conversão e geração em lote
+
+- `nr/--svg-para-png`: delega ao conversor; rsvg usa `-w 1200 -o`, os
+  outros usam posicionais (`svg png`).
+- `nr/gerar-og`: um único ficheiro temporário reaproveitado para todas as
+  notas, para não encher `/tmp`. Devolve a contagem.
+
+#+begin_src emacs-lisp :tangle ../lisp/nr-og.el
 (defun nr/--svg-para-png (svg png)
   "Converte o arquivo SVG em PNG com o conversor disponível."
   (let ((conv (nr/--conversor-svg)))
@@ -437,6 +550,3 @@ afins mostram a =og:image=. Cada nota *publicável* ganha um cartão PNG
 (provide 'nr-og)
 ;;; nr-og.el ends here
 #+end_src
-
-#+RESULTS:
-: nr-og

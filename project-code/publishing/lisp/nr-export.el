@@ -6,7 +6,7 @@
 
 (require 'nr-core)
 (require 'nr-index)
-(require 'nr-og)
+(require 'nr-og)                    ; fornece nr/og-imagens, nr/og-caminho, nr/gerar-og
 (require 'ox)
 (require 'ox-latex)
 (require 'ox-html)
@@ -31,8 +31,6 @@
 
 ;;;; Configuração global
 
-;; O dicionário do Org só conhece "pt_BR" ("Índice", "Notas de rodapé"...).
-;; O atributo lang do HTML é corrigido para "pt-BR" por `nr/--lang-html'.
 (setq org-export-default-language "pt_BR"
       org-export-with-broken-links 'mark)
 
@@ -50,7 +48,7 @@
       org-latex-pdf-process
       '("latexmk -%latex -interaction=nonstopmode -output-directory=%o %f")
       org-latex-prefer-user-labels t
-      org-latex-hyperref-template nil          ; o estudo.sty carrega o hyperref
+      org-latex-hyperref-template nil
       org-latex-default-packages-alist
       '(("" "graphicx" t)
         ("" "longtable" nil)
@@ -62,7 +60,7 @@
 
 (if (boundp 'org-latex-src-block-backend)
     (setq org-latex-src-block-backend 'listings)
-  (with-no-warnings (setq org-latex-listings t)))   ; Org < 9.6
+  (with-no-warnings (setq org-latex-listings t)))
 
 (defconst nr/secoes-latex
   '(("\\section{%s}" . "\\section*{%s}")
@@ -147,7 +145,9 @@
                     (save-excursion
                       (goto-char ini)
                       (org-in-block-p '("src" "example" "export" "comment" "verse"))))
-          (let* ((texto (or desc (nr/nota-titulo alvo)))
+          ;; CORRIGIDO: desc vazio cai no título do alvo.
+          (let* ((texto (or (and desc (not (string-empty-p desc)) desc)
+                            (nr/nota-titulo alvo)))
                  (publicavel (nr/nota-publicavel alvo))
                  (novo
                   (cond
@@ -170,15 +170,11 @@
      ((org-export-derived-backend-p backend 'latex)
       (when-let ((classe (plist-get cfg :latex)))
         (push (format "#+LATEX_CLASS: %s" classe) linhas))
-      ;; URL da versão web (usada pelo QR code do estudo.sty). Os catcodes
-      ;; deixam %, _ e # passarem sem escape.
       (when (and publica nr/qr-codigo)
         (push (format "#+LATEX_HEADER: \\begingroup\\catcode`\\%%=12 \\catcode`\\_=12 \\catcode`\\#=12 \\gdef\\nrurl{%s%s}\\endgroup"
                       nr/site-url (nr/url nota))
               linhas)))
      ((org-export-derived-backend-p backend 'html)
-      ;; O #+HTML_HEAD: de um arquivo *substitui* o :html-head do projeto
-      ;; (não soma), então o CSS base também entra por aqui.
       (push "#+HTML_HEAD: <link rel=\"stylesheet\" href=\"/css/site.css\">" linhas)
       (when-let ((css (plist-get cfg :css)))
         (push (format "#+HTML_HEAD: <link rel=\"stylesheet\" href=\"/css/%s\">" css) linhas))
@@ -208,7 +204,7 @@
                   linhas))))))
     (when-let ((op (plist-get cfg :opcoes)))
       (push (concat "#+OPTIONS: " op) linhas))
-    (unless (funcall val "AUTHOR")      ; sem isso o Org usa `user-full-name'
+    (unless (funcall val "AUTHOR")
       (push (concat "#+AUTHOR: " nr/autor) linhas))
     (nreverse linhas)))
 
@@ -233,7 +229,8 @@
          (tags (remove nr/tag-publicar
                        (apply #'append
                               (mapcar #'nr/--tags (cdr (assoc "FILETAGS" kw))))))
-         (status (funcall val "STATUS"))
+         ;; CORRIGIDO: normaliza o status para casar com o índice.
+         (status (nr/normalizar-status (funcall val "STATUS")))
          ;; Span *vazio* com o valor num atributo: o texto não entra no índice.
          (span (lambda (filtro valor)
                  (format "<span class=\"pf-meta\" data-pagefind-filter=\"%s[data-v]\" data-v=\"%s\"></span>"
@@ -243,7 +240,8 @@
               (mapconcat #'identity
                          (append (list (funcall span "tipo" tipo))
                                  (mapcar (lambda (tg) (funcall span "tag" tg)) tags)
-                                 (and status (list (funcall span "status" (downcase status)))))
+                                 (when status
+                                   (list (funcall span "status" status))))
                          "\n")
               "\n#+end_export\n"))))
 
@@ -255,7 +253,6 @@
     (goto-char (point-min))
     (let ((limite (nr/--limite-do-cabecalho)) (case-fold-search t))
       (when (re-search-forward "^#\\+DATE:[ \t]*\\(.*\\)$" limite t)
-        ;; nr/data-curta usa string-match e apagaria o match-data: guarde antes.
         (let ((ini (match-beginning 1))
               (fim (match-end 1))
               (curta (nr/data-curta (match-string 1))))

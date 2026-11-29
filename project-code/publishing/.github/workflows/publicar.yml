@@ -33,8 +33,6 @@ jobs:
         with:
           fetch-depth: 0
 
-      # O setup-emacs só instala o Nix sozinho se ele não existir, e o faz sem
-      # habilitar flakes (erro "experimental feature 'flakes' is disabled").
       - name: Instalar Nix (com flakes)
         uses: cachix/install-nix-action@v31
         with:

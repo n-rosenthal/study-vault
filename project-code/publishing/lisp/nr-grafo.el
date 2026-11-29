@@ -29,7 +29,7 @@
           (when (and (nr/nota-publicavel alvo) (not (eq alvo n)))
             (let* ((a (nr/grafo-id n))
                    (b (nr/grafo-id alvo))
-                   (chave (if (string< a b) (cons a b) (cons b a))))   ; sem direção
+                   (chave (if (string< a b) (cons a b) (cons b a))))
               (unless (member chave vistas)
                 (push chave vistas)
                 (push `((source . ,a) (target . ,b)) arestas)))))))

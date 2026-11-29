@@ -76,8 +76,6 @@ Devolve quantos arquivos mudaram."
         (when (and (not (nr/diretorio-proibido-p arq)) (nr/--tem-dblock-p arq))
           (let ((buf (find-file-noselect arq)))
             (with-current-buffer buf
-              ;; org-update-all-dblocks sempre marca o buffer como modificado:
-              ;; compare o conteúdo para só gravar (e contar) o que mudou de fato.
               (let ((antes (buffer-string)))
                 (org-update-all-dblocks)
                 (when (not (equal antes (buffer-string)))

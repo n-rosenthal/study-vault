@@ -18,7 +18,6 @@
 \RequirePackage[headsepline]{scrlayer-scrpage}
 \RequirePackage[colorlinks=true,linkcolor=azulnota,urlcolor=azulnota,citecolor=azulnota]{hyperref}
 
-% Fontes com alternativas: funciona mesmo sem Libertinus instalada.
 \IfFontExistsTF{Libertinus Serif}{\setmainfont{Libertinus Serif}}%
   {\IfFontExistsTF{Linux Libertine O}{\setmainfont{Linux Libertine O}}%
     {\setmainfont{Latin Modern Roman}}}
@@ -57,10 +56,8 @@
 \ihead{\sffamily\small\@title}
 \ohead{\sffamily\small\thepage}
 
-% Nota de margem (estilo Tufte): #+begin_margem ... #+end_margem -----------
 \NewEnviron{margem}{\marginnote{\footnotesize\color{cinzanota}\BODY}}
 
-% QR code para a versão web, ao fim (só quando \nrurl foi definida) -------
 \newcommand{\nr@rodape}{%
   \par\bigskip\noindent
   \begin{minipage}[c]{2.6cm}%
@@ -72,7 +69,6 @@
   \end{minipage}\par}
 \AtEndDocument{\ifdefined\nrurl\nr@rodape\fi}
 
-% Caixas ---------------------------------------------------------------
 \newtcolorbox{definicao}[1][]{breakable,colback=azulnota!5,colframe=azulnota,
   fonttitle=\sffamily\bfseries,title=Definição,#1}
 \newtcolorbox{teorema}[1][]{breakable,colback=verdenota!5,colframe=verdenota,

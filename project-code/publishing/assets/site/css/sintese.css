@@ -1,4 +1,3 @@
-/* Sínteses: sumário fixo à esquerda em telas largas. */
 @media (min-width: 70rem) {
   body { max-width: 50rem; margin-left: 22rem; }
   #table-of-contents {

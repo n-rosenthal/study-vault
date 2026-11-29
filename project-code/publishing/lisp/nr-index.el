@@ -5,7 +5,7 @@
 ;;; Code:
 
 (require 'nr-core)
-(require 'url-util)
+(require 'url-util)  ; url-hexify-string (nr/url)
 
 (cl-defstruct (nr/nota (:constructor nr/nota--novo))
   arquivo rel titulo id ids tipo tags data status desc publicavel
@@ -96,6 +96,7 @@
        :links-arq (mapcar #'nr/--sem-ancora
                           (append (nr/--coletar "\\[\\[file:\\([^]\n]+\\)\\]" 1)
                                   (nr/--coletar "\\[\\[\\(\\.\\.?/[^]\n]+\\)\\]" 1)))))))
+
 ;;;; Índice
 
 (defun nr/indice-construir ()
