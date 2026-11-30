@@ -1,0 +1,122 @@
+:PROPERTIES:
+:ID:       definition--algebra--set-operations-1
+:END:
+#+TITLE: (definition-5) Operações Conjuntistas
+#+DATE: [2026-11-28 sáb]
+#+DESCRIPTION: Definição de união, interseção, diferença, complemento e leis de De Morgan sobre conjuntos
+#+STATUS: semente
+#+NOTE_TYPE: conceito
+#+FILETAGS: :definition:publish:algebra:conceito:
+
+* Definição
+:PROPERTIES:
+:ID:       definition--algebra--set-operations-1-ext
+:CUSTOM_ID: def-ext
+:ROLE:     definition
+:END:
+
+#+ATTR_HTML: :id definition--algebra--set-operations-1-ext :class semantic-block definition
+#+begin_definition
+Sejam \( A \) e \( B \) dois [[id:definition--algebra--subset-1][subconjuntos]] de um conjunto universo \( U \). Definimos as operações booleanas fundamentais:
+- A *união* \( A \cup B \) é o [[id:definition--algebra--set-1][conjunto]] formado pelos elementos que pertencem a \( A \) ou a \( B \).
+- A *interseção* \( A \cap B \) é o conjunto formado pelos elementos que pertencem simultaneamente a \( A \) e a \( B \). Quando \( A \cap B = \emptyset \), dizemos que \( A \) e \( B \) são /disjuntos/.
+- A *diferença* \( A \setminus B \) é o conjunto dos elementos de \( A \) que não pertencem a \( B \).
+- O *complemento* \( A^c \) (relativo a \( U \)) é a diferença \( U \setminus A \).
+#+end_definition
+
+* Formalização
+:PROPERTIES:
+:ID:       definition--algebra--set-operations-1-form
+:CUSTOM_ID: def-form
+:ROLE:     formalization
+:END:
+
+#+ATTR_HTML: :id definition--algebra--set-operations-1-form :class semantic-block formalization
+#+begin_formalization
+\begin{aligned}
+\text{União:} &\quad A \cup B := \{ x \in U \mid x \in A \;\lor\; x \in B \} \\
+\text{Interseção:} &\quad A \cap B := \{ x \in U \mid x \in A \;\land\; x \in B \} \\
+\text{Diferença:} &\quad A \setminus B := \{ x \in U \mid x \in A \;\land\; x \notin B \} \\
+\text{Complemento:} &\quad A^c := \{ x \in U \mid x \notin A \} \\
+\text{De Morgan I:} &\quad (A \cup B)^c = A^c \cap B^c \\
+\text{De Morgan II:} &\quad (A \cap B)^c = A^c \cup B^c \\
+\text{Distributividade:} &\quad A \cap (B \cup C) = (A \cap B) \cup (A \cap C)
+\end{aligned}
+#+end_formalization
+
+* Realização
+:PROPERTIES:
+:ID:       definition--algebra--set-operations-1-lean
+:CUSTOM_ID: def-lean
+:ROLE:     realization
+:LANG:     lean4
+:END:
+
+#+ATTR_HTML: :id definition--algebra--set-operations-1-lean
+#+begin_src lean4 :tangle lean/StrangeAlgebras/Definitions/SetOperations1.lean
+import StrangeAlgebras.Definitions.Set1
+import StrangeAlgebras.Definitions.EmptySet1
+import StrangeAlgebras.Definitions.Subset1
+
+namespace StrangeAlgebras.Definitions
+
+namespace Set
+
+/-- União de conjuntos `A ∪ₛ B` -/
+def union {α : Type u} (A B : Set α) : Set α where
+  mem x := (x ∈ₛ A) ∨ (x ∈ₛ B)
+
+infixl:65 " ∪ₛ " => union
+
+/-- Interseção de conjuntos `A ∩ₛ B` -/
+def inter {α : Type u} (A B : Set α) : Set α where
+  mem x := (x ∈ₛ A) ∧ (x ∈ₛ B)
+
+infixl:70 " ∩ₛ " => inter
+
+/-- Diferença de conjuntos `A \ₛ B` -/
+def diff {α : Type u} (A B : Set α) : Set α where
+  mem x := (x ∈ₛ A) ∧ (x ∉ₛ B)
+
+infixl:60 " \\ₛ " => diff
+
+/-- Complemento `Aᶜ` relativo ao universo α -/
+def compl {α : Type u} (A : Set α) : Set α where
+  mem x := x ∉ₛ A
+
+postfix:max "ᶜₛ" => compl
+
+/-- Conjuntos disjuntos: `A ∩ B = ∅` -/
+def Disjoint {α : Type u} (A B : Set α) : Prop :=
+  (A ∩ₛ B) = (∅ₛ : Set α)
+
+/-- Primeira Lei de De Morgan: `(A ∪ B)ᶜ = Aᶜ ∩ Bᶜ` (construtiva!) -/
+theorem compl_union {α : Type u} (A B : Set α) :
+    (A ∪ₛ B)ᶜₛ = (Aᶜₛ ∩ₛ Bᶜₛ) := by
+  apply ext
+  intro x
+  constructor
+  · intro h
+    exact ⟨fun ha => h (Or.inl ha), fun hb => h (Or.inr hb)⟩
+  · intro ⟨hna, hnb⟩ hab
+    cases hab with
+    | inl ha => exact hna ha
+    | inr hb => exact hnb hb
+
+/-- Distributividade da interseção sobre a união: `A ∩ (B ∪ C) = (A ∩ B) ∪ (A ∩ C)` -/
+theorem inter_union_distrib_left {α : Type u} (A B C : Set α) :
+    (A ∩ₛ (B ∪ₛ C)) = ((A ∩ₛ B) ∪ₛ (A ∩ₛ C)) := by
+  apply ext
+  intro x
+  constructor
+  · intro ⟨ha, hbc⟩
+    cases hbc with
+    | inl hb => exact Or.inl ⟨ha, hb⟩
+    | inr hc => exact Or.inr ⟨ha, hc⟩
+  · intro h
+    cases h with
+    | inl hab => exact ⟨hab.1, Or.inl hab.2⟩
+    | inr hac => exact ⟨hac.1, Or.inr hac.2⟩
+
+end Set
+end StrangeAlgebras.Definitions

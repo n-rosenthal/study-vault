@@ -1,0 +1,104 @@
+:PROPERTIES:
+:ID:       definition--algebra--function-1
+:END:
+#+TITLE: (definition-4) Função (Aplicação)
+#+DATE: [2026-11-28 sáb]
+#+DESCRIPTION: Definição relacional de função (totalidade e unicidade), injetividade, sobrejetividade, bijetividade e decomposição canônica
+#+STATUS: semente
+#+NOTE_TYPE: conceito
+#+FILETAGS: :definition:publish:algebra:conceito:
+
+* Definição
+:PROPERTIES:
+:ID:       definition--algebra--function-1-ext
+:CUSTOM_ID: def-ext
+:ROLE:     definition
+:END:
+
+#+ATTR_HTML: :id definition--algebra--function-1-ext :class semantic-block definition
+#+begin_definition
+Sejam \( A \) e \( B \) dois [[id:definition--algebra--set-1][conjuntos]] quaisquer. Uma *função* (ou *aplicação*) \( f : A \to B \) é uma [[id:definition--algebra--binary-relation-1][relação binária]] \( f \subseteq A \times B \) que é simultaneamente /total/ (todo \( a \in A \) está relacionado a algum \( b \in B \)) e /determinística/ (cada \( a \in A \) está relacionado a no máximo um \( b \in B \)).
+Uma função \( f : A \to B \) é dita *injetiva* se elementos distintos têm imagens distintas, *sobrejetiva* se sua imagem coincide com \( B \), e *bijetiva* se for injetiva e sobrejetiva.
+#+end_definition
+
+* Formalização
+:PROPERTIES:
+:ID:       definition--algebra--function-1-form
+:CUSTOM_ID: def-form
+:ROLE:     formalization
+:END:
+
+#+ATTR_HTML: :id definition--algebra--function-1-form :class semantic-block formalization
+#+begin_formalization
+\begin{aligned}
+\text{Totalidade:} &\quad \forall a \in A,\; \exists b \in B,\; (a, b) \in f \\
+\text{Unicidade:} &\quad \forall a \in A,\; \forall b_1, b_2 \in B,\; ((a, b_1) \in f \;\land\; (a, b_2) \in f \implies b_1 = b_2) \\
+\text{Injetiva:} &\quad \forall a_1, a_2 \in A,\; (f(a_1) = f(a_2) \implies a_1 = a_2) \\
+\text{Sobrejetiva:} &\quad \forall b \in B,\; \exists a \in A,\; f(a) = b \\
+\text{Bijetiva:} &\quad \mathrm{Inj}(f) \;\land\; \mathrm{Surj}(f) \iff \exists!\,f^{-1} : B \to A,\; (f^{-1} \circ f = \mathrm{id}_A \;\land\; f \circ f^{-1} = \mathrm{id}_B) \\
+\text{Núcleo de Equivalência:} &\quad a_1 \sim_f a_2 :\iff f(a_1) = f(a_2)
+\end{aligned}
+#+end_formalization
+
+* Realização
+:PROPERTIES:
+:ID:       definition--algebra--function-1-lean
+:CUSTOM_ID: def-lean
+:ROLE:     realization
+:LANG:     lean4
+:END:
+
+#+ATTR_HTML: :id definition--algebra--function-1-lean
+#+begin_src lean4 :tangle lean/StrangeAlgebras/Definitions/Function1.lean
+import StrangeAlgebras.Definitions.BinaryRelation1
+import StrangeAlgebras.Definitions.EquivalenceRelation1
+
+namespace StrangeAlgebras.Definitions
+
+/-- Predicado relacional caracterizando uma relação binária funcional (total e unívoca) -/
+structure IsFunctionalRel {A : Type u} {B : Type v} (r : BinaryRelation A B) : Prop where
+  total  : ∀ a : A, ∃ b : B, r.mem (a, b)
+  unique : ∀ (a : A) (b₁ b₂ : B), r.mem (a, b₁) → r.mem (a, b₂) → b₁ = b₂
+
+/-- Grafo de uma função primitiva `f : A → B` como `BinaryRelation A B` -/
+def graphRel {A : Type u} {B : Type v} (f : A → B) : BinaryRelation A B where
+  mem pair := f pair.1 = pair.2
+
+/-- Todo grafo funcional satisfaz totalidade e unicidade -/
+theorem graphRel_isFunctional {A : Type u} {B : Type v} (f : A → B) :
+    IsFunctionalRel (graphRel f) where
+  total a := ⟨f a, rfl⟩
+  unique _ _ _ h₁ h₂ := h₁.symm.trans h₂
+
+/-- Definições de Injetividade, Sobrejetividade e Bijetividade -/
+def IsInjective {A : Type u} {B : Type v} (f : A → B) : Prop :=
+  ∀ {a₁ a₂ : A}, f a₁ = f a₂ → a₁ = a₂
+
+def IsSurjective {A : Type u} {B : Type v} (f : A → B) : Prop :=
+  ∀ b : B, ∃ a : A, f a = b
+
+def IsBijective {A : Type u} {B : Type v} (f : A → B) : Prop :=
+  IsInjective f ∧ IsSurjective f
+
+/-- Núcleo de Equivalência `ker(f)` sobre A induzido por `f : A → B` -/
+def kernelEquiv {A : Type u} {B : Type v} (f : A → B) : EquivalenceRelation A where
+  rel   := { mem := fun pair => f pair.1 = f pair.2 }
+  refl  := fun _ => rfl
+  symm  := fun h => h.symm
+  trans := fun h₁ h₂ => h₁.trans h₂
+
+/-- Fatoração canônica `f̄ : A / ker(f) → B` sempre injetiva -/
+def quotientFactor {A : Type u} {B : Type v} (f : A → B) :
+    Quotient (kernelEquiv f).toSetoid → B :=
+  (kernelEquiv f).lift f (fun _ _ h => h)
+
+theorem quotientFactor_injective {A : Type u} {B : Type v} (f : A → B) :
+    IsInjective (quotientFactor f) := by
+  intro q₁ q₂ h
+  induction q₁ using Quotient.ind with
+  | _ a₁ =>
+    induction q₂ using Quotient.ind with
+    | _ a₂ =>
+      exact Quotient.sound h
+
+end StrangeAlgebras.Definitions

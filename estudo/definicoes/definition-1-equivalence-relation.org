@@ -1,0 +1,106 @@
+:PROPERTIES:
+:ID:       definition--algebra--equivalence-relation-1
+:END:
+#+TITLE: (definition-3) Relação de Equivalência e Quociente
+#+DATE: [2026-11-28 sáb]
+#+DESCRIPTION: Definição de relação de equivalência, classes de equivalência, conjunto quociente e propriedade universal
+#+STATUS: semente
+#+NOTE_TYPE: conceito
+#+FILETAGS: :definition:publish:algebra:conceito:
+
+* Definição
+:PROPERTIES:
+:ID:       definition--algebra--equivalence-relation-1-ext
+:CUSTOM_ID: def-ext
+:ROLE:     definition
+:END:
+
+#+ATTR_HTML: :id definition--algebra--equivalence-relation-1-ext :class semantic-block definition
+#+begin_definition
+Uma [[id:definition--algebra--relation-ops-1][relação binária homogênea]] \( {\sim} \subseteq A \times A \) sobre um [[id:definition--algebra--set-1][conjunto]] \( A \) é chamada de *relação de equivalência* se for simultaneamente /reflexiva/, /simétrica/ e /transitiva/.
+Para cada \( a \in A \), a *classe de equivalência* \( [a]_{\sim} \) é o [[id:definition--algebra--subset-1][subconjunto]] de todos os elementos \( x \in A \) tais que \( x \sim a \). O *conjunto quociente* \( A/{\sim} \) é a coleção de todas as classes de equivalência de \( A \) módulo \( {\sim} \).
+#+end_definition
+
+* Formalização
+:PROPERTIES:
+:ID:       definition--algebra--equivalence-relation-1-form
+:CUSTOM_ID: def-form
+:ROLE:     formalization
+:END:
+
+#+ATTR_HTML: :id definition--algebra--equivalence-relation-1-form :class semantic-block formalization
+#+begin_formalization
+\begin{aligned}
+\text{Relação de Equivalência:} &\quad \mathrm{Equiv}({\sim}) :\iff \mathrm{Refl}({\sim}) \;\land\; \mathrm{Sym}({\sim}) \;\land\; \mathrm{Trans}({\sim}) \\
+\text{Classe de Equivalência:} &\quad [a]_{\sim} := \{ x \in A \mid x \sim a \} \subseteq A \\
+\text{Conjunto Quociente:} &\quad A/{\sim} := \{ [a]_{\sim} \mid a \in A \} \\
+\text{Projeção Canônica:} &\quad \pi : A \to A/{\sim}, \quad \pi(a) := [a]_{\sim} \\
+\text{Teorema Fundamental:} &\quad a \sim b \iff [a]_{\sim} = [b]_{\sim} \\
+\text{Propriedade Universal:} &\quad (\forall a, b \in A,\; a \sim b \implies f(a) = f(b)) \implies \exists!\,\bar{f} : A/{\sim} \to B,\; \bar{f} \circ \pi = f
+\end{aligned}
+#+end_formalization
+
+* Realização
+:PROPERTIES:
+:ID:       definition--algebra--equivalence-relation-1-lean
+:CUSTOM_ID: def-lean
+:ROLE:     realization
+:LANG:     lean4
+:END:
+
+#+ATTR_HTML: :id definition--algebra--equivalence-relation-1-lean
+#+begin_src lean4 :tangle lean/StrangeAlgebras/Definitions/EquivalenceRelation1.lean
+import StrangeAlgebras.Definitions.Set1
+import StrangeAlgebras.Definitions.BinaryRelation1
+import StrangeAlgebras.Definitions.RelationOps1
+
+namespace StrangeAlgebras.Definitions
+
+/-- Relação de Equivalência sobre o tipo A empacotando os três axiomas -/
+structure EquivalenceRelation (A : Type u) where
+  rel   : BinaryRelation A A
+  refl  : BinaryRelation.IsReflexive rel
+  symm  : BinaryRelation.IsSymmetric rel
+  trans : BinaryRelation.IsTransitive rel
+
+namespace EquivalenceRelation
+
+/-- Classe de equivalência `[a]_~` como subconjunto `Set A` -/
+def equivClass {A : Type u} (E : EquivalenceRelation A) (a : A) : Set A where
+  mem x := E.rel.mem (x, a)
+
+/-- Todo elemento pertence à sua própria classe: `a ∈ [a]_~` -/
+theorem mem_class_self {A : Type u} (E : EquivalenceRelation A) (a : A) :
+    a ∈ₛ E.equivClass a :=
+  E.refl a
+
+/-- Teorema Fundamental: `a ~ b ↔ [a]_~ = [b]_~` -/
+theorem class_eq_iff {A : Type u} (E : EquivalenceRelation A) (a b : A) :
+    E.rel.mem (a, b) ↔ E.equivClass a = E.equivClass b := by
+  constructor
+  · intro hab
+    apply Set.ext
+    intro x
+    exact ⟨fun hxa => E.trans hxa hab, fun hxb => E.trans hxb (E.symm hab)⟩
+  · intro h_eq
+    have ha : a ∈ₛ E.equivClass a := E.refl a
+    rw [h_eq] at ha
+    exact ha
+
+/-- Ponte com o tipo `Setoid` e `Quotient` nativos do Lean 4 -/
+def toSetoid {A : Type u} (E : EquivalenceRelation A) : Setoid A where
+  r a b := E.rel.mem (a, b)
+  iseqv := {
+    refl  := E.refl
+    symm  := @E.symm
+    trans := @E.trans
+  }
+
+/-- Levantamento universal de funções para o quociente `Quotient (E.toSetoid)` -/
+def lift {A : Type u} {B : Type v} (E : EquivalenceRelation A)
+    (f : A → B) (h : ∀ a b : A, E.rel.mem (a, b) → f a = f b) :
+    Quotient E.toSetoid → B :=
+  Quotient.lift f h
+
+end EquivalenceRelation
+end StrangeAlgebras.Definitions

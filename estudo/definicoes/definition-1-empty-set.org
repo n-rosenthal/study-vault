@@ -1,0 +1,83 @@
+:PROPERTIES:
+:ID:       definition--algebra--empty-set-1
+:END:
+#+TITLE: (definition-2) Conjunto Vazio
+#+DATE: [2026-11-28 sáb]
+#+DESCRIPTION: Definição de conjunto vazio, unicidade por extensionalidade e vacuidade da inclusão
+#+STATUS: semente
+#+NOTE_TYPE: conceito
+#+FILETAGS: :definition:publish:algebra:conceito:
+
+* Definição
+:PROPERTIES:
+:ID:       definition--algebra--empty-set-1-ext
+:CUSTOM_ID: def-ext
+:ROLE:     definition
+:END:
+
+#+ATTR_HTML: :id definition--algebra--empty-set-1-ext :class semantic-block definition
+#+begin_definition
+O *conjunto vazio*, denotado por \( \emptyset \) (ou \( \{\} \)), é o único [[id:definition--algebra--set-1][conjunto]] que não possui nenhum elemento.
+Pelo princípio da extensionalidade, existe um único conjunto vazio, e ele é subconjunto de qualquer conjunto \( A \) (\( \emptyset \subseteq A \)).
+#+end_definition
+
+* Formalização
+:PROPERTIES:
+:ID:       definition--algebra--empty-set-1-form
+:CUSTOM_ID: def-form
+:ROLE:     formalization
+:END:
+
+#+ATTR_HTML: :id definition--algebra--empty-set-1-form :class semantic-block formalization
+#+begin_formalization
+\begin{aligned}
+\text{Definição:} &\quad \emptyset : \mathbf{Set} \quad \text{tal que } \forall x,\; x \notin \emptyset \\
+\text{Compreensão:} &\quad \emptyset := \{ x \in A \mid x \neq x \} \\
+\text{Unicidade:} &\quad (\forall x,\; x \notin E) \implies E = \emptyset \\
+\text{Elemento Inicial:} &\quad \forall A : \mathbf{Set},\; \emptyset \subseteq A \quad (\text{por vacuidade})
+\end{aligned}
+#+end_formalization
+
+* Realização
+:PROPERTIES:
+:ID:       definition--algebra--empty-set-1-lean
+:CUSTOM_ID: def-lean
+:ROLE:     realization
+:LANG:     lean4
+:END:
+
+#+ATTR_HTML: :id definition--algebra--empty-set-1-lean
+#+begin_src lean4 :tangle lean/StrangeAlgebras/Definitions/EmptySet1.lean
+import StrangeAlgebras.Definitions.Set1
+
+namespace StrangeAlgebras.Definitions
+
+namespace Set
+
+/-- O conjunto vazio `∅` sobre um universo α, definido pelo predicado falso `False` -/
+def empty {α : Type u} : Set α where
+  mem _ := False
+
+notation "∅ₛ" => empty
+
+/-- Nenhum elemento pertence ao conjunto vazio: `∀ x, x ∉ ∅` -/
+theorem not_mem_empty {α : Type u} (x : α) : x ∉ₛ (∅ₛ : Set α) :=
+  fun h => h
+
+/-- Unicidade do conjunto vazio: todo conjunto sem elementos é igual a `∅` -/
+theorem empty_unique {α : Type u} (E : Set α) (h : ∀ x : α, x ∉ₛ E) :
+    E = (∅ₛ : Set α) := by
+  apply ext
+  intro x
+  constructor
+  · intro hx
+    exact False.elim (h x hx)
+  · intro hx
+    exact False.elim hx
+
+/-- O conjunto vazio é subconjunto de qualquer conjunto A: `∅ ⊆ A` -/
+theorem empty_subset {α : Type u} (A : Set α) : (∅ₛ : Set α) ⊆ₛ A :=
+  fun _ hx => False.elim hx
+
+end Set
+end StrangeAlgebras.Definitions

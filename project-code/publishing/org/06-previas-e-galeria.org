@@ -10,13 +10,13 @@
 
 * Visão geral
 
-| Módulo / arquivo           | Função                                                              |
-|----------------------------+---------------------------------------------------------------------|
-| =nr-previa.el=             | extrai a definição/resumo de cada nota, gera =previas.json=, API Lisp |
-| =nr-galeria.el=            | monta o índice do site como galeria de cartões com filtros          |
-| =assets/site/js/previa.js= | cartão flutuante ao passar o mouse sobre um link para outra nota    |
-| =assets/site/js/galeria.js=| filtros do índice (tipo, tag, texto), estado na URL                 |
-| =assets/site/css/previa.css=, =galeria.css= | visual                                           |
+| Módulo / arquivo                        | Função                                                              |
+|-----------------------------------------+---------------------------------------------------------------------|
+| =nr-previa.el=                            | extrai a definição/resumo de cada nota, gera =previas.json=, API Lisp |
+| =nr-galeria.el=                           | monta o índice do site como galeria de cartões com filtros          |
+| =assets/site/js/previa.js=                | cartão flutuante ao passar o mouse sobre um link para outra nota    |
+| =assets/site/js/galeria.js=             | filtros do índice (tipo, tag, texto), estado na URL                 |
+| =assets/site/css/previa.css=, =galeria.css= | visual                                                              |
 
 ** Os novos tipos de nota
 

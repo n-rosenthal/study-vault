@@ -1,0 +1,108 @@
+:PROPERTIES:
+:ID:       definition--algebra--group-1
+:END:
+#+TITLE: (definition-1) Grupo
+#+DATE: [2026-11-28 sáb]
+#+DESCRIPTION: Definição formal de grupo e grupo abeliano segundo Serge Lang (Cap. I, §1), leis de cancelamento e inverso do produto
+#+STATUS: semente
+#+NOTE_TYPE: conceito
+#+FILETAGS: :definition:publish:algebra:group-theory:conceito:
+
+* Definição
+:PROPERTIES:
+:ID:       definition--algebra--group-1-ext
+:CUSTOM_ID: def-ext
+:ROLE:     definition
+:END:
+
+#+ATTR_HTML: :id definition--algebra--group-1-ext :class semantic-block definition
+#+begin_definition
+Um *grupo* é um [[id:definition--algebra--set-1][conjunto]] \( G \) munido de uma [[id:definition--algebra--binary-operation-1][operação binária]] \( \cdot : G \times G \to G \) (ou [[id:algebra--monoid--def][monoide]] \( (G, \cdot, e) \)) que satisfaz três axiomas:
+1. *Associatividade:* \( (a \cdot b) \cdot c = a \cdot (b \cdot c) \) para quaisquer \( a, b, c \in G \).
+2. *Elemento Neutro:* Existe \( e \in G \) tal que \( e \cdot a = a \cdot e = a \) para todo \( a \in G \).
+3. *Elemento Inverso:* Para cada \( a \in G \), existe \( a^{-1} \in G \) tal que \( a \cdot a^{-1} = a^{-1} \cdot a = e \).
+
+Quando a operação também é comutativa (\( a \cdot b = b \cdot a \)), dizemos que \( G \) é um *grupo abeliano* (ou *comutativo*).
+#+end_definition
+
+* Formalização
+:PROPERTIES:
+:ID:       definition--algebra--group-1-form
+:CUSTOM_ID: def-form
+:ROLE:     formalization
+:END:
+
+#+ATTR_HTML: :id definition--algebra--group-1-form :class semantic-block formalization
+#+begin_formalization
+\begin{aligned}
+\text{Estrutura:} &\quad \mathbf{Group} := (G : \mathbf{Set},\; \cdot : G \times G \to G,\; e \in G,\; (\cdot)^{-1} : G \to G) \\
+\text{Associatividade:} &\quad \forall a, b, c \in G,\quad (a \cdot b) \cdot c = a \cdot (b \cdot c) \\
+\text{Identidade:} &\quad \forall a \in G,\quad e \cdot a = a \;\land\; a \cdot e = a \\
+\text{Inverso:} &\quad \forall a \in G,\quad a \cdot a^{-1} = e \;\land\; a^{-1} \cdot a = e \\
+\text{Cancelamento:} &\quad a \cdot b = a \cdot c \implies b = c \qquad \text{e} \qquad b \cdot a = c \cdot a \implies b = c \\
+\text{Inverso do Produto:} &\quad (a \cdot b)^{-1} = b^{-1} \cdot a^{-1} \qquad \text{e} \qquad (a^{-1})^{-1} = a
+\end{aligned}
+#+end_formalization
+
+* Realização
+:PROPERTIES:
+:ID:       definition--algebra--group-1-lean
+:CUSTOM_ID: def-lean
+:ROLE:     realization
+:LANG:     lean4
+:END:
+
+#+ATTR_HTML: :id definition--algebra--group-1-lean
+#+begin_src lean4 :tangle lean/StrangeAlgebras/Definitions/Group1.lean
+namespace StrangeAlgebras.Definitions
+
+/-- Capítulo I, §1 (Lang): Estrutura algébrica de Grupo sobre um tipo G -/
+class Group (G : Type u) where
+  mul       : G → G → G
+  one       : G
+  inv       : G → G
+  mul_assoc : ∀ a b c : G, mul (mul a b) c = mul a (mul b c)
+  one_mul   : ∀ a : G, mul one a = a
+  mul_one   : ∀ a : G, mul a one = a
+  mul_left_inv  : ∀ a : G, mul (inv a) a = one
+  mul_right_inv : ∀ a : G, mul a (inv a) = one
+
+infixl:70 " *ᵍ " => Group.mul
+postfix:max "⁻¹ᵍ" => Group.inv
+
+/-- Grupo Abeliano (Comutativo): Grupo com lei de comutatividade `mul_comm` -/
+class AbelianGroup (G : Type u) extends Group G where
+  mul_comm : ∀ a b : G, a *ᵍ b = b *ᵍ a
+
+namespace Group
+
+variable {G : Type u} [Group G]
+
+/-- Lei do cancelamento à esquerda: a * b = a * c → b = c -/
+theorem mul_left_cancel {a b c : G} (h : a *ᵍ b = a *ᵍ c) : b = c := by
+  calc b = Group.one *ᵍ b         := (Group.one_mul b).symm
+       _ = (a⁻¹ᵍ *ᵍ a) *ᵍ b       := by rw [Group.mul_left_inv]
+       _ = a⁻¹ᵍ *ᵍ (a *ᵍ b)       := Group.mul_assoc _ _ _
+       _ = a⁻¹ᵍ *ᵍ (a *ᵍ c)       := by rw [h]
+       _ = (a⁻¹ᵍ *ᵍ a) *ᵍ c       := (Group.mul_assoc _ _ _).symm
+       _ = Group.one *ᵍ c         := by rw [Group.mul_left_inv]
+       _ = c                      := Group.one_mul c
+
+/-- Involução do inverso: (a⁻¹)⁻¹ = a -/
+theorem inv_inv (a : G) : (a⁻¹ᵍ)⁻¹ᵍ = a := by
+  apply mul_left_cancel (a := a⁻¹ᵍ)
+  rw [Group.mul_right_inv, Group.mul_left_inv]
+
+/-- Inverso do produto (anti-automorfismo): (a * b)⁻¹ = b⁻¹ * a⁻¹ -/
+theorem mul_inv_rev (a b : G) : (a *ᵍ b)⁻¹ᵍ = b⁻¹ᵍ *ᵍ a⁻¹ᵍ := by
+  apply mul_left_cancel (a := a *ᵍ b)
+  calc (a *ᵍ b) *ᵍ (a *ᵍ b)⁻¹ᵍ
+    _ = Group.one                        := Group.mul_right_inv (a *ᵍ b)
+    _ = a *ᵍ a⁻¹ᵍ                        := (Group.mul_right_inv a).symm
+    _ = a *ᵍ (Group.one *ᵍ a⁻¹ᵍ)         := by rw [Group.one_mul]
+    _ = a *ᵍ ((b *ᵍ b⁻¹ᵍ) *ᵍ a⁻¹ᵍ)       := by rw [Group.mul_right_inv]
+    _ = a *ᵍ (b *ᵍ (b⁻¹ᵍ *ᵍ a⁻¹ᵍ))       := by rw [Group.mul_assoc]
+    _ = (a *ᵍ b) *ᵍ (b⁻¹ᵍ *ᵍ a⁻¹ᵍ)       := (Group.mul_assoc _ _ _).symm
+
+end Group
+end StrangeAlgebras.Definitions

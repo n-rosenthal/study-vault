@@ -1,0 +1,92 @@
+:PROPERTIES:
+:ID:       definition--algebra--subset-1
+:END:
+#+TITLE: (definition-3) Subconjunto
+#+DATE: [2026-11-28 sáb]
+#+DESCRIPTION: Definição de subconjunto, inclusão estrita, conjunto das partes e propriedades de pré-ordem/ordem parcial
+#+STATUS: semente
+#+NOTE_TYPE: conceito
+#+FILETAGS: :definition:publish:algebra:conceito:
+
+* Definição
+:PROPERTIES:
+:ID:       definition--algebra--subset-1-ext
+:CUSTOM_ID: def-ext
+:ROLE:     definition
+:END:
+
+#+ATTR_HTML: :id definition--algebra--subset-1-ext :class semantic-block definition
+#+begin_definition
+Sejam \( A \) e \( B \) dois [[id:definition--algebra--set-1][conjuntos]] quaisquer.
+Dizemos que \( A \) é um *subconjunto* de \( B \) (ou que \( A \) está contido em \( B \)), denotado por \( A \subseteq B \), se todo elemento de \( A \) é também elemento de \( B \).
+Quando \( A \subseteq B \) e \( A \neq B \), dizemos que \( A \) é um *subconjunto próprio* de \( B \) (\( A \subsetneq B \)).
+#+end_definition
+
+* Formalização
+:PROPERTIES:
+:ID:       definition--algebra--subset-1-form
+:CUSTOM_ID: def-form
+:ROLE:     formalization
+:END:
+
+#+ATTR_HTML: :id definition--algebra--subset-1-form :class semantic-block formalization
+#+begin_formalization
+\begin{aligned}
+\text{Inclusão:} &\quad A \subseteq B :\iff \forall x,\; (x \in A \implies x \in B) \\
+\text{Inclusão Própria:} &\quad A \subsetneq B :\iff (A \subseteq B) \;\land\; (A \neq B) \\
+\text{Reflexividade:} &\quad \forall A : \mathbf{Set},\; A \subseteq A \\
+\text{Antissimetria:} &\quad (A \subseteq B \;\land\; B \subseteq A) \implies A = B \\
+\text{Transitividade:} &\quad (A \subseteq B \;\land\; B \subseteq C) \implies A \subseteq C \\
+\text{Conjunto das Partes:} &\quad \mathcal{P}(B) := \{ A : \mathbf{Set} \mid A \subseteq B \}
+\end{aligned}
+#+end_formalization
+
+* Realização
+:PROPERTIES:
+:ID:       definition--algebra--subset-1-lean
+:CUSTOM_ID: def-lean
+:ROLE:     realization
+:LANG:     lean4
+:END:
+
+#+ATTR_HTML: :id definition--algebra--subset-1-lean
+#+begin_src lean4 :tangle lean/StrangeAlgebras/Definitions/Subset1.lean
+import StrangeAlgebras.Definitions.Set1
+
+namespace StrangeAlgebras.Definitions
+
+namespace Set
+
+/-- Inclusão própria `A ⊂ₛ B`: A está contido em B e A ≠ B -/
+def ProperSubset {α : Type u} (A B : Set α) : Prop :=
+  (A ⊆ₛ B) ∧ (A ≠ B)
+
+infix:50 " ⊂ₛ " => ProperSubset
+
+/-- Reflexividade da inclusão: `A ⊆ A` -/
+theorem subset_refl {α : Type u} (A : Set α) : A ⊆ₛ A :=
+  fun _ hx => hx
+
+/-- Transitividade da inclusão: `A ⊆ B → B ⊆ C → A ⊆ C` -/
+theorem subset_trans {α : Type u} {A B C : Set α}
+    (hAB : A ⊆ₛ B) (hBC : B ⊆ₛ C) : A ⊆ₛ C :=
+  fun x hx => hBC x (hAB x hx)
+
+/-- Conjunto das Partes `𝒫(B)`: coleção de todos os subconjuntos de B -/
+def powerset {α : Type u} (B : Set α) : Set (Set α) where
+  mem A := A ⊆ₛ B
+
+prefix:75 "𝒫ₛ " => powerset
+
+/-- Caracterização de pertinência no Conjunto das Partes: `A ∈ 𝒫(B) ↔ A ⊆ B` -/
+theorem mem_powerset_iff {α : Type u} (A B : Set α) :
+    A ∈ₛ (𝒫ₛ B) ↔ A ⊆ₛ B :=
+  Iff.rfl
+
+/-- Todo conjunto pertence ao seu próprio conjunto das partes: `B ∈ 𝒫(B)` -/
+theorem self_mem_powerset {α : Type u} (B : Set α) :
+    B ∈ₛ (𝒫ₛ B) :=
+  subset_refl B
+
+end Set
+end StrangeAlgebras.Definitions

@@ -1,0 +1,104 @@
+:PROPERTIES:
+:ID:       definition--algebra--cartesian-product-1
+:END:
+#+TITLE: (definition-4) Produto Cartesiano
+#+DATE: [2026-11-28 sáb]
+#+DESCRIPTION: Definição de par ordenado, produto cartesiano de conjuntos e projeções canônicas
+#+STATUS: semente
+#+NOTE_TYPE: conceito
+#+FILETAGS: :definition:publish:algebra:conceito:
+
+* Definição
+:PROPERTIES:
+:ID:       definition--algebra--cartesian-product-1-ext
+:CUSTOM_ID: def-ext
+:ROLE:     definition
+:END:
+
+#+ATTR_HTML: :id definition--algebra--cartesian-product-1-ext :class semantic-block definition
+#+begin_definition
+Sejam \( A \) e \( B \) dois [[id:definition--algebra--set-1][conjuntos]] quaisquer.
+O *produto cartesiano* de \( A \) por \( B \), denotado por \( A \times B \), é o conjunto de todos os /pares ordenados/ \( (a, b) \) cuja primeira coordenada pertence a \( A \) e cuja segunda coordenada pertence a \( B \).
+Dois pares ordenados \( (a_1, b_1) \) e \( (a_2, b_2) \) são iguais se, e somente se, \( a_1 = a_2 \) e \( b_1 = b_2 \).
+#+end_definition
+
+* Formalização
+:PROPERTIES:
+:ID:       definition--algebra--cartesian-product-1-form
+:CUSTOM_ID: def-form
+:ROLE:     formalization
+:END:
+
+#+ATTR_HTML: :id definition--algebra--cartesian-product-1-form :class semantic-block formalization
+#+begin_formalization
+\begin{aligned}
+\text{Produto Cartesiano:} &\quad A \times B := \{ (a, b) \mid a \in A \;\land\; b \in B \} \\
+\text{Pertinência:} &\quad (a, b) \in A \times B \iff (a \in A \;\land\; b \in B) \\
+\text{Igualdade de Pares:} &\quad (a_1, b_1) = (a_2, b_2) \iff (a_1 = a_2 \;\land\; b_1 = b_2) \\
+\text{Projeção Esquerda:} &\quad \pi_1 : A \times B \to A, \quad \pi_1(a, b) := a \\
+\text{Projeção Direita:} &\quad \pi_2 : A \times B \to B, \quad \pi_2(a, b) := b \\
+\text{Aniquilação pelo Vazio:} &\quad A \times \emptyset = \emptyset \times B = \emptyset
+\end{aligned}
+#+end_formalization
+
+* Realização
+:PROPERTIES:
+:ID:       definition--algebra--cartesian-product-1-lean
+:CUSTOM_ID: def-lean
+:ROLE:     realization
+:LANG:     lean4
+:END:
+
+#+ATTR_HTML: :id definition--algebra--cartesian-product-1-lean
+#+begin_src lean4 :tangle lean/StrangeAlgebras/Definitions/CartesianProduct1.lean
+import StrangeAlgebras.Definitions.Set1
+import StrangeAlgebras.Definitions.EmptySet1
+
+namespace StrangeAlgebras.Definitions
+
+namespace Set
+
+/-- Produto cartesiano `A ×ₛ B`: subconjunto de `α × β` formado pelos pares `(a, b)`
+    tais que `a ∈ A` e `b ∈ B`. -/
+def prod {α : Type u} {β : Type v} (A : Set α) (B : Set β) : Set (α × β) where
+  mem pair := (pair.1 ∈ₛ A) ∧ (pair.2 ∈ₛ B)
+
+infixr:70 " ×ₛ " => prod
+
+/-- Caracterização da pertinência no produto cartesiano: `(a, b) ∈ A × B ↔ a ∈ A ∧ b ∈ B` -/
+theorem mem_prod_iff {α : Type u} {β : Type v} (A : Set α) (B : Set β) (a : α) (b : β) :
+    (a, b) ∈ₛ (A ×ₛ B) ↔ (a ∈ₛ A) ∧ (b ∈ₛ B) :=
+  Iff.rfl
+
+/-- Aniquilação à direita pelo conjunto vazio: `A × ∅ = ∅` -/
+theorem prod_empty_right {α : Type u} {β : Type v} (A : Set α) :
+    (A ×ₛ (∅ₛ : Set β)) = (∅ₛ : Set (α × β)) := by
+  apply ext
+  intro ⟨a, b⟩
+  constructor
+  · intro ⟨_, hb⟩
+    exact False.elim hb
+  · intro h
+    exact False.elim h
+
+/-- Aniquilação à esquerda pelo conjunto vazio: `∅ × B = ∅` -/
+theorem prod_empty_left {α : Type u} {β : Type v} (B : Set β) :
+    ((∅ₛ : Set α) ×ₛ B) = (∅ₛ : Set (α × β)) := by
+  apply ext
+  intro ⟨a, b⟩
+  constructor
+  · intro ⟨ha, _⟩
+    exact False.elim ha
+  · intro h
+    exact False.elim h
+
+/-- Monotonicidade do produto cartesiano em relação à inclusão:
+    `A₁ ⊆ A₂ → B₁ ⊆ B₂ → A₁ × B₁ ⊆ A₂ × B₂` -/
+theorem prod_mono {α : Type u} {β : Type v}
+    {A₁ A₂ : Set α} {B₁ B₂ : Set β}
+    (hA : A₁ ⊆ₛ A₂) (hB : B₁ ⊆ₛ B₂) :
+    (A₁ ×ₛ B₁) ⊆ₛ (A₂ ×ₛ B₂) :=
+  fun ⟨a, b⟩ ⟨ha, hb⟩ => ⟨hA a ha, hB b hb⟩
+
+end Set
+end StrangeAlgebras.Definitions

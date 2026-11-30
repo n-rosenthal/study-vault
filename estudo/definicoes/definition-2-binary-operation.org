@@ -1,0 +1,103 @@
+:PROPERTIES:
+:ID:       definition--algebra--binary-operation-2
+:END:
+#+TITLE: (definition-5) Operação Binária
+#+DATE: [2026-11-28 sáb]
+#+DESCRIPTION: Definição de lei de composição interna, associatividade, comutatividade, elemento neutro e inversos
+#+STATUS: semente
+#+NOTE_TYPE: conceito
+#+FILETAGS: :definition:publish:algebra:conceito:
+
+* Definição
+:PROPERTIES:
+:ID:       definition--algebra--binary-operation-2-ext
+:CUSTOM_ID: def-ext
+:ROLE:     definition
+:END:
+
+#+ATTR_HTML: :id definition--algebra--binary-operation-1-ext :class semantic-block definition
+#+begin_definition
+Seja \( S \) um [[id:definition--algebra--set-1][conjunto]] qualquer.
+Uma *operação binária* (ou *lei de composição interna*) sobre \( S \) é uma [[id:definition--algebra--function-1][função]] \( \star : S \times S \to S \) definida no [[id:definition--algebra--cartesian-product-1][produto cartesiano]] \( S \times S \) com valores em \( S \).
+#+end_definition
+
+- [[id:definition--algebra--subset-closed-under-binary-operation-1][ [subconjunto fechado sob relação binária] ]]: quando uma *operação binária* aplica-se a todos os elementos \( e \in H \) de um [[id:definition--algebra--subset-1][subconjunto]]  \( H \subseteq S \), então dizemos que este subconjunto é /fechado sob/ a relação binária.
+
+* Formalização
+:PROPERTIES:
+:ID:       definition--algebra--binary-operation-1-form
+:CUSTOM_ID: def-form
+:ROLE:     formalization
+:END:
+
+#+ATTR_HTML: :id definition--algebra--binary-operation-2-form :class semantic-block formalization
+#+begin_formalization
+\begin{aligned}
+\text{Assinatura:} &\quad \star : S \times S \to S, \quad (a, b) \mapsto a \star b \\
+\text{Associatividade:} &\quad \forall a, b, c \in S,\quad (a \star b) \star c = a \star (b \star c) \\
+\text{Comutatividade:} &\quad \forall a, b \in S,\quad a \star b = b \star a \\
+\text{Elemento Neutro:} &\quad \exists e \in S,\; \forall a \in S,\quad e \star a = a \;\land\; a \star e = a \\
+\text{Elemento Inverso:} &\quad \forall a \in S,\; \exists a^{-1} \in S,\quad a \star a^{-1} = e \;\land\; a^{-1} \star a = e \\
+\text{Unicidade do Neutro:} &\quad (e_1 \text{ neutro } \land e_2 \text{ neutro}) \implies e_1 = e_2
+\end{aligned}
+#+end_formalization
+
+* Realização
+:PROPERTIES:
+:ID:       definition--algebra--binary-operation-1-lean
+:CUSTOM_ID: def-lean
+:ROLE:     realization
+:LANG:     lean4
+:END:
+
+#+ATTR_HTML: :id definition--algebra--binary-operation-2-lean
+#+begin_src lean4 :tangle lean/StrangeAlgebras/Definitions/BinaryOperation1.lean
+import StrangeAlgebras.Definitions.Set1
+import StrangeAlgebras.Definitions.Subset1
+import StrangeAlgebras.Definitions.CartesianProduct1
+import StrangeAlgebras.Definitions.Function1
+
+namespace StrangeAlgebras.Definitions
+
+/-- Operação binária interna sobre um tipo α: α × α → α -/
+abbrev BinaryOp (α : Type u) := α × α → α
+
+namespace BinaryOp
+
+/-- Fechamento de um subconjunto H ⊆ α sob a operação binária `op` -/
+def IsClosedUnder {α : Type u} (H : Set α) (op : BinaryOp α) : Prop :=
+  ∀ {a b : α}, a ∈ₛ H → b ∈ₛ H → op (a, b) ∈ₛ H
+
+/-- Propriedades estruturais de operações binárias -/
+def IsAssociative {α : Type u} (op : BinaryOp α) : Prop :=
+  ∀ a b c : α, op (op (a, b), c) = op (a, op (b, c))
+
+def IsCommutative {α : Type u} (op : BinaryOp α) : Prop :=
+  ∀ a b : α, op (a, b) = op (b, a)
+
+def IsIdentity {α : Type u} (op : BinaryOp α) (e : α) : Prop :=
+  ∀ a : α, op (e, a) = a ∧ op (a, e) = a
+
+def IsInverseOf {α : Type u} (op : BinaryOp α) (e a inv : α) : Prop :=
+  op (a, inv) = e ∧ op (inv, a) = e
+
+/-- Teorema: Unicidade do elemento neutro -/
+theorem identity_unique {α : Type u} {op : BinaryOp α} {e₁ e₂ : α}
+    (h₁ : IsIdentity op e₁) (h₂ : IsIdentity op e₂) : e₁ = e₂ := by
+  calc e₁ = op (e₁, e₂) := (h₂ e₁).1.symm
+       _  = e₂          := (h₁ e₂).2
+
+/-- Teorema: Unicidade do inverso em operações associativas -/
+theorem inverse_unique {α : Type u} {op : BinaryOp α} {e a b c : α}
+    (h_assoc : IsAssociative op)
+    (h_id    : IsIdentity op e)
+    (hb      : IsInverseOf op e a b)
+    (hc      : IsInverseOf op e a c) : b = c := by
+  calc b = op (b, e)           := (h_id b).2.symm
+       _ = op (b, op (a, c))   := by rw [hc.1]
+       _ = op (op (b, a), c)   := (h_assoc b a c).symm
+       _ = op (e, c)           := by rw [hb.2]
+       _ = c                   := (h_id c).1
+
+end BinaryOp
+end StrangeAlgebras.Definitions
