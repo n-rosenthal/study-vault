@@ -11,7 +11,7 @@
 Este documento reúne questões resolvidas e resumos escritos para estudo à avaliação final da disciplina acadêmica.
 * Questionários
 ** Aspectos Cognitivos da /Interação Humano-Computador/
-*** \( #1 \)
+*** \( \aleph_1 \)
 #+begin_quote
 I. O uso de bordas visuais numa interface dificulta a busca de informações por usuários humanos
 II. O desempenho de um usuário, em uma tarefa interativa, geralmente está correlacionado com a atenção que ele dedica aos elementos da interface importantes para a tarefa em questão.
@@ -22,7 +22,7 @@ As /bordas visuais/ (=def?=) não interferem, necessariamente, à busca de infor
 É esperado que atenção seja necessária à execução de alguma tarefa, especificamente atenção aos elementos necessários à resolução da tarefa.
 As cores são, dentre outros elementos possíveis, utilizadas para direcionamento do usuário aos elementos que desejamos expôr.
 
-*** \( #2 \)
+*** \( \aleph_2 \)
 #+begin_quote
 Sobre percepção em IHC pode-se afirmar que: (Escolha uma ou mais)
 a. (~F~) Em se tratando de pré atenção, é melhor combinar várias dimensões do que usar apenas uma.
@@ -39,7 +39,7 @@ e. (~F~) Sabemos que o contexto afeta a memória e é mais fácil lembrar do que
 
 
 ** Estilos e Metáforas
-*** \( #1 \)
+*** \( \beth_1 \)
 #+begin_quote
 No contexto da Interação Humano-Computador, o uso de *metáforas* é importante para:
 a. Evitar o uso de ícones e imagens, promovendo o uso exclusivo de texto na interface.
@@ -49,7 +49,7 @@ d. Substituir a interface gráfica por comandos de voz e realidade aumentada.
 e. *Facilitar o aprendizado do usuário, utilizando conceitos familiares para representar funções e interações no sistema.*
 #+end_quote
 
-*** \( #2 \)
+*** \( \beth_2 \)
 #+begin_quote
 Qual dos seguintes *paradigmas de interação* é baseado na ideia de que os usuários manipulam diretamente objetos visuais na interface, como se estivessem interagindo com objetos físicos?
 a. Interação baseada em comandos
@@ -61,7 +61,7 @@ e. Interação por assistente virtual
 
 =investigar= interação direta e interação multimodal; e os demais estilos e paradigmas de interação.
 
-*** \( #3 \)
+*** \( \beth_3 \)
 #+begin_quote
 Qual *estilo de interação* envolve o usuário selecionando opções a partir de uma lista ou conjunto predefinido de escolhas, geralmente navegando por uma hierarquia de opções?
 a. Interação multimodal
@@ -111,7 +111,7 @@ A etapa de avaliação preditiva antecede à avaliação com usuários, e busca 
 3. Em ensaios de interação humano-computador, a definição de um protocolo é essencial para garantir a padronização e a validade do experimento. O protocolo deve incluir etapas claras, como a explicação inicial, a execução das tarefas pelos participantes e a coleta de dados qualitativos e quantitativos. Um protocolo bem estruturado garante consistência entre os ensaios e permite que os dados coletados sejam comparáveis. Ele deve conter instruções detalhadas e padronizadas, contemplando todas as etapas do experimento. As outras alternativas sugerem práticas que podem comprometer a validade e a confiabilidade dos resultados obtidos; e
 4. *Questionários pós-ensaio* são úteis para *capturar percepções subjetivas* dos usuários sobre a /usabilidade/ e a /satisfação/ com o sistema.
 
-* Avaliação \( #1 \)
+* Avaliação \( \gimel_1 \)
 ** \( Q_1 \)
 #+begin_quote
 A teoria da ação foi proposta por Norman em 1991 com o objetivo de explicar a atividade mental envolvida no processo de interação entre uma pessoa e um computador. Para tanto, Norman identificou 2 golfos e apresenta cada um deles dividido em 3 etapas importantes. Explique quais são os golfos, as etapas de cada um e como funciona a parte cognitiva (atividade mental) e motora (atividade física) desse processo.  Explique, também, qual a importância dos métodos de avaliação que aprendemos na disciplina sobre esses golfos. 
