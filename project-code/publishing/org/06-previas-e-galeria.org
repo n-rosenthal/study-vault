@@ -15,16 +15,16 @@
 | =nr-previa.el=                            | extrai a definição/resumo de cada nota, gera =previas.json=, API Lisp |
 | =nr-galeria.el=                           | monta o índice do site como galeria de cartões com filtros          |
 | =assets/site/js/previa.js=                | cartão flutuante ao passar o mouse sobre um link para outra nota    |
-| =assets/site/js/galeria.js=             | filtros do índice (tipo, tag, texto), estado na URL                 |
+| =assets/site/js/galeria.js=               | filtros do índice (tipo, tag, texto), estado na URL                 |
 | =assets/site/css/previa.css=, =galeria.css= | visual                                                              |
 
 ** Os novos tipos de nota
 
-| Tipo           | Papel                                                       | Convenção de id            |
-|----------------+-------------------------------------------------------------+----------------------------|
-| =definicao=    | o enunciado de um conceito (nível mais básico do grafo)     | =dominio--conceito--def=   |
-| =formalizacao= | versão formal (Lean, teoria de tipos, provas)               | =dominio--conceito--lean=  |
-| =realizacao=   | implementação executável (Rust, Maude, Python...)           | =dominio--conceito--rust=  |
+| Tipo         | Papel                                                   | Convenção de id         |
+|--------------+---------------------------------------------------------+-------------------------|
+| =definicao=    | o enunciado de um conceito (nível mais básico do grafo) | =dominio--conceito--def=  |
+| =formalizacao= | versão formal (Lean, teoria de tipos, provas)           | =dominio--conceito--form= |
+| =realizacao=   | implementação executável (Rust, Maude, Python...)       | =dominio--conceito--impl= |
 
 Os sufixos de id são só convenção (o código não os interpreta): o tipo vem de
 =#+NOTE_TYPE:=. Os ids semânticos já usados no vault (=algebra--set--def=,
@@ -42,10 +42,10 @@ prévia dela é, nesta ordem:
 
 Em Lisp:
 
-| Chamada                        | Devolve                                          |
-|--------------------------------+--------------------------------------------------|
-| =(nr/definicao ID)=            | texto Org do bloco de definição (ou nil)         |
-| =(nr/campo ID :titulo)=        | também =:tipo :status :desc :url :definicao :previa :html= |
+| Chamada               | Devolve                                                  |
+|-----------------------+----------------------------------------------------------|
+| =(nr/definicao ID)=     | texto Org do bloco de definição (ou nil)                 |
+| =(nr/campo ID :titulo)= | também =:tipo :status :desc :url :definicao :previa :html= |
 
 Na Web, o build grava =previas.json= (=url → {titulo, tipo, status, html}=) só
 com notas *publicáveis* (nunca o diário). O =previa.js= consulta esse arquivo:
@@ -61,7 +61,6 @@ preciso mudar nada nas notas existentes*: basta ter o bloco =definicao=.
 - o diário nunca tem prévia.
 
 * =nr-previa.el=
-
 ** Extração
 
 =nr/--com-arquivo-limpo= lê o arquivo e apaga os blocos =src/example/...=
@@ -433,7 +432,6 @@ Comportamento:
 #+end_src
 
 * =nr-galeria.el=: o índice como galeria
-
 ** Por que cartões
 
 Uma lista de centenas de linhas esconde a estrutura do vault. A galeria:
