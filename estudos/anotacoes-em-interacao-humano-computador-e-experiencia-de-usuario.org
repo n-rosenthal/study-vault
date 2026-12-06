@@ -296,3 +296,376 @@ Medida de usabilidade dos objetos e interfaces por pessoas com diferentes necess
 
 *** Comunicabilidade
 Medida de capacidade dos objetos e interfaces de “transmitirem” a seus usuários a lógica do design (as intenções do designer e os princípios de interação resultantes).
+
+** Heurísticas de Nielsen
+As 10 Heurísticas de Usabilidade de Nielsen, propostas por Jakob Nielsen, são princípios gerais utilizados para avaliar interfaces e identificar problemas de usabilidade. São elas:
+1. Visibilidade do estado do sistema: o sistema deve manter o usuário informado sobre o que está acontecendo, fornecendo feedback adequado em tempo razoável.
+   Exemplo: apresentar uma barra de progresso durante o carregamento de um arquivo.
+2. Correspondência entre o sistema e o mundo real: o sistema deve utilizar linguagem, conceitos e símbolos familiares aos usuários, seguindo convenções do mundo real.
+   Exemplo: utilizar um ícone de lixeira para representar a exclusão de arquivos.
+3. Controle e liberdade do usuário: o usuário deve ter liberdade para desfazer ou cancelar ações indesejadas, oferecendo saídas claras para situações inesperadas.
+   Exemplo: disponibilizar as opções de desfazer e refazer uma operação.
+4. Consistência e padronização: elementos semelhantes devem apresentar comportamentos e significados semelhantes, seguindo convenções estabelecidas.
+   Exemplo: manter a mesma aparência e localização dos botões de navegação em diferentes páginas.
+5. Prevenção de erros: a interface deve ser projetada para evitar que problemas aconteçam, em vez de apenas apresentar mensagens quando eles ocorrem.
+   Exemplo: solicitar confirmação antes de excluir permanentemente um arquivo.
+6. Reconhecimento em vez de memorização: os elementos, as opções e as instruções devem estar visíveis ou facilmente acessíveis, reduzindo a necessidade de o usuário memorizar informações.
+   Exemplo: apresentar sugestões de pesquisa em vez de exigir que o usuário memorize comandos.
+7. Flexibilidade e eficiência de uso: a interface deve atender tanto usuários iniciantes quanto experientes, oferecendo mecanismos para acelerar tarefas frequentes.
+   Exemplo: disponibilizar atalhos de teclado para usuários avançados.
+8. Estética e design minimalista: as interfaces não devem apresentar informações irrelevantes ou desnecessárias, pois elas podem competir com as informações importantes e prejudicar a compreensão.
+   Exemplo: evitar excesso de elementos visuais e informações em uma mesma tela.
+9. Auxiliar os usuários a reconhecer, diagnosticar e recuperar erros: as mensagens de erro devem ser claras, indicar o problema e sugerir uma solução.
+   Exemplo: informar que uma senha está incorreta e orientar o usuário a tentar novamente.
+10. Ajuda e documentação: mesmo que seja preferível que o sistema possa ser utilizado sem documentação, deve oferecer ajuda acessível quando necessário, com informações claras e orientadas às tarefas.
+    Exemplo: disponibilizar uma seção de perguntas frequentes e tutoriais.
+Resumo para memorizar
+Nº	Heurística	Palavra-chave
+1	Visibilidade do estado do sistema	Feedback
+2	Correspondência com o mundo real	Linguagem familiar
+3	Controle e liberdade do usuário	Desfazer / Cancelar
+4	Consistência e padronização	Padrões
+5	Prevenção de erros	Evitar erros
+6	Reconhecimento em vez de memorização	Reconhecimento
+7	Flexibilidade e eficiência de uso	Atalhos
+8	Estética e design minimalista	Simplicidade
+9	Reconhecer, diagnosticar e recuperar erros	Recuperação
+10	Ajuda e documentação	Suporte
+
+
+Dica para a prova: as heurísticas são princípios de avaliação, não regras rígidas de desenvolvimento. Elas servem para orientar a inspeção de interfaces por especialistas, identificando problemas que podem prejudicar a usabilidade e a experiência dos usuários.
+
+** Avaliações Preditiva e Formativa
+Na disciplina de Interação Humano-Computador (IHC), as avaliações preditiva e formativa são métodos utilizados para identificar problemas de usabilidade e melhorar a qualidade das interfaces. Elas se diferenciam principalmente pelo momento em que são realizadas e pela maneira como investigam a interação.
+1. Avaliação preditiva
+A avaliação preditiva procura prever possíveis problemas de usabilidade antes ou sem necessariamente envolver usuários reais na interação com o sistema.
+
+É realizada por meio de inspeções e análises conduzidas por especialistas, utilizando conhecimentos sobre comportamento humano, ergonomia e princípios de usabilidade.
+
+Como é feita:
+- Especialistas analisam a interface ou um protótipo.
+- São aplicadas heurísticas de usabilidade, como as 10 heurísticas de Nielsen.
+- São realizadas inspeções cognitivas (cognitive walkthroughs) para verificar se os usuários conseguiriam descobrir e executar as ações necessárias para completar determinadas tarefas.
+- Os possíveis problemas são identificados e documentados, geralmente acompanhados de sugestões de melhorias.
+Exemplo: um especialista analisa um aplicativo e identifica que o botão de confirmação de uma operação não possui destaque suficiente, podendo dificultar sua localização pelos usuários.
+2. Avaliação formativa
+A avaliação formativa procura identificar problemas durante o processo de desenvolvimento de uma interface, permitindo aperfeiçoá-la continuamente.
+
+É realizada principalmente por meio da observação de usuários executando tarefas reais ou representativas em uma interface ou protótipo.
+
+Como é feita:
+- São definidos os usuários e as tarefas que serão avaliadas.
+- Os participantes utilizam a interface enquanto os avaliadores observam seu comportamento.
+- São coletadas informações como dificuldades, erros, tempo de execução, dúvidas e comentários.
+- Os resultados são analisados para identificar problemas de usabilidade.
+- A interface é modificada com base nos problemas encontrados e pode ser submetida a novas avaliações.
+Exemplo: usuários testam um protótipo de aplicativo de compras e os avaliadores percebem que vários participantes têm dificuldade para encontrar a opção de finalizar o pedido. Com base nessa observação, a interface é modificada.
+3. Principais diferenças
+Característica	Avaliação preditiva	Avaliação formativa
+Objetivo	Prever problemas de usabilidade.	Identificar problemas para aperfeiçoar a interface.
+Participantes	Geralmente especialistas.	Geralmente usuários representativos.
+Método	Inspeção e análise da interface.	Observação da interação dos usuários.
+Momento	Pode ocorrer antes da implementação.	Durante o desenvolvimento.
+Resultado	Problemas potenciais e recomendações.	Problemas observados e sugestões de melhorias.
+
+
+Em resumo, para a prova:
+- Preditiva: especialistas analisam a interface e antecipam possíveis problemas de usabilidade, sem necessariamente precisar testar com usuários.
+- Formativa: usuários interagem com a interface e são observados para identificar dificuldades e orientar melhorias durante o desenvolvimento.
+Ambas contribuem para melhorar a usabilidade, mas utilizam abordagens diferentes e podem ser complementares.
+
+** Diferença entre imersão e presença em Realidade Virtual (RV)
+Embora sejam conceitos relacionados, imersão e presença não significam a mesma coisa.
+Imersão (Immersion)
+A imersão é uma característica objetiva e tecnológica do sistema de realidade virtual. Refere-se à capacidade do sistema de envolver os sentidos do usuário e proporcionar estímulos semelhantes aos de um ambiente real.
+
+Depende de características como:
+- Qualidade e resolução dos dispositivos visuais.
+- Campo de visão (Field of View).
+- Áudio espacial e tridimensional.
+- Rastreamento dos movimentos da cabeça e do corpo.
+- Capacidade de interação com o ambiente virtual.
+Exemplo: um headset de realidade virtual com visão em 360°, áudio espacial e rastreamento dos movimentos proporciona um alto nível de imersão.
+Presença (Presence)
+A presença é uma experiência subjetiva e psicológica. É a sensação de que o usuário está efetivamente dentro do ambiente virtual, como se aquele espaço fosse real.
+
+Depende de fatores como:
+- Sensação de localização dentro do ambiente virtual.
+- Capacidade de interagir naturalmente com os objetos.
+- Coerência entre os estímulos recebidos e as ações realizadas.
+- Envolvimento psicológico com a experiência.
+Exemplo: ao utilizar um simulador de montanha-russa em realidade virtual, o usuário pode sentir medo e vertigem como se estivesse realmente em uma montanha-russa.
+Diferenças principais
+Característica	Imersão	Presença
+Natureza	Objetiva	Subjetiva
+Dimensão	Tecnológica	Psicológica
+Refere-se a	Capacidade do sistema de envolver os sentidos.	Sensação de estar no ambiente virtual.
+Depende de	Hardware e recursos tecnológicos.	Percepção e experiência do usuário.
+Avaliação	Características técnicas do sistema.	Questionários e relatos dos usuários.
+
+
+Para memorizar:
+- Imersão = o que a tecnologia proporciona.
+- Presença = o que o usuário sente.
+Um sistema pode apresentar alto nível de imersão sem necessariamente provocar uma forte sensação de presença.
+
+** Dicas para a prova de IHC
+Considerando os assuntos que estudamos, preparei um resumo dos conceitos mais importantes e das possíveis pegadinhas.
+A. Teoria da Ação de Norman
+Lembre-se dos dois golfos e das seis etapas:
+
+Golfo de Execução:
+1. Formação do objetivo.
+2. Formulação da intenção.
+3. Especificação da ação.
+Golfo de Avaliação:
+4. Percepção do estado do sistema.
+5. Interpretação do estado do sistema.
+6. Avaliação do resultado.
+
+Pegadinha: o Golfo de Execução está relacionado à dificuldade de transformar objetivos em ações. O Golfo de Avaliação está relacionado à dificuldade de compreender as respostas do sistema.
+B. As 10 heurísticas de Nielsen
+Memorize os conceitos principais:
+Heurística	O que lembrar
+1. Visibilidade do estado	Feedback
+2. Correspondência com o mundo real	Linguagem familiar
+3. Controle e liberdade	Desfazer e cancelar
+4. Consistência	Padronização
+5. Prevenção de erros	Evitar problemas
+6. Reconhecimento	Não exigir memorização
+7. Flexibilidade	Atalhos e eficiência
+8. Design minimalista	Simplicidade
+9. Recuperação de erros	Mensagens claras
+10. Ajuda e documentação	Suporte ao usuário
+
+
+Pegadinha: prevenção de erros (heurística 5) é diferente de recuperação de erros (heurística 9).
+C. Avaliações de interfaces
+É importante distinguir os métodos:
+Método	Característica
+Preditiva	Especialistas antecipam problemas.
+Formativa	Avaliação durante o desenvolvimento para aperfeiçoar a interface.
+Somativa	Avalia o produto ao final do desenvolvimento ou em uma etapa de conclusão.
+Heurística	Especialistas inspecionam a interface usando princípios de usabilidade.
+Teste de usabilidade	Usuários executam tarefas enquanto são observados.
+Experimento controlado	Variáveis são manipuladas para investigar hipóteses.
+
+
+Pegadinha: avaliação heurística é uma técnica de inspeção, não necessariamente um teste com usuários.
+D. Interfaces móveis
+Lembre-se das características:
+- Mobilidade.
+- Atenção dividida.
+- Interações curtas e frequentes.
+- Contextos variados.
+- Telas menores.
+- Limitações de conectividade.
+- Uso de sensores e recursos específicos.
+Pegadinha: aplicações móveis não são simplesmente versões reduzidas de aplicações desktop. Elas precisam considerar o contexto de utilização.
+E. Realidade Virtual
+Conceito	Significado
+Imersão	Característica tecnológica do sistema.
+Presença	Sensação subjetiva de estar no ambiente virtual.
+Interação isomórfica	Correspondência direta entre movimentos físicos e ações virtuais.
+Interação não-isomórfica	Correspondência não direta entre movimentos físicos e ações virtuais.
+Affordance	Possibilidades de ação oferecidas por um objeto ou elemento.
+
+
+Pegadinha: affordance não é simplesmente a aparência de um botão, mas a possibilidade de ação que ele oferece. Os sinais visuais que comunicam essa possibilidade são chamados de signifiers.
+F. Experimentos controlados
+É fundamental saber diferenciar:
+- Variável independente: aquela que o pesquisador manipula.
+- Variável dependente: aquela cujo resultado é medido.
+- Hipótese: afirmação que será investigada experimentalmente.
+Exemplo:
+
+Queremos descobrir se a interação por voz é mais eficiente que a interação por toque.
+- Variável independente: modalidade de interação (voz ou toque).
+- Variável dependente: tempo necessário para concluir uma tarefa.
+Pegadinha: a ordem das tarefas pode afetar os resultados devido a aprendizagem, fadiga e familiarização.
+
+Dez perguntas para testar seus conhecimentos
+Tente responder sem consultar o resumo.
+1. Qual é a diferença entre o Golfo de Execução e o Golfo de Avaliação?
+2. Qual heurística de Nielsen está relacionada à possibilidade de desfazer uma operação?
+3. Qual é a diferença entre prevenção e recuperação de erros?
+4. Qual é a diferença entre avaliação preditiva e formativa?
+5. Na avaliação heurística, é obrigatório utilizar usuários reais?
+6. Qual é a diferença entre imersão e presença em realidade virtual?
+7. O que significa affordance?
+8. Por que interfaces móveis precisam considerar o contexto de utilização?
+9. Em um experimento que compara voz e toque, qual seria a variável independente?
+10. Por que a ordem de execução das tarefas pode afetar um experimento controlado?
+
+    
+*** Respostas
+1. Qual é a diferença entre o Golfo de Execução e o Golfo de Avaliação?
+- Golfo de Execução: distância entre o objetivo do usuário e as ações disponíveis na interface para alcançá-lo. Refere-se à dificuldade de descobrir como realizar uma tarefa.
+- Golfo de Avaliação: distância entre o estado atual do sistema e a capacidade do usuário de compreender esse estado e verificar se seu objetivo foi alcançado.
+2. Qual heurística de Nielsen está relacionada à possibilidade de desfazer uma operação?
+
+Heurística 3 — Controle e liberdade do usuário.
+
+O sistema deve permitir que o usuário desfaça ou cancele operações indesejadas, oferecendo saídas para situações inesperadas.
+
+3. Qual é a diferença entre prevenção e recuperação de erros?
+- Prevenção de erros (heurística 5): procura evitar que erros aconteçam. Exemplo: solicitar confirmação antes de excluir um arquivo.
+- Recuperação de erros (heurística 9): ajuda o usuário a identificar, compreender e corrigir erros que já aconteceram. Exemplo: informar que uma senha está incorreta e permitir uma nova tentativa.
+4. Qual é a diferença entre avaliação preditiva e formativa?
+- Preditiva: especialistas analisam a interface para antecipar possíveis problemas de usabilidade, utilizando heurísticas e inspeções cognitivas.
+- Formativa: avalia a interface durante seu desenvolvimento, frequentemente observando usuários executando tarefas, para identificar problemas e orientar melhorias.
+5. Na avaliação heurística, é obrigatório utilizar usuários reais?
+
+Não.
+
+A avaliação heurística é realizada por especialistas que inspecionam a interface utilizando princípios de usabilidade, como as 10 heurísticas de Nielsen. Não exige a participação de usuários reais.
+
+6. Qual é a diferença entre imersão e presença em realidade virtual?
+- Imersão: característica objetiva e tecnológica do sistema, relacionada à capacidade de envolver os sentidos do usuário.
+- Presença: experiência subjetiva do usuário, relacionada à sensação de estar efetivamente dentro do ambiente virtual.
+Em resumo: imersão é o que a tecnologia proporciona; presença é o que o usuário sente.
+
+7. O que significa affordance?
+
+Affordance é a possibilidade de ação que um objeto ou elemento oferece ao usuário.
+
+Em interfaces, está relacionada às possibilidades de interação que os elementos disponibilizam.
+
+Exemplo: um botão oferece a possibilidade de ser pressionado. Sua aparência visual pode comunicar essa possibilidade ao usuário.
+
+8. Por que interfaces móveis precisam considerar o contexto de utilização?
+
+Porque dispositivos móveis são utilizados em diferentes ambientes e situações, sujeitos a condições variáveis de iluminação, ruído, conectividade, mobilidade e atenção do usuário.
+
+Além disso, as interações frequentemente são curtas e podem sofrer interrupções.
+
+Por isso, interfaces móveis precisam ser adaptáveis, simples e adequadas às condições reais de utilização.
+
+9. Em um experimento que compara voz e toque, qual seria a variável independente?
+
+A modalidade de interação (voz ou toque).
+
+É a variável independente porque é manipulada pelo pesquisador para observar seus efeitos sobre os resultados do experimento.
+
+Uma possível variável dependente seria o tempo necessário para concluir uma tarefa.
+
+10. Por que a ordem de execução das tarefas pode afetar um experimento controlado?
+
+Porque a realização de tarefas anteriores pode influenciar o desempenho nas tarefas seguintes.
+
+Isso pode acontecer devido a:
+- Aprendizagem: o usuário melhora seu desempenho conforme utiliza a interface.
+- Familiarização: o usuário passa a conhecer melhor os elementos e funcionalidades.
+- Fadiga: o cansaço pode prejudicar o desempenho.
+- Efeito de ordem: a experiência com uma condição experimental pode influenciar os resultados de outra.
+Para reduzir esses efeitos, pode-se utilizar a contrabalançagem, alternando a ordem em que os participantes experimentam as diferentes condições.
+
+** Concepção Ergonômica de Interfaces
+A concepção ergonômica de interfaces é o processo de projetar interfaces considerando as características, necessidades, limitações e expectativas dos usuários, buscando garantir usabilidade, eficiência, segurança e satisfação durante a interação.
+
+O objetivo é fazer com que a interface seja adequada aos usuários e às tarefas que precisam realizar.
+1. Etapas do ciclo de concepção ergonômica
+O processo pode ser dividido em cinco etapas principais:
+Etapa	Objetivo	Perguntas importantes
+1. Análise da situação existente	Compreender usuários, tarefas e contexto de utilização.	Quem são os usuários? Quais tarefas realizam? Em qual contexto?
+2. Especificação de requisitos	Definir o que a interface precisa oferecer.	Quais tarefas serão suportadas? Quais funcionalidades são necessárias?
+3. Projeto da interface	Definir a organização e o funcionamento da interação.	Como os componentes serão apresentados? Quais comandos e ações estarão disponíveis?
+4. Prototipação	Criar representações da interface para experimentar e avaliar soluções.	Como será a interação? Como os usuários utilizarão os componentes?
+5. Avaliação	Identificar problemas e verificar se a interface atende aos requisitos.	O sistema suporta adequadamente as tarefas? Como obter críticas e sugestões dos usuários?
+
+
+Importante: dependendo da metodologia apresentada na disciplina, projeto e prototipação podem aparecer como uma única etapa. O processo é iterativo: os resultados da avaliação podem exigir revisões nas etapas anteriores.
+2. O que você precisa saber sobre cada etapa?
+1. Análise da situação existente
+
+Investiga o contexto em que a aplicação será utilizada.
+
+Considera:
+- Quem são os usuários?
+- Quais são suas características?
+- Quais tarefas precisam realizar?
+- Onde e em quais condições as tarefas acontecem?
+- Quais dificuldades existem atualmente?
+2. Especificação de requisitos
+
+Define as necessidades que a interface deverá atender.
+
+Considera:
+- Funcionalidades necessárias.
+- Tarefas que serão suportadas.
+- Restrições técnicas e ambientais.
+- Requisitos de usabilidade e acessibilidade.
+3. Projeto da interface
+
+Define como será a interação entre usuário e sistema.
+
+Considera:
+- Organização das informações.
+- Navegação.
+- Componentes visuais.
+- Comandos e ações disponíveis.
+- Feedback fornecido pelo sistema.
+4. Prototipação
+
+Cria versões preliminares da interface para experimentar soluções antes da implementação definitiva.
+
+Pode envolver:
+- Protótipos de baixa fidelidade (esboços e wireframes).
+- Protótipos de média fidelidade.
+- Protótipos de alta fidelidade (mais próximos do produto final).
+5. Avaliação
+
+Verifica se a interface atende às necessidades dos usuários e identifica problemas.
+
+Pode utilizar:
+- Avaliação heurística.
+- Inspeção cognitiva.
+- Testes de usabilidade.
+- Experimentos controlados.
+- Entrevistas e questionários.
+3. Questões que podem aparecer na prova
+Estas são algumas associações importantes:
+Pergunta	Etapa
+Quem são os usuários?	Análise da situação existente
+Qual o contexto de realização das tarefas?	Análise da situação existente
+Quais tarefas serão suportadas?	Especificação de requisitos
+Quais funcionalidades serão disponibilizadas?	Especificação de requisitos
+Quais comandos e ações o usuário pode realizar?	Projeto da interação
+Como os componentes serão apresentados?	Projeto da interface
+Como construir uma representação da interface?	Prototipação
+Como provocar críticas e sugestões dos usuários?	Avaliação
+O sistema suporta adequadamente as tarefas?	Avaliação
+
+
+4. Pegadinhas de verdadeiro ou falso
+Afirmação 1: A concepção ergonômica deve considerar os usuários e o contexto de utilização.
+
+Verdadeiro.
+
+Afirmação 2: A avaliação deve acontecer somente depois da implementação definitiva.
+
+Falso. A avaliação pode ocorrer durante todo o desenvolvimento.
+
+Afirmação 3: A prototipação permite experimentar e avaliar soluções antes da implementação definitiva.
+
+Verdadeiro.
+
+Afirmação 4: A especificação de requisitos define quais tarefas e funcionalidades serão suportadas pelo sistema.
+
+Verdadeiro.
+
+Afirmação 5: A avaliação da interface serve exclusivamente para verificar se ela funciona tecnicamente.
+
+Falso. Também avalia usabilidade, eficiência, satisfação e adequação às necessidades dos usuários.
+
+Afirmação 6: O ciclo de concepção ergonômica é necessariamente linear e não permite retornar às etapas anteriores.
+
+Falso. É iterativo e permite aperfeiçoamento contínuo.
+5. O que memorizar para a prova?
+Uma maneira simples de memorizar a sequência é:
+1. Analisar: quem vai utilizar e em qual contexto?
+2. Especificar: o que o sistema precisa oferecer?
+3. Projetar: como será a interface e a interação?
+4. Prototipar: como representar e experimentar a solução?
+5. Avaliar: a solução atende às necessidades dos usuários?
+A lógica fundamental é: primeiro compreender o usuário, depois definir suas necessidades, projetar uma solução, experimentar essa solução e avaliar seus resultados.
