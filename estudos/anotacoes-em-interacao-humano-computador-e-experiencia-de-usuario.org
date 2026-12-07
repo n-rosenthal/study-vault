@@ -1,826 +1,2156 @@
 :PROPERTIES:
 :ID:       ihc--summary
 :END:
-#+TITLE: Anotações em Interação Humano-Computador e Experiência de Usuário
-#+DATE: [2026-12-06 dom]
-#+DESCRIPTION: 
-#+STATUS: semente
+#+TITLE: Interação Humano-Computador e Experiência do Usuário
+#+SUBTITLE: Resumo e questões para a avaliação final
+#+DATE: [2026-12-07 seg]
+#+DESCRIPTION: Material de revisão sobre Interação Humano-Computador, ergonomia, usabilidade e experiência do usuário.
+#+STATUS: estudo
 #+NOTE_TYPE: estudo
 #+FILETAGS: :publish:human-computer-interaction:user-experience:estudo:
 
-Este documento reúne questões resolvidas e resumos escritos para estudo à avaliação final da disciplina acadêmica.
-* Questionários
-** Aspectos Cognitivos da /Interação Humano-Computador/
-*** \( \aleph_1 \)
-#+begin_quote
-I. O uso de bordas visuais numa interface dificulta a busca de informações por usuários humanos
-II. O desempenho de um usuário, em uma tarefa interativa, geralmente está correlacionado com a atenção que ele dedica aos elementos da interface importantes para a tarefa em questão.
-III. Cores podem ser usadas para dirigir a atenção do usuário para informação relevante no display.
-#+end_quote
-
-As /bordas visuais/ (=def?=) não interferem, necessariamente, à busca de informações.
-É esperado que atenção seja necessária à execução de alguma tarefa, especificamente atenção aos elementos necessários à resolução da tarefa.
-As cores são, dentre outros elementos possíveis, utilizadas para direcionamento do usuário aos elementos que desejamos expôr.
-
-*** \( \aleph_2 \)
-#+begin_quote
-Sobre percepção em IHC pode-se afirmar que: (Escolha uma ou mais)
-a. (~F~) Em se tratando de pré atenção, é melhor combinar várias dimensões do que usar apenas uma.
-b. (~V~) Refere-se a como a informação é adquirida do ambiente pelos órgãos sensitivos e transformada em experiência
-c. (~V~) Lembrar das datas de aniversário dos seus avós é mais difícil do que lembrar da capa dos 2 últimos DVDs que comprou ou alugou porque as pessoas são muito boas em lembrar elementos visuais das coisas.
-d. (~F~) Cor é um mecanismo de pré-atenção mas movimento não é.
-e. (~F~) Sabemos que o contexto afeta a memória e é mais fácil lembrar do que reconhecer.
-#+end_quote
-
-=investigar=: por que é *não* é melhor combinar várias dimenões
-
-/Movimento/ é tanto um mecanismo de pré-atenção quanto /cor/.
-É muito mais fácil /reconhecer/ do que /revocar/ (lembrar sob demanda).
-
-
-** Estilos e Metáforas
-*** \( \beth_1 \)
-#+begin_quote
-No contexto da Interação Humano-Computador, o uso de *metáforas* é importante para:
-a. Evitar o uso de ícones e imagens, promovendo o uso exclusivo de texto na interface.
-b. Garantir que o sistema funcione de forma automática e sem necessidade de intervenção do usuário.
-c. Criar uma correspondência direta entre os comandos do sistema e os gestos naturais do usuário.
-d. Substituir a interface gráfica por comandos de voz e realidade aumentada.
-e. *Facilitar o aprendizado do usuário, utilizando conceitos familiares para representar funções e interações no sistema.*
-#+end_quote
-
-*** \( \beth_2 \)
-#+begin_quote
-Qual dos seguintes *paradigmas de interação* é baseado na ideia de que os usuários manipulam diretamente objetos visuais na interface, como se estivessem interagindo com objetos físicos?
-a. Interação baseada em comandos
-b. *Interação direta*
-c. Interação multimodal
-d. Interação por /menus/
-e. Interação por assistente virtual
-#+end_quote
-
-=investigar= interação direta e interação multimodal; e os demais estilos e paradigmas de interação.
-
-*** \( \beth_3 \)
-#+begin_quote
-Qual *estilo de interação* envolve o usuário selecionando opções a partir de uma lista ou conjunto predefinido de escolhas, geralmente navegando por uma hierarquia de opções?
-a. Interação multimodal
-b. *Interação por menus*
-c. Interação baseada em gestos
-d. Interação por linguagem natural
-e. Interação direta
-#+end_quote
-
-** /Design/ de Interação
-*** Fases do /design/ e perguntas pertinentes
-- Como provocar as críticas/sugestões dos usuários? → Prototipação de Interfaces
-- Como os componentes da interface serão apresentados aos usuários? → Projeto de Interfaces
-- Quais são os usuários? → Análise Contextual
-- Qual o contexto de realização destas tarefas? → Análise Contextual
-- Quais tarefas serão suportadas? → Análise Contextual
-- O sistema e sua interface suportam adequadamente as tarefas dos usuários? → Avaliação de Interfaces
-- Quais comandos e ações o usuário pode realizar através da interface? → Projeto de Interfaces.
-  
-*** Golfos e Execução e de Avaliação
-
-#+begin_definicao
-A diferença entre o que o usuário deseja fazer e o que o sistema permite (*golfo de execução*) e entre o que o sistema apresenta e o que o usuário compreende (*golfo de avaliação*).
-#+end_definicao
-
-** Introdução à *XR*
-Realiadde virtual, aumentada, ...
-
-- *Imersão* ocorre quando um ou mais sentidos do usuário são bloqueados e substituídos por estímulos do mundo virtual.
-- *Presença* ocorre quando o usuário sente que participa do ambiente e não é apenas um espectador.  
-- A *Realidade Virtual* /substitui completamente o mundo real por um ambiente digital imersivo/, enquanto a *Realidade Aumentada* /sobrepõe elementos virtuais ao ambiente real/.
-
-** Avaliação Preditiva
-A etapa de avaliação preditiva antecede à avaliação com usuários, e busca garantir a conformidade do sistema contra normas, diretrizes e heurísticas consolidadas.
-
-1. O principal objetivo da inspeção de conformidade é garantir que a interface atenda às normas e diretrizes estabelecidas;
-2. *Heurísticas de Nielsen* são amplamente utilizadas na avaliação e no /design/;
-3. *Comparar a interface com legislações e padrões técnicos*;
-4. *Identificar problemas comparando a interface com princípios de usabilidade*; e
-5. Na avaliação preditiva, podemos estabelecer *percursos cognitivos* para execução das tarefas, onde queremos *simular os passos de um usuário ao tentar realizar uma tarefa*.
-
-** Avaliação Formativa
-É a etapa avaliativa *com usuários*.
-
-1. Técnica *thinking aloud* ...
-2. A *avaliação formativa* é usuada para *refinar /widgets/, técnicas e metáforas de interação* e se baseia em *estudos observacionais com usuários*;
-3. Em ensaios de interação humano-computador, a definição de um protocolo é essencial para garantir a padronização e a validade do experimento. O protocolo deve incluir etapas claras, como a explicação inicial, a execução das tarefas pelos participantes e a coleta de dados qualitativos e quantitativos. Um protocolo bem estruturado garante consistência entre os ensaios e permite que os dados coletados sejam comparáveis. Ele deve conter instruções detalhadas e padronizadas, contemplando todas as etapas do experimento. As outras alternativas sugerem práticas que podem comprometer a validade e a confiabilidade dos resultados obtidos; e
-4. *Questionários pós-ensaio* são úteis para *capturar percepções subjetivas* dos usuários sobre a /usabilidade/ e a /satisfação/ com o sistema.
+Este documento reúne conceitos, explicações, questões resolvidas e
+anotações para revisão dos conteúdos da disciplina de Interação
+Humano-Computador (IHC).
 
-* Avaliação \( \gimel_1 \)
-** \( Q_1 \)
-#+begin_quote
-A teoria da ação foi proposta por Norman em 1991 com o objetivo de explicar a atividade mental envolvida no processo de interação entre uma pessoa e um computador. Para tanto, Norman identificou 2 golfos e apresenta cada um deles dividido em 3 etapas importantes. Explique quais são os golfos, as etapas de cada um e como funciona a parte cognitiva (atividade mental) e motora (atividade física) desse processo.  Explique, também, qual a importância dos métodos de avaliação que aprendemos na disciplina sobre esses golfos. 
-#+end_quote
+* 1. Fundamentos de Interação Humano-Computador
 
-A Teoria da Ação, proposta por Donald Norman (1991), procura explicar os processos cognitivos e motores envolvidos na interação entre uma pessoa e um sistema computacional. Segundo essa teoria, a interação ocorre por meio de um ciclo de ação composto por sete etapas, dividido em dois grandes momentos: a execução de uma ação e a avaliação de seus resultados.
-
-Entre esses dois momentos existem dois obstáculos conceituais chamados Golfo de Execução e Golfo de Avaliação.
-1. Golfo de Execução (Gulf of Execution)
-O Golfo de Execução representa a distância entre aquilo que o usuário deseja realizar e as ações que o sistema disponibiliza para que ele alcance seu objetivo. Em outras palavras, corresponde à dificuldade de descobrir como utilizar uma interface para executar determinada tarefa.
+** 1.1. O que é IHC?
 
-Esse golfo é dividido em três etapas:
-1. Formação do objetivo: o usuário identifica aquilo que deseja alcançar. Por exemplo, deseja enviar uma mensagem.
-2. Formulação da intenção: o usuário determina qual ação deve realizar para atingir seu objetivo. Por exemplo, decide utilizar a função de envio de mensagens.
-3. Especificação da ação: o usuário define concretamente quais operações deve executar na interface. Por exemplo, abrir a conversa, digitar o texto e clicar no botão de enviar.
-Nesse processo, predominam as atividades cognitivas de planejamento, tomada de decisão e interpretação das possibilidades oferecidas pela interface. Entretanto, também existe uma dimensão motora, pois o usuário precisa executar fisicamente as ações planejadas, como movimentar o mouse, clicar e digitar.
-2. Golfo de Avaliação (Gulf of Evaluation)
-O Golfo de Avaliação representa a distância entre o estado atual do sistema e a capacidade do usuário de compreender e interpretar esse estado, verificando se seu objetivo foi alcançado.
+A *Interação Humano-Computador (IHC)* é uma disciplina dedicada ao
+projeto, à implementação e à avaliação de sistemas computacionais
+interativos para uso humano, bem como ao estudo dos fenômenos
+relacionados a esse uso.
 
-Esse golfo também é dividido em três etapas:
-1. Percepção do estado do sistema: o usuário observa as informações e os sinais apresentados pela interface após executar uma ação.
-2. Interpretação do estado do sistema: o usuário atribui significado às informações percebidas, procurando compreender o resultado da ação.
-3. Avaliação do resultado: o usuário compara o estado observado com seu objetivo inicial, verificando se conseguiu alcançá-lo.
-No exemplo anterior, depois de enviar uma mensagem, o usuário observa se ela aparece na conversa, interpreta essa informação como uma confirmação de envio e avalia se a mensagem foi efetivamente enviada.
-
-Nesse processo, predominam as atividades cognitivas de percepção, interpretação e avaliação. A dimensão motora também está presente, pois o usuário pode precisar movimentar o mouse, rolar a página ou realizar outras ações para visualizar as informações disponibilizadas pelo sistema.
-3. Relação entre os processos cognitivos e motores
-Os dois golfos representam momentos complementares do ciclo de interação humano-computador.
-
-No Golfo de Execução, o usuário parte de um objetivo mental e precisa transformá-lo em ações físicas que possam ser realizadas por meio da interface. No Golfo de Avaliação, ocorre o movimento inverso: o usuário percebe os resultados apresentados pelo sistema e os transforma em informações que permitem avaliar mentalmente se o objetivo foi alcançado.
-
-Portanto, a interação envolve uma relação contínua entre cognição e ação motora: o usuário pensa, planeja e executa ações; o sistema responde; e o usuário percebe, interpreta e avalia os resultados. Caso perceba que não alcançou seu objetivo, poderá iniciar um novo ciclo de interação.
-4. Importância dos métodos de avaliação de IHC
-Os métodos de avaliação estudados na disciplina são importantes porque permitem identificar dificuldades enfrentadas pelos usuários nos dois golfos, fornecendo informações para melhorar a usabilidade e a experiência de uso de um sistema.
-
-No Golfo de Execução, métodos como a avaliação heurística, a inspeção cognitiva ( cognitive walkthrough ) e os testes de usabilidade ajudam a identificar problemas relacionados à descoberta de funcionalidades, à compreensão dos elementos da interface e à realização de tarefas. Esses métodos permitem verificar, por exemplo, se os usuários conseguem identificar quais ações precisam executar para alcançar seus objetivos.
-
-No Golfo de Avaliação, esses métodos ajudam a identificar problemas relacionados à apresentação de informações, à compreensão dos resultados e à ausência de feedback adequado. Por exemplo, um sistema que não informa claramente se uma operação foi concluída dificulta a avaliação do seu estado pelo usuário.
-
-Dessa forma, os métodos de avaliação permitem identificar e reduzir os obstáculos existentes entre as intenções dos usuários e as possibilidades oferecidas pelo sistema, bem como entre as respostas do sistema e a compreensão dessas respostas. Quanto menores forem os dois golfos, mais intuitiva, eficiente e satisfatória tende a ser a interação humano-computador.
-
-Em síntese, a Teoria da Ação de Norman permite compreender a interação como um ciclo contínuo de execução e avaliação. Os métodos de avaliação de IHC são fundamentais para identificar dificuldades cognitivas e motoras ao longo desse ciclo e orientar melhorias nas interfaces, aproximando o funcionamento do sistema das necessidades e expectativas dos usuários.
-
-#+begin_definicao
-A *Teoria da Ação* (Donald Norman, 1991) relaciona os processos cognitivos e motores humanos à interação com sistemas computacionais. Segundo a teoria, essa interação ocorre por meio de um *ciclo de ação* em *sete etapas*, divididos em *dois* grandes *momentos* (execução da ação e avaliação dos resultados desta).
-
-Entre estes dois momentos, existem *obstáculos conceituais* denominados *golfos* de execução e de avaliação.
-
-O *golfo de execução* é a distância entre aquilo que o usuário deseja realizar e as ações que o sistema disponibiliza para a execução desta tarefa. É a *dificuldade de descobrir como funciona uma interface* para *realização de determinada tarefa*. Este golfo é dividido em três etapas:
-
-1. *formação do objetivo*: identificação do objtivo a ser alcançado. O que eu quero fazer?
-2. *formulação da intenção*: determinação de qual ação deve ser feita para realiação do objetivo. O que eu devo fazer?
-3. *especificação da ação*: definição concreta das operações *na interface* que devem ser feitas para atingir o objetivo. Como eu devo fazer?
-
-Este é uma etapa *cognitiva* de planejametno, tomada de decisão e interpretação das possibilidades oferecidas pela interface. Também é uma etapa *motora*, porque depende da execução física das ações planejadas.
-
-O *golfo de avaliação* é a disténcia entre o estado atual do sistema e a capacidade do usuário de compreender e interpretar o estado. É a verificação que busca responder *o objetivo foi alcançado?*.
-
-1. *percepção do estado do sistema*: observância das informaçâes e sinais apresentados pela interface após a execução de uma ação. O que o estado atual do sistema quer dizer?
-2. *interpretação do estado do sistema*: atribuição de significado às informações percebidas (/eu fiz isto e o sistema respondeu assim.../), procurando compreender o resultado da ação. As modificações produzidas pela interface refletem a ação executada?
-3. *avaliação do resultado*: comparação entre o estado atual e o estado inicial do sistema. O objetivo foi comprido? A ação realizada provocou o efeito esperado?
-
-Esta também é uma etapa majoritariamente *cognitiva*, pois envolve percepçéo, interpretação e avaliação, mas a *dimensão motora* também pode se fazer presente quando é necessário navegar o sistema para encontrar as informações que caracterizam o estado atual. 
-
-No *golfo de execução*, o usuário parte de um modelo mental e precisa transformá-lo em ações físicas sobre a interface para execução de uma tarefa. No *golfo de avaliação*, o usuário percebe os efeitos da sua ação e os transforma em informação para avaliação e reconstrução do seu modelo mental.
-
-Em relação aos *métodos de avaliação heurística*:
-- no *golfo de execução*: /inspeção cognitiva/ (cognitive walkthrough) e os /testes de usabilidade/ ajudam a identificar problemas relacionados à descoberta de funcionalidades, à compreensão dos elementos da interface e à realização de tarefas.
-- no *golfo da avaliação*: dentificar problemas relacionados à apresentação de informações, à compreensão dos resultados e à ausência de /feedback/ adequado.
-#+end_definicao
-
-
-** \( Q_2 \)
-#+begin_quote
-Do ponto de vista da interface, de que forma aplicações interativas desenvolvidas para dispositivos móveis se diferenciam de aplicações interativas para desktop? Em relação à análise contextual, quais as premissas aceitas em relação aos dispositivos móveis?
-#+end_quote
-
-As aplicações interativas desenvolvidas para dispositivos móveis apresentam diferenças importantes em relação às aplicações para desktop, principalmente em função das características físicas dos dispositivos e dos contextos em que são utilizados.
-1. Diferenças entre interfaces móveis e interfaces desktop
-As principais diferenças são:
-- Tamanho da tela: dispositivos móveis possuem telas menores, exigindo interfaces mais compactas, com priorização de informações e elementos essenciais. Em desktops, há maior espaço disponível para apresentar informações e funcionalidades simultaneamente.
-- Forma de interação: dispositivos móveis utilizam principalmente telas sensíveis ao toque (touchscreen), enquanto desktops geralmente utilizam mouse e teclado. Isso exige botões maiores, áreas de interação adequadas aos dedos e gestos como deslizar, ampliar e tocar.
-- Entrada de dados: em dispositivos móveis, a digitação pode ser mais limitada e menos confortável, devido ao teclado virtual e ao tamanho reduzido da tela. Em desktops, o teclado físico facilita a entrada de grandes volumes de informação.
-- Navegação e organização: interfaces móveis geralmente utilizam menus simplificados, navegação hierárquica e elementos expansíveis para aproveitar melhor o espaço disponível. Em desktops, é possível apresentar menus, barras de ferramentas e múltiplas janelas simultaneamente.
-- Recursos disponíveis: dispositivos móveis podem utilizar recursos como GPS, câmera, acelerômetro, giroscópio e sensores de proximidade, permitindo experiências interativas que não são necessariamente disponíveis em desktops.
-- Mobilidade e autonomia: dispositivos móveis são utilizados em diferentes ambientes e dependem de bateria e conexões sem fio, exigindo interfaces adaptáveis a diferentes condições de uso.
-2. Premissas da análise contextual em dispositivos móveis
-Na análise contextual, considera-se que dispositivos móveis apresentam características particulares em relação ao ambiente e às condições em que são utilizados. Algumas premissas importantes são:
-1. Mobilidade: presume-se que o usuário pode estar em movimento e utilizar o dispositivo em diferentes locais, não estando limitado a um ambiente fixo de trabalho.
-2. Diversidade de contextos: presume-se que a utilização pode ocorrer em ambientes variados, como residências, transportes públicos, ambientes de trabalho e espaços externos, sujeitos a diferentes condições de iluminação, ruído e conectividade.
-3. Atenção dividida: presume-se que o usuário pode realizar outras atividades simultaneamente, dedicando apenas parte de sua atenção à aplicação.
-4. Interações curtas e frequentes: presume-se que muitas interações acontecem em períodos curtos, com interrupções e retomadas frequentes da atividade.
-5. Limitações físicas: presume-se que o tamanho reduzido da tela, a utilização dos dedos e as condições de manuseio podem dificultar determinadas tarefas.
-6. Variabilidade da conectividade: presume-se que a conexão com a internet pode ser instável, limitada ou inexistente em determinados contextos.
-Em síntese, aplicações móveis devem ser projetadas considerando não apenas as limitações físicas dos dispositivos, mas também a mobilidade, a diversidade dos ambientes e a atenção variável dos usuários. A análise contextual é importante justamente porque permite compreender onde, quando, como e em quais condições a aplicação será utilizada, orientando o desenvolvimento de interfaces adequadas às necessidades reais dos usuários.
-
-#+begin_definicao
-Algumas das diferenças entre interfaces móveis e interfaces para /desktop/ são:
-1. *tamanho da tela*. Há maior espaço possível em interfaces /desktop/ em relação às móveis, para as quais é esperado que o conteúdo seja mais compacto e priorize elementos e informações essenciais. Para este obstáculo, existem possibilidades de /display/ para elementos *flexíveis* que se adaptam a depender a interface (/desktop/ ou móvel) utilizada pelo usuário, de forma que podemos implementar a mesma aplicação para ambos, mas a decisão do que será mostrado dependerá o sistema utilizado pelo usuário;
-2. *forma interação*. em dispositivos móveis, o usuário dependerá de /touchscreen/ e outros recursos hápticos; em /desktop/, geralmente /mouse/ e teclado são utilizados.
-3. *entrada de dados* e *formulários*, assim como *botões* e outros recursos, devem ser adaptados para a interface compacta dos dispositivos móveis;
-4. *recursos disponíveis em uma interface mas não em outra*, como é o caso de GPS, câmeras, acelerômetros e giroscópios, sensores de proximidade são comuns em dispositivs móveis mas raros, ou pelo menos pouco esperados de serem encontrados, em /desktop/.
-5. *mobilidade* e *dependência de bateria* em dispositivos móveis (e /laptops/, também).
-
-Também podemos elencar algumas premissas para a *análise conceitual* em dispositivos móveis: *mobilidade* (presumimos que o usuário possa estar em movimento; que a aplicação será utilizada em diversos locais distintos) e *diversidade de contexto* (diferente de /desktops/ fixos, podendo ocorrer em transforte público, na rua, com menor ou maior iluminação, com ou sem ruído exterior, com maior ou menor acesso à Internet); *atenção dividida*; *frequência e duração das interações* (talvez o usuário use um pouco a aplicação, realize outra atividade, e depois retorne à aplicação).
-#+end_definicao 
-
-** \( \text{Etapas do Ciclo de Concepção Ergonômica de Interfaces} \)
-
-#+begin_teorema
-análise da situação existente    →
-especificação dos requisitos     →
-projeto da interface → avaliação →
-implementação e validação        \to análise da situação existente 
-#+end_teorema
-
-O ciclo de concepção ergonômica de interfaces é um processo iterativo de desenvolvimento que busca garantir que a interface atenda às necessidades dos usuários, considerando suas características, tarefas e contexto de uso.
-
-Suas principais etapas são:
-1. Análise da situação existente (*análise contextual*): levantamento e compreensão do contexto de uso, identificando os usuários, suas necessidades, tarefas, dificuldades e características do ambiente.
-2. Especificação dos requisitos (*análise contextual*): definição dos requisitos funcionais e ergonômicos que a interface deve atender, considerando as necessidades identificadas na análise.
-3. Projeto da interface (*prototipação* ou *projeto de interfaces*): elaboração de soluções para a interação, incluindo a organização das informações, os elementos visuais, a navegação e os mecanismos de interação. Podem ser desenvolvidos protótipos de diferentes níveis de fidelidade.
-4. Avaliação da interface (*avaliação de interfaces*): realização de avaliações com usuários ou especialistas para identificar problemas de usabilidade, verificar se os requisitos foram atendidos e propor melhorias.
-5. Implementação e validação (*avaliação de interfaces*): desenvolvimento da solução e verificação de seu funcionamento em situações reais ou representativas de uso.
-É importante destacar que o ciclo é iterativo: os resultados das avaliações podem indicar a necessidade de retornar às etapas anteriores, revisar requisitos e modificar o projeto. Assim, a interface é continuamente aperfeiçoada até atender adequadamente às necessidades dos usuários.
-
-** \( Q_3 \) Conceitos
-1. /Affordance/ está relacionada às possibilidades de ação que um objeto ou elemento oferece. Na interface, os elementos devem comunicar ou sugerir como podem ser utilizados.
-2. *A mão virtual é uma técnica de manipulação não-isomórfica porque aplica a ideia de realidade melhorada (better reality).* 	A mão virtual pode ampliar as possibilidades de manipulação, permitindo interações que não seriam possíveis com as mãos físicas, caracterizando uma forma de realidade melhorada.
-3. *Presença* é a *sensação subjetiva de se estar no ambiente virtual*, enquanto *imersão* física diz respeito às características tecnológicas do sistema que envolvem os sentidos do usuário.
-4. É na etapa de prototipação que o modelo de usuário é traduzido para os comandos e ações que o usuário pode realizar através da interface. *Na prototipação, as características e necessidades dos usuários são traduzidas em elementos concretos de interação, incluindo comandos e ações disponíveis.*
-5. A avaliação heurística se baseia no julgamento de avaliadores especialistas que realizam uma inspeção sistemática de um protótipo. *Especialistas inspecionam a interface com base em princípios e heurísticas de usabilidade para identificar problemas.*
-6. A ordem das tarefas pode influenciar os resultados devido a efeitos de aprendizagem, fadiga e familiarização com a interface.
-7. A avaliação formativa é usada para refinar widgets, técnicas de interação e metáforas de interação e se baseia em estudos observacionais com usuários. *A avaliação formativa ocorre durante o desenvolvimento e busca identificar problemas e orientar melhorias na interface por meio da observação da interação dos usuários.*
-
-   
-* Anotações
-IHC é uma disciplina dedicada ao projeto, implementação e avaliação de sistemas computacionais interativos para uso humano, juntamente com os fenômenos relacionados a esse uso (Hewett et al. 1992)
-*Estudo do processo de comunicação* humano-máquina. Interação Humano-Computador busca estudar o contato entre o usuário (humano) e o sistema (máquina). Estuda tanto os diferentes desenvolvidos no passado e no presente quanto as formas de interação com estes sistemas. Sobre *interação* (/como/ interagir, /quando/ e /de que forma/; qual a /melhor forma/ de apresentar /resultados/ ou /informações/; como /comunicar ao computador nosso objetivo ou desejo/; como /agradar/ e /não irritar/ o usuário).
-(1960, 1970: sistemas em /batch/) \cdot (1980, 1990: /desktops/ para interação direta usuário-máquina) \cdot (2000: integração usuário-sistemas via Internet) \cdot (2010: computação ubiqua e pervasiva).
-Problemas de interação \cdot *podem afetar muitos usuários* (como em interfaces de sistemas automáticos ou de auto-atendimento em terminais bancários, supermercados) \cdot afetam a produtividade dos usuáriso e ocasionam gasto de energia inútil.
-*Novos contextos de interaço*: multimodal, por voz, por gestos, por /multitouch/, háptica, 3D.
-
-*Núcleo funcional*: semântica da interação; execução dos processos determinados pelas ações do usuário;
-*Interface*: sintaxe da interação; fornece objetos e funções interativas de uso geral e do domínio da aplicaçío.
-- parte do sistema com a qual o usuário entra em contato – física, perceptiva ou conceitual.
-- *interaçãao* é o processo que engloba ações do usuõrio sobre o sistema e interpretação dos resultados.
-- *usuário* enquanto ente percebedor (sentidos, influência de contexto, organização e codificação da informação são necessários; memória, raciocínio e compreensão);
-- *affordance* são as propriedades percebidas de funcionamento e uso dos *artefatos* (de /software/ ou de /hardware/);
-  - a /affordance/ de um objeto fornece dicas intuitivas do que se pode fazer com ele e como usá-lo;
-  - a /affordance/ de uma interface é o que ela comunica ao usuário quanto ao seu funcionamento
-
-** Critérios de Qualidade de Interação
-1. Usabilidade;
-2. Experiência do Usuário (UX);
-3. Acessibilidade; e
-4. Comunicabilidade.
-
-*Utilidade* de um sistema busca responder às perguntas "/para que usar?/" e "/o que isto faz?/", enquanto *usabilidade* refere-se à /como utilizar/ um sistema enquanto ferramenta.
-
-*** Usabilidade
-*Facilidade de uso* de um objeto ou interface.
-Relaciona-se com facilidade de aprendizado, robustez (o sistema permanece em funcionamento, mesmo na presença de um cenário de exceção), eficiãncia, satisfação.
-
-*Metas de usabilidade*
-- eficiente no uso
-- eficaz no uso
-- seguro
-- de boa utilidade
-- fãcil de entender
-- fácil de lembrar como usar
-
-*** Experiência do Usuêrio (UX)
-Medida de qualidade mais ampla do que a usabilidade, e enquadra métricas de diversão, criatividade, apreciação, motivação, aproveitamento, agradabilidade etc.
-
-*** Acessibilidade
-Medida de usabilidade dos objetos e interfaces por pessoas com diferentes necessidades. Tem relação com a remoção de barreiras ao uso dos sistemas.
-• Informação e elementos de interaçã o perceptíveis
-• Informação e elementos de interação compreensíveis
-• Interface navegável e operável
-• Robustez e confiabilidade
-
-*** Comunicabilidade
-Medida de capacidade dos objetos e interfaces de “transmitirem” a seus usuários a lógica do design (as intenções do designer e os princípios de interação resultantes).
-
-** Heurísticas de Nielsen
-As 10 Heurísticas de Usabilidade de Nielsen, propostas por Jakob Nielsen, são princípios gerais utilizados para avaliar interfaces e identificar problemas de usabilidade. São elas:
-1. Visibilidade do estado do sistema: o sistema deve manter o usuário informado sobre o que está acontecendo, fornecendo feedback adequado em tempo razoável.
-   Exemplo: apresentar uma barra de progresso durante o carregamento de um arquivo.
-2. Correspondência entre o sistema e o mundo real: o sistema deve utilizar linguagem, conceitos e símbolos familiares aos usuários, seguindo convenções do mundo real.
-   Exemplo: utilizar um ícone de lixeira para representar a exclusão de arquivos.
-3. Controle e liberdade do usuário: o usuário deve ter liberdade para desfazer ou cancelar ações indesejadas, oferecendo saídas claras para situações inesperadas.
-   Exemplo: disponibilizar as opções de desfazer e refazer uma operação.
-4. Consistência e padronização: elementos semelhantes devem apresentar comportamentos e significados semelhantes, seguindo convenções estabelecidas.
-   Exemplo: manter a mesma aparência e localização dos botões de navegação em diferentes páginas.
-5. Prevenção de erros: a interface deve ser projetada para evitar que problemas aconteçam, em vez de apenas apresentar mensagens quando eles ocorrem.
-   Exemplo: solicitar confirmação antes de excluir permanentemente um arquivo.
-6. Reconhecimento em vez de memorização: os elementos, as opções e as instruções devem estar visíveis ou facilmente acessíveis, reduzindo a necessidade de o usuário memorizar informações.
-   Exemplo: apresentar sugestões de pesquisa em vez de exigir que o usuário memorize comandos.
-7. Flexibilidade e eficiência de uso: a interface deve atender tanto usuários iniciantes quanto experientes, oferecendo mecanismos para acelerar tarefas frequentes.
-   Exemplo: disponibilizar atalhos de teclado para usuários avançados.
-8. Estética e design minimalista: as interfaces não devem apresentar informações irrelevantes ou desnecessárias, pois elas podem competir com as informações importantes e prejudicar a compreensão.
-   Exemplo: evitar excesso de elementos visuais e informações em uma mesma tela.
-9. Auxiliar os usuários a reconhecer, diagnosticar e recuperar erros: as mensagens de erro devem ser claras, indicar o problema e sugerir uma solução.
-   Exemplo: informar que uma senha está incorreta e orientar o usuário a tentar novamente.
-10. Ajuda e documentação: mesmo que seja preferível que o sistema possa ser utilizado sem documentação, deve oferecer ajuda acessível quando necessário, com informações claras e orientadas às tarefas.
-    Exemplo: disponibilizar uma seção de perguntas frequentes e tutoriais.
-Resumo para memorizar
-Nº	Heurística	Palavra-chave
-1	Visibilidade do estado do sistema	Feedback
-2	Correspondência com o mundo real	Linguagem familiar
-3	Controle e liberdade do usuário	Desfazer / Cancelar
-4	Consistência e padronização	Padrões
-5	Prevenção de erros	Evitar erros
-6	Reconhecimento em vez de memorização	Reconhecimento
-7	Flexibilidade e eficiência de uso	Atalhos
-8	Estética e design minimalista	Simplicidade
-9	Reconhecer, diagnosticar e recuperar erros	Recuperação
-10	Ajuda e documentação	Suporte
-
-
-Dica para a prova: as heurísticas são princípios de avaliação, não regras rígidas de desenvolvimento. Elas servem para orientar a inspeção de interfaces por especialistas, identificando problemas que podem prejudicar a usabilidade e a experiência dos usuários.
-
-** Avaliações Preditiva e Formativa
-Na disciplina de Interação Humano-Computador (IHC), as avaliações preditiva e formativa são métodos utilizados para identificar problemas de usabilidade e melhorar a qualidade das interfaces. Elas se diferenciam principalmente pelo momento em que são realizadas e pela maneira como investigam a interação.
-1. Avaliação preditiva
-A avaliação preditiva procura prever possíveis problemas de usabilidade antes ou sem necessariamente envolver usuários reais na interação com o sistema.
-
-É realizada por meio de inspeções e análises conduzidas por especialistas, utilizando conhecimentos sobre comportamento humano, ergonomia e princípios de usabilidade.
-
-Como é feita:
-- Especialistas analisam a interface ou um protótipo.
-- São aplicadas heurísticas de usabilidade, como as 10 heurísticas de Nielsen.
-- São realizadas inspeções cognitivas (cognitive walkthroughs) para verificar se os usuários conseguiriam descobrir e executar as ações necessárias para completar determinadas tarefas.
-- Os possíveis problemas são identificados e documentados, geralmente acompanhados de sugestões de melhorias.
-Exemplo: um especialista analisa um aplicativo e identifica que o botão de confirmação de uma operação não possui destaque suficiente, podendo dificultar sua localização pelos usuários.
-2. Avaliação formativa
-A avaliação formativa procura identificar problemas durante o processo de desenvolvimento de uma interface, permitindo aperfeiçoá-la continuamente.
-
-É realizada principalmente por meio da observação de usuários executando tarefas reais ou representativas em uma interface ou protótipo.
-
-Como é feita:
-- São definidos os usuários e as tarefas que serão avaliadas.
-- Os participantes utilizam a interface enquanto os avaliadores observam seu comportamento.
-- São coletadas informações como dificuldades, erros, tempo de execução, dúvidas e comentários.
-- Os resultados são analisados para identificar problemas de usabilidade.
-- A interface é modificada com base nos problemas encontrados e pode ser submetida a novas avaliações.
-Exemplo: usuários testam um protótipo de aplicativo de compras e os avaliadores percebem que vários participantes têm dificuldade para encontrar a opção de finalizar o pedido. Com base nessa observação, a interface é modificada.
-3. Principais diferenças
-Característica	Avaliação preditiva	Avaliação formativa
-Objetivo	Prever problemas de usabilidade.	Identificar problemas para aperfeiçoar a interface.
-Participantes	Geralmente especialistas.	Geralmente usuários representativos.
-Método	Inspeção e análise da interface.	Observação da interação dos usuários.
-Momento	Pode ocorrer antes da implementação.	Durante o desenvolvimento.
-Resultado	Problemas potenciais e recomendações.	Problemas observados e sugestões de melhorias.
-
-
-Em resumo, para a prova:
-- Preditiva: especialistas analisam a interface e antecipam possíveis problemas de usabilidade, sem necessariamente precisar testar com usuários.
-- Formativa: usuários interagem com a interface e são observados para identificar dificuldades e orientar melhorias durante o desenvolvimento.
-Ambas contribuem para melhorar a usabilidade, mas utilizam abordagens diferentes e podem ser complementares.
-
-** Diferença entre imersão e presença em Realidade Virtual (RV)
-Embora sejam conceitos relacionados, imersão e presença não significam a mesma coisa.
-Imersão (Immersion)
-A imersão é uma característica objetiva e tecnológica do sistema de realidade virtual. Refere-se à capacidade do sistema de envolver os sentidos do usuário e proporcionar estímulos semelhantes aos de um ambiente real.
-
-Depende de características como:
-- Qualidade e resolução dos dispositivos visuais.
-- Campo de visão (Field of View).
-- Áudio espacial e tridimensional.
-- Rastreamento dos movimentos da cabeça e do corpo.
-- Capacidade de interação com o ambiente virtual.
-Exemplo: um headset de realidade virtual com visão em 360°, áudio espacial e rastreamento dos movimentos proporciona um alto nível de imersão.
-Presença (Presence)
-A presença é uma experiência subjetiva e psicológica. É a sensação de que o usuário está efetivamente dentro do ambiente virtual, como se aquele espaço fosse real.
-
-Depende de fatores como:
-- Sensação de localização dentro do ambiente virtual.
-- Capacidade de interagir naturalmente com os objetos.
-- Coerência entre os estímulos recebidos e as ações realizadas.
-- Envolvimento psicológico com a experiência.
-Exemplo: ao utilizar um simulador de montanha-russa em realidade virtual, o usuário pode sentir medo e vertigem como se estivesse realmente em uma montanha-russa.
-Diferenças principais
-Característica	Imersão	Presença
-Natureza	Objetiva	Subjetiva
-Dimensão	Tecnológica	Psicológica
-Refere-se a	Capacidade do sistema de envolver os sentidos.	Sensação de estar no ambiente virtual.
-Depende de	Hardware e recursos tecnológicos.	Percepção e experiência do usuário.
-Avaliação	Características técnicas do sistema.	Questionários e relatos dos usuários.
-
-
-Para memorizar:
-- Imersão = o que a tecnologia proporciona.
-- Presença = o que o usuário sente.
-Um sistema pode apresentar alto nível de imersão sem necessariamente provocar uma forte sensação de presença.
-
-** Dicas para a prova de IHC
-Considerando os assuntos que estudamos, preparei um resumo dos conceitos mais importantes e das possíveis pegadinhas.
-A. Teoria da Ação de Norman
-Lembre-se dos dois golfos e das seis etapas:
-
-Golfo de Execução:
-1. Formação do objetivo.
-2. Formulação da intenção.
-3. Especificação da ação.
-Golfo de Avaliação:
-4. Percepção do estado do sistema.
-5. Interpretação do estado do sistema.
-6. Avaliação do resultado.
-
-Pegadinha: o Golfo de Execução está relacionado à dificuldade de transformar objetivos em ações. O Golfo de Avaliação está relacionado à dificuldade de compreender as respostas do sistema.
-B. As 10 heurísticas de Nielsen
-Memorize os conceitos principais:
-Heurística	O que lembrar
-1. Visibilidade do estado	Feedback
-2. Correspondência com o mundo real	Linguagem familiar
-3. Controle e liberdade	Desfazer e cancelar
-4. Consistência	Padronização
-5. Prevenção de erros	Evitar problemas
-6. Reconhecimento	Não exigir memorização
-7. Flexibilidade	Atalhos e eficiência
-8. Design minimalista	Simplicidade
-9. Recuperação de erros	Mensagens claras
-10. Ajuda e documentação	Suporte ao usuário
-
-
-Pegadinha: prevenção de erros (heurística 5) é diferente de recuperação de erros (heurística 9).
-C. Avaliações de interfaces
-É importante distinguir os métodos:
-Método	Característica
-Preditiva	Especialistas antecipam problemas.
-Formativa	Avaliação durante o desenvolvimento para aperfeiçoar a interface.
-Somativa	Avalia o produto ao final do desenvolvimento ou em uma etapa de conclusão.
-Heurística	Especialistas inspecionam a interface usando princípios de usabilidade.
-Teste de usabilidade	Usuários executam tarefas enquanto são observados.
-Experimento controlado	Variáveis são manipuladas para investigar hipóteses.
-
-
-Pegadinha: avaliação heurística é uma técnica de inspeção, não necessariamente um teste com usuários.
-D. Interfaces móveis
-Lembre-se das características:
-- Mobilidade.
-- Atenção dividida.
-- Interações curtas e frequentes.
-- Contextos variados.
-- Telas menores.
-- Limitações de conectividade.
-- Uso de sensores e recursos específicos.
-Pegadinha: aplicações móveis não são simplesmente versões reduzidas de aplicações desktop. Elas precisam considerar o contexto de utilização.
-E. Realidade Virtual
-Conceito	Significado
-Imersão	Característica tecnológica do sistema.
-Presença	Sensação subjetiva de estar no ambiente virtual.
-Interação isomórfica	Correspondência direta entre movimentos físicos e ações virtuais.
-Interação não-isomórfica	Correspondência não direta entre movimentos físicos e ações virtuais.
-Affordance	Possibilidades de ação oferecidas por um objeto ou elemento.
-
-
-Pegadinha: affordance não é simplesmente a aparência de um botão, mas a possibilidade de ação que ele oferece. Os sinais visuais que comunicam essa possibilidade são chamados de signifiers.
-F. Experimentos controlados
-É fundamental saber diferenciar:
-- Variável independente: aquela que o pesquisador manipula.
-- Variável dependente: aquela cujo resultado é medido.
-- Hipótese: afirmação que será investigada experimentalmente.
+Seu objetivo é compreender e aperfeiçoar a interação entre pessoas e
+sistemas computacionais.
+
+A IHC estuda questões como:
+
+- Como os usuários comunicam seus objetivos ao computador?
+- Como as informações devem ser apresentadas?
+- Como facilitar a realização de tarefas?
+- Como reduzir erros e dificuldades de utilização?
+- Como tornar a interação eficiente, acessível e agradável?
+- Como considerar as características cognitivas, físicas e sociais
+  dos usuários?
+
+A IHC é interdisciplinar e utiliza conhecimentos de:
+
+- Ciência da Computação;
+- Psicologia Cognitiva;
+- Ergonomia e Fatores Humanos;
+- Design;
+- Linguística;
+- Ciências Sociais.
+
+** 1.2. Evolução histórica da interação
+
+Algumas transformações importantes:
+
+| Período | Característica predominante |
+|---------+-----------------------------|
+| 1960-1970 | Processamento em lote (*batch processing*) e interação limitada. |
+| 1980-1990 | Popularização dos computadores pessoais e das interfaces gráficas. |
+| 2000 | Expansão da Internet e dos sistemas distribuídos. |
+| 2010 | Computação ubíqua, móvel e pervasiva. |
+| Atualidade | Interfaces multimodais, inteligência artificial, realidade estendida e interação contextual. |
+
+** 1.3. Interface e núcleo funcional
+
+O sistema interativo pode ser compreendido a partir de dois
+componentes conceituais:
+
+- *Núcleo funcional*: responsável pela execução dos processos e
+  operações disponibilizados pelo sistema.
+- *Interface*: parte do sistema com a qual o usuário entra em contato,
+  física, perceptiva ou conceitualmente.
+
+A interface pode ser compreendida como a *sintaxe da interação*,
+enquanto o núcleo funcional está relacionado à *semântica das
+operações*.
+
+A interação compreende o ciclo de ações do usuário sobre o sistema
+e a interpretação das respostas produzidas por ele.
+
+** 1.4. Affordance e Signifier
+
+*** Affordance
+
+*Affordance* refere-se às possibilidades de ação oferecidas por um
+objeto ou elemento em relação a um agente.
+
+Em interfaces, está relacionada às possibilidades de interação que
+um componente disponibiliza ao usuário.
+
+Exemplos:
+
+- Um botão permite pressionamento.
+- Uma caixa de texto permite entrada de informações.
+- Uma barra de rolagem permite navegar pelo conteúdo.
+- Um controle deslizante permite selecionar um valor dentro de
+  determinado intervalo.
+
+*** Signifier
+
+*Signifier* é um sinal perceptível que comunica ao usuário onde e
+como uma ação pode ser realizada.
+
+Exemplos:
+
+- O relevo ou a aparência de um botão sugerem que ele pode ser
+  pressionado.
+- Um ícone de lupa sugere uma funcionalidade de pesquisa.
+- Um cursor em formato de mão indica um elemento clicável.
+
+*** Diferença fundamental
+
+| Conceito | Significado |
+|-----------+-------------|
+| Affordance | Possibilidade de ação oferecida pelo objeto. |
+| Signifier | Sinal que comunica ou indica essa possibilidade. |
+
+Uma interface deve oferecer possibilidades de interação e comunicar
+claramente como utilizá-las.
+
+* 2. Aspectos Cognitivos da Interação
+
+** 2.1. Percepção
+
+A *percepção* é o processo pelo qual as informações captadas pelos
+órgãos sensoriais são organizadas e interpretadas, produzindo uma
+experiência significativa do ambiente.
+
+Em IHC, a percepção é importante porque os usuários precisam
+identificar, compreender e interpretar os elementos apresentados
+pela interface.
+
+A percepção depende de fatores como:
+
+- Características dos estímulos;
+- Experiências anteriores;
+- Contexto de utilização;
+- Atenção;
+- Expectativas;
+- Organização das informações.
+
+*** Processamento pré-atentivo
+
+O processamento pré-atentivo corresponde à identificação rápida
+de determinadas características visuais, antes de uma análise
+consciente e detalhada.
+
+Algumas características visuais que podem ser processadas
+pré-atentivamente:
+
+- Cor;
+- Movimento;
+- Orientação;
+- Tamanho;
+- Forma;
+- Comprimento;
+- Posição espacial.
+
+Exemplo: em uma interface com vários elementos cinzentos, um botão
+vermelho pode se destacar imediatamente.
+
+O uso de características pré-atentivas permite direcionar a atenção
+para informações relevantes.
+
+Entretanto, a combinação indiscriminada de diferentes características
+visuais pode prejudicar a organização e a busca de informações.
+É importante utilizar contrastes de maneira consistente e intencional.
+
+** 2.2. Atenção
+
+A *atenção* é um mecanismo cognitivo que permite selecionar
+determinadas informações para processamento, priorizando alguns
+estímulos em detrimento de outros.
+
+O desempenho de um usuário em uma tarefa interativa geralmente está
+relacionado à atenção dedicada aos elementos importantes para sua
+realização.
+
+*** Como direcionar a atenção do usuário?
+
+O designer de interação pode:
+
+1. *Utilizar destaque visual*: empregar cores, contrastes, tamanhos
+   e fontes para destacar elementos importantes.
+
+2. *Estabelecer hierarquia visual*: organizar os elementos conforme
+   sua importância, facilitando a identificação das informações
+   prioritárias.
+
+3. *Reduzir distrações*: evitar informações, animações e notificações
+   desnecessárias.
+
+4. *Agrupar informações relacionadas*: utilizar proximidade,
+   espaçamento, bordas e agrupamentos para facilitar a compreensão.
+
+5. *Posicionar estrategicamente os elementos*: colocar informações
+   e ações importantes em posições de fácil identificação.
+
+6. *Fornecer feedback visual*: utilizar indicadores, mudanças de
+   estado e mensagens para comunicar os resultados das ações.
+
+7. *Manter consistência*: utilizar padrões visuais e de interação
+   para facilitar o reconhecimento dos elementos.
+
+**Em resumo:** o designer deve destacar informações relevantes e
+reduzir distrações, facilitando a concentração do usuário na tarefa.
+
+** 2.3. Memória
+
+A memória permite armazenar, manter e recuperar informações
+necessárias à realização de atividades.
+
+Em IHC, é importante reduzir a quantidade de informações que o
+usuário precisa memorizar.
+
+*** Reconhecimento versus recordação
+
+- *Reconhecimento*: identificar algo que já foi apresentado
+  anteriormente.
+- *Recordação (recall)*: recuperar uma informação armazenada na
+  memória sem necessariamente ter um estímulo presente.
+
+Geralmente, reconhecer uma informação é mais fácil do que
+recordá-la espontaneamente.
+
 Exemplo:
 
-Queremos descobrir se a interação por voz é mais eficiente que a interação por toque.
-- Variável independente: modalidade de interação (voz ou toque).
-- Variável dependente: tempo necessário para concluir uma tarefa.
-Pegadinha: a ordem das tarefas pode afetar os resultados devido a aprendizagem, fadiga e familiarização.
+- Reconhecer a capa de um filme entre várias opções.
+- Recordar o nome de um filme sem qualquer indicação visual.
 
-Dez perguntas para testar seus conhecimentos
-Tente responder sem consultar o resumo.
-1. Qual é a diferença entre o Golfo de Execução e o Golfo de Avaliação?
-2. Qual heurística de Nielsen está relacionada à possibilidade de desfazer uma operação?
-3. Qual é a diferença entre prevenção e recuperação de erros?
-4. Qual é a diferença entre avaliação preditiva e formativa?
-5. Na avaliação heurística, é obrigatório utilizar usuários reais?
-6. Qual é a diferença entre imersão e presença em realidade virtual?
-7. O que significa affordance?
-8. Por que interfaces móveis precisam considerar o contexto de utilização?
-9. Em um experimento que compara voz e toque, qual seria a variável independente?
-10. Por que a ordem de execução das tarefas pode afetar um experimento controlado?
+As interfaces devem favorecer o reconhecimento em vez de exigir
+memorização.
 
-    
-*** Respostas
-1. Qual é a diferença entre o Golfo de Execução e o Golfo de Avaliação?
-- Golfo de Execução: distância entre o objetivo do usuário e as ações disponíveis na interface para alcançá-lo. Refere-se à dificuldade de descobrir como realizar uma tarefa.
-- Golfo de Avaliação: distância entre o estado atual do sistema e a capacidade do usuário de compreender esse estado e verificar se seu objetivo foi alcançado.
-2. Qual heurística de Nielsen está relacionada à possibilidade de desfazer uma operação?
+Exemplos:
 
-Heurística 3 — Controle e liberdade do usuário.
+- Apresentar opções disponíveis em menus.
+- Exibir sugestões durante uma pesquisa.
+- Manter informações importantes visíveis.
+- Utilizar ícones e rótulos compreensíveis.
 
-O sistema deve permitir que o usuário desfaça ou cancele operações indesejadas, oferecendo saídas para situações inesperadas.
+*** Influência do contexto
 
-3. Qual é a diferença entre prevenção e recuperação de erros?
-- Prevenção de erros (heurística 5): procura evitar que erros aconteçam. Exemplo: solicitar confirmação antes de excluir um arquivo.
-- Recuperação de erros (heurística 9): ajuda o usuário a identificar, compreender e corrigir erros que já aconteceram. Exemplo: informar que uma senha está incorreta e permitir uma nova tentativa.
-4. Qual é a diferença entre avaliação preditiva e formativa?
-- Preditiva: especialistas analisam a interface para antecipar possíveis problemas de usabilidade, utilizando heurísticas e inspeções cognitivas.
-- Formativa: avalia a interface durante seu desenvolvimento, frequentemente observando usuários executando tarefas, para identificar problemas e orientar melhorias.
-5. Na avaliação heurística, é obrigatório utilizar usuários reais?
+O contexto influencia a memória e a recuperação de informações.
 
-Não.
+Informações associadas a determinados ambientes, experiências ou
+situações podem ser mais facilmente recuperadas quando esses
+contextos estão presentes.
 
-A avaliação heurística é realizada por especialistas que inspecionam a interface utilizando princípios de usabilidade, como as 10 heurísticas de Nielsen. Não exige a participação de usuários reais.
+* 3. Estilos e Paradigmas de Interação
 
-6. Qual é a diferença entre imersão e presença em realidade virtual?
-- Imersão: característica objetiva e tecnológica do sistema, relacionada à capacidade de envolver os sentidos do usuário.
-- Presença: experiência subjetiva do usuário, relacionada à sensação de estar efetivamente dentro do ambiente virtual.
-Em resumo: imersão é o que a tecnologia proporciona; presença é o que o usuário sente.
+** 3.1. Paradigmas de interação
 
-7. O que significa affordance?
+Um paradigma de interação representa uma abordagem geral para
+compreender e organizar a interação entre pessoas e sistemas
+computacionais.
 
-Affordance é a possibilidade de ação que um objeto ou elemento oferece ao usuário.
+Alguns exemplos:
 
-Em interfaces, está relacionada às possibilidades de interação que os elementos disponibilizam.
+- Computação pessoal;
+- Computação ubíqua;
+- Computação pervasiva;
+- Realidade virtual;
+- Realidade aumentada;
+- Computação móvel.
 
-Exemplo: um botão oferece a possibilidade de ser pressionado. Sua aparência visual pode comunicar essa possibilidade ao usuário.
+** 3.2. Estilos de interação
 
-8. Por que interfaces móveis precisam considerar o contexto de utilização?
+Os estilos de interação representam maneiras pelas quais o usuário
+pode comunicar comandos e receber respostas do sistema.
 
-Porque dispositivos móveis são utilizados em diferentes ambientes e situações, sujeitos a condições variáveis de iluminação, ruído, conectividade, mobilidade e atenção do usuário.
+*** Interação baseada em comandos
 
-Além disso, as interações frequentemente são curtas e podem sofrer interrupções.
+O usuário informa diretamente os comandos que deseja executar,
+geralmente por meio de texto.
 
-Por isso, interfaces móveis precisam ser adaptáveis, simples e adequadas às condições reais de utilização.
+Exemplo: terminal de comandos.
 
-9. Em um experimento que compara voz e toque, qual seria a variável independente?
+Vantagens:
+- Flexibilidade;
+- Rapidez para usuários experientes;
+- Possibilidade de automatização.
 
-A modalidade de interação (voz ou toque).
+Desvantagens:
+- Exige conhecimento dos comandos;
+- Pode apresentar dificuldades para iniciantes;
+- Depende de memorização.
 
-É a variável independente porque é manipulada pelo pesquisador para observar seus efeitos sobre os resultados do experimento.
+*** Interação por menus
 
-Uma possível variável dependente seria o tempo necessário para concluir uma tarefa.
+O usuário seleciona opções apresentadas em uma lista ou estrutura
+hierárquica.
 
-10. Por que a ordem de execução das tarefas pode afetar um experimento controlado?
+Exemplo: menus de configurações de um aplicativo.
 
-Porque a realização de tarefas anteriores pode influenciar o desempenho nas tarefas seguintes.
+Vantagens:
+- Favorece o reconhecimento;
+- Reduz a necessidade de memorizar comandos;
+- Facilita a descoberta de funcionalidades.
 
-Isso pode acontecer devido a:
-- Aprendizagem: o usuário melhora seu desempenho conforme utiliza a interface.
-- Familiarização: o usuário passa a conhecer melhor os elementos e funcionalidades.
-- Fadiga: o cansaço pode prejudicar o desempenho.
-- Efeito de ordem: a experiência com uma condição experimental pode influenciar os resultados de outra.
-Para reduzir esses efeitos, pode-se utilizar a contrabalançagem, alternando a ordem em que os participantes experimentam as diferentes condições.
+Desvantagens:
+- Muitos níveis podem dificultar a navegação;
+- Menus extensos podem sobrecarregar a interface.
 
-** Concepção Ergonômica de Interfaces
-A concepção ergonômica de interfaces é o processo de projetar interfaces considerando as características, necessidades, limitações e expectativas dos usuários, buscando garantir usabilidade, eficiência, segurança e satisfação durante a interação.
+*** Interação direta
 
-O objetivo é fazer com que a interface seja adequada aos usuários e às tarefas que precisam realizar.
-1. Etapas do ciclo de concepção ergonômica
-O processo pode ser dividido em cinco etapas principais:
-Etapa	Objetivo	Perguntas importantes
-1. Análise da situação existente	Compreender usuários, tarefas e contexto de utilização.	Quem são os usuários? Quais tarefas realizam? Em qual contexto?
-2. Especificação de requisitos	Definir o que a interface precisa oferecer.	Quais tarefas serão suportadas? Quais funcionalidades são necessárias?
-3. Projeto da interface	Definir a organização e o funcionamento da interação.	Como os componentes serão apresentados? Quais comandos e ações estarão disponíveis?
-4. Prototipação	Criar representações da interface para experimentar e avaliar soluções.	Como será a interação? Como os usuários utilizarão os componentes?
-5. Avaliação	Identificar problemas e verificar se a interface atende aos requisitos.	O sistema suporta adequadamente as tarefas? Como obter críticas e sugestões dos usuários?
+O usuário manipula diretamente objetos representados visualmente
+na interface.
 
+Exemplo: arrastar arquivos entre pastas ou redimensionar uma janela.
 
-Importante: dependendo da metodologia apresentada na disciplina, projeto e prototipação podem aparecer como uma única etapa. O processo é iterativo: os resultados da avaliação podem exigir revisões nas etapas anteriores.
-2. O que você precisa saber sobre cada etapa?
-1. Análise da situação existente
+Características:
 
-Investiga o contexto em que a aplicação será utilizada.
+- Representação visual dos objetos;
+- Manipulação direta;
+- Feedback imediato;
+- Ações geralmente reversíveis;
+- Redução da necessidade de comandos abstratos.
 
-Considera:
-- Quem são os usuários?
-- Quais são suas características?
-- Quais tarefas precisam realizar?
-- Onde e em quais condições as tarefas acontecem?
-- Quais dificuldades existem atualmente?
-2. Especificação de requisitos
+*** Interação por linguagem natural
 
-Define as necessidades que a interface deverá atender.
+O usuário comunica suas intenções utilizando linguagem semelhante
+àquela empregada na comunicação humana.
 
-Considera:
-- Funcionalidades necessárias.
-- Tarefas que serão suportadas.
-- Restrições técnicas e ambientais.
-- Requisitos de usabilidade e acessibilidade.
-3. Projeto da interface
+Exemplo: assistentes virtuais e sistemas conversacionais.
 
-Define como será a interação entre usuário e sistema.
+*** Interação por gestos
 
-Considera:
-- Organização das informações.
-- Navegação.
-- Componentes visuais.
-- Comandos e ações disponíveis.
-- Feedback fornecido pelo sistema.
-4. Prototipação
+O usuário realiza movimentos corporais ou gestos para controlar
+o sistema.
 
-Cria versões preliminares da interface para experimentar soluções antes da implementação definitiva.
+Exemplo: deslizar o dedo sobre uma tela ou realizar movimentos
+capturados por sensores.
 
-Pode envolver:
-- Protótipos de baixa fidelidade (esboços e wireframes).
-- Protótipos de média fidelidade.
-- Protótipos de alta fidelidade (mais próximos do produto final).
-5. Avaliação
+*** Interação multimodal
 
-Verifica se a interface atende às necessidades dos usuários e identifica problemas.
+Combina diferentes modalidades de entrada e saída.
 
-Pode utilizar:
-- Avaliação heurística.
-- Inspeção cognitiva.
-- Testes de usabilidade.
-- Experimentos controlados.
-- Entrevistas e questionários.
-3. Questões que podem aparecer na prova
-Estas são algumas associações importantes:
-Pergunta	Etapa
-Quem são os usuários?	Análise da situação existente
-Qual o contexto de realização das tarefas?	Análise da situação existente
-Quais tarefas serão suportadas?	Especificação de requisitos
-Quais funcionalidades serão disponibilizadas?	Especificação de requisitos
-Quais comandos e ações o usuário pode realizar?	Projeto da interação
-Como os componentes serão apresentados?	Projeto da interface
-Como construir uma representação da interface?	Prototipação
-Como provocar críticas e sugestões dos usuários?	Avaliação
-O sistema suporta adequadamente as tarefas?	Avaliação
+Exemplos:
 
+- Voz e toque;
+- Gestos e visão;
+- Áudio e feedback háptico;
+- Movimentos corporais e comandos de voz.
 
-4. Pegadinhas de verdadeiro ou falso
-Afirmação 1: A concepção ergonômica deve considerar os usuários e o contexto de utilização.
+A interação multimodal pode ampliar as possibilidades de utilização,
+mas também exige atenção à coordenação entre as modalidades.
 
-Verdadeiro.
+** 3.3. Metáforas de interação
 
-Afirmação 2: A avaliação deve acontecer somente depois da implementação definitiva.
+As metáforas utilizam conceitos familiares para representar
+funcionalidades e interações de um sistema.
 
-Falso. A avaliação pode ocorrer durante todo o desenvolvimento.
+Seu objetivo é facilitar a compreensão e o aprendizado da interface.
 
-Afirmação 3: A prototipação permite experimentar e avaliar soluções antes da implementação definitiva.
+Exemplos:
 
-Verdadeiro.
+- Área de trabalho (*desktop*);
+- Lixeira;
+- Pastas e documentos;
+- Carrinho de compras;
+- Calendário.
 
-Afirmação 4: A especificação de requisitos define quais tarefas e funcionalidades serão suportadas pelo sistema.
+As metáforas permitem que o usuário utilize conhecimentos
+adquiridos em experiências anteriores para compreender novos
+sistemas.
 
-Verdadeiro.
+Uma metáfora deve ser escolhida cuidadosamente: analogias
+inadequadas podem gerar expectativas incorretas sobre o
+funcionamento da interface.
 
-Afirmação 5: A avaliação da interface serve exclusivamente para verificar se ela funciona tecnicamente.
+* 4. Qualidade da Interação
 
-Falso. Também avalia usabilidade, eficiência, satisfação e adequação às necessidades dos usuários.
+** 4.1. Critérios de qualidade
 
-Afirmação 6: O ciclo de concepção ergonômica é necessariamente linear e não permite retornar às etapas anteriores.
+Os principais critérios de qualidade de interação estudados são:
 
-Falso. É iterativo e permite aperfeiçoamento contínuo.
-5. O que memorizar para a prova?
-Uma maneira simples de memorizar a sequência é:
-1. Analisar: quem vai utilizar e em qual contexto?
-2. Especificar: o que o sistema precisa oferecer?
-3. Projetar: como será a interface e a interação?
-4. Prototipar: como representar e experimentar a solução?
-5. Avaliar: a solução atende às necessidades dos usuários?
-A lógica fundamental é: primeiro compreender o usuário, depois definir suas necessidades, projetar uma solução, experimentar essa solução e avaliar seus resultados.
+1. Usabilidade;
+2. Experiência do Usuário (UX);
+3. Acessibilidade;
+4. Comunicabilidade.
 
-*** Um pouco mais
-A metodologia de concepção ergonômica de interfaces organiza o desenvolvimento de uma interface em etapas, buscando garantir que o produto seja adequado às características, necessidades e atividades dos usuários.
-1. Projeto da Interface
-Nesta etapa, o projetista transforma os requisitos levantados nas etapas anteriores em uma proposta concreta de interface.
+** 4.2. Utilidade e Usabilidade
 
-As principais ações são:
-- Definir a estrutura da interface: organizar telas, menus, janelas, páginas e demais componentes.
-- Criar protótipos e modelos: produzir esboços, wireframes, mockups e protótipos navegáveis para representar a interação.
-- Definir elementos visuais: escolher cores, tipografia, ícones, botões, disposição dos elementos e hierarquia visual.
-- Definir o comportamento da interface: estabelecer como o sistema responderá às ações do usuário, incluindo navegação, feedback, mensagens de erro e mecanismos de recuperação.
-- Definir os fluxos de interação: determinar as sequências de ações necessárias para realizar cada tarefa.
-- Aplicar princípios ergonômicos: considerar consistência, simplicidade, visibilidade, controle do usuário, prevenção de erros e redução da carga cognitiva.
-Em que conhecimentos se baseia?
+*** Utilidade
+
+A utilidade está relacionada à capacidade do sistema de oferecer
+funcionalidades que atendam às necessidades dos usuários.
+
+Responde às perguntas:
+
+- Para que utilizar o sistema?
+- O que o sistema permite fazer?
+
+*** Usabilidade
+
+A usabilidade está relacionada à facilidade com que os usuários
+conseguem utilizar um sistema para atingir seus objetivos.
+
+Considera aspectos como:
+
+- Eficácia;
+- Eficiência;
+- Segurança;
+- Facilidade de aprendizagem;
+- Facilidade de memorização;
+- Satisfação.
+
+*** Metas de usabilidade
+
+As metas de usabilidade procuram garantir que o sistema possa
+ser utilizado de maneira adequada e eficiente.
+
+1. *Eficácia*: permitir que o usuário alcance seus objetivos e
+   realize corretamente suas tarefas.
+
+2. *Eficiência*: permitir que as tarefas sejam realizadas com
+   o mínimo de tempo, esforço e recursos necessários.
+
+3. *Segurança*: evitar situações perigosas, prevenir erros e
+   permitir a recuperação de situações indesejadas.
+
+4. *Utilidade*: oferecer funcionalidades adequadas às necessidades
+   dos usuários.
+
+5. *Facilidade de aprendizagem*: permitir que novos usuários
+   aprendam rapidamente a utilizar o sistema.
+
+6. *Facilidade de memorização*: permitir que usuários retornem
+   ao sistema sem precisar reaprender suas funcionalidades.
+
+** 4.3. Experiência do Usuário (UX)
+
+A *Experiência do Usuário (User Experience)* compreende as
+percepções, respostas e experiências subjetivas de uma pessoa
+resultantes da utilização ou da expectativa de utilização de um
+produto, sistema ou serviço.
+
+É um conceito mais amplo do que usabilidade.
+
+Considera aspectos como:
+
+- Satisfação;
+- Prazer;
+- Diversão;
+- Motivação;
+- Engajamento;
+- Confiança;
+- Estética;
+- Criatividade;
+- Emoções;
+- Significado da experiência.
+
+*** Metas de experiência do usuário
+
+Alguns exemplos:
+
+1. *Satisfação*: proporcionar uma experiência agradável e
+   satisfatória.
+
+2. *Motivação e engajamento*: estimular o interesse e a continuidade
+   da utilização do sistema.
+
+3. *Diversão e prazer*: tornar a interação agradável e divertida.
+
+Outras metas possíveis incluem:
+
+- Ser emocionalmente gratificante;
+- Ser esteticamente agradável;
+- Proporcionar uma experiência interessante;
+- Estimular a criatividade;
+- Transmitir confiança.
+
+*** Diferença entre metas de usabilidade e metas de UX
+
+| Metas de usabilidade | Metas de experiência do usuário |
+|----------------------+---------------------------------|
+| Foco na realização de tarefas. | Foco na experiência subjetiva. |
+| Eficácia e eficiência. | Prazer e satisfação. |
+| Facilidade de aprendizagem. | Motivação e engajamento. |
+| Segurança e utilidade. | Emoções e experiências significativas. |
+
+Um sistema pode ser eficiente e fácil de utilizar sem necessariamente
+proporcionar uma experiência agradável.
+
+O ideal é combinar boas metas de usabilidade com metas positivas
+de experiência do usuário.
+
+** 4.4. Acessibilidade
+
+A acessibilidade busca garantir que pessoas com diferentes
+características, habilidades e necessidades possam utilizar
+sistemas e interfaces.
+
+Seu objetivo é remover barreiras que dificultam ou impedem a
+interação.
+
+Inclui considerações sobre:
+
+- Deficiências visuais;
+- Deficiências auditivas;
+- Deficiências motoras;
+- Deficiências cognitivas;
+- Diferentes níveis de experiência e familiaridade tecnológica.
+
+Os princípios WCAG de acessibilidade podem ser resumidos em:
+
+1. *Perceptível*: as informações e os componentes devem poder
+   ser percebidos pelos usuários.
+
+2. *Operável*: os componentes e mecanismos de navegação devem
+   poder ser utilizados.
+
+3. *Compreensível*: as informações e operações devem ser
+   compreensíveis.
+
+4. *Robusto*: o conteúdo deve ser interpretável por diferentes
+   tecnologias e agentes de usuário.
+
+** 4.5. Comunicabilidade
+
+A comunicabilidade está relacionada à capacidade de a interface
+comunicar aos usuários a lógica do projeto, incluindo as intenções
+do designer e os princípios de interação utilizados.
+
+Uma interface com boa comunicabilidade permite que o usuário
+compreenda:
+
+- O que pode fazer;
+- Como realizar determinada tarefa;
+- O que o sistema está fazendo;
+- Quais resultados são esperados;
+- Como interpretar as respostas do sistema.
+
+* 5. Heurísticas de Usabilidade de Nielsen
+
+As dez heurísticas de Jakob Nielsen são princípios gerais utilizados
+para avaliar interfaces e identificar problemas de usabilidade.
+
+** 5.1. As dez heurísticas
+
+1. *Visibilidade do estado do sistema*
+
+   O sistema deve manter o usuário informado sobre o que está
+   acontecendo, fornecendo feedback adequado em tempo razoável.
+
+   Exemplo: apresentar uma barra de progresso durante o envio
+   de um arquivo.
+
+2. *Correspondência entre o sistema e o mundo real*
+
+   O sistema deve utilizar linguagem, conceitos e símbolos
+   familiares aos usuários.
+
+   Exemplo: utilizar uma lixeira para representar a exclusão
+   de arquivos.
+
+3. *Controle e liberdade do usuário*
+
+   O usuário deve poder desfazer ou cancelar ações indesejadas,
+   dispondo de saídas claras para situações inesperadas.
+
+   Exemplo: disponibilizar opções de desfazer e refazer.
+
+4. *Consistência e padronização*
+
+   Elementos semelhantes devem apresentar comportamentos e
+   significados semelhantes, respeitando convenções estabelecidas.
+
+   Exemplo: manter a mesma localização dos botões de navegação
+   em diferentes páginas.
+
+5. *Prevenção de erros*
+
+   A interface deve evitar que problemas aconteçam, em vez de
+   apenas apresentar mensagens depois que eles ocorrem.
+
+   Exemplo: validar informações antes de permitir o envio de
+   um formulário.
+
+6. *Reconhecimento em vez de memorização*
+
+   As opções e instruções devem estar visíveis ou facilmente
+   acessíveis, reduzindo a necessidade de memorizar informações.
+
+   Exemplo: apresentar sugestões de pesquisa em vez de exigir
+   que o usuário memorize comandos.
+
+7. *Flexibilidade e eficiência de uso*
+
+   A interface deve atender tanto iniciantes quanto usuários
+   experientes, oferecendo mecanismos para acelerar tarefas
+   frequentes.
+
+   Exemplo: disponibilizar atalhos de teclado.
+
+8. *Estética e design minimalista*
+
+   A interface não deve apresentar informações irrelevantes ou
+   desnecessárias que concorram com informações importantes.
+
+   Exemplo: evitar excesso de elementos e informações em uma tela.
+
+9. *Auxiliar os usuários a reconhecer, diagnosticar e recuperar-se
+   de erros*
+
+   As mensagens de erro devem ser claras, indicar o problema e
+   sugerir uma solução.
+
+   Exemplo: informar que uma senha está incorreta e permitir
+   uma nova tentativa.
+
+10. *Ajuda e documentação*
+
+    O sistema deve oferecer documentação e ajuda acessíveis,
+    organizadas e orientadas às tarefas.
+
+    Exemplo: disponibilizar tutoriais e perguntas frequentes.
+
+** 5.2. Resumo para memorizar
+
+| Nº | Heurística | Palavra-chave |
+|----+------------+---------------|
+| 1 | Visibilidade do estado do sistema | Feedback |
+| 2 | Correspondência com o mundo real | Familiaridade |
+| 3 | Controle e liberdade do usuário | Desfazer |
+| 4 | Consistência e padronização | Padrões |
+| 5 | Prevenção de erros | Evitar |
+| 6 | Reconhecimento em vez de memorização | Reconhecimento |
+| 7 | Flexibilidade e eficiência | Atalhos |
+| 8 | Estética e design minimalista | Simplicidade |
+| 9 | Recuperação de erros | Diagnóstico |
+| 10 | Ajuda e documentação | Suporte |
+
+** 5.3. Pegadinhas
+
+- Prevenção de erros é diferente de recuperação de erros.
+- Reconhecimento é diferente de memorização.
+- Avaliação heurística é uma técnica de inspeção, não um teste
+  obrigatório com usuários.
+- As heurísticas são princípios gerais, não regras rígidas.
+- A visibilidade do estado exige feedback, mas nem todo feedback
+  precisa ser visual.
+
+* 6. Teoria da Ação de Norman
+
+** 6.1. Introdução
+
+A Teoria da Ação, apresentada por Donald Norman, procura explicar
+os processos cognitivos e motores envolvidos na interação entre
+uma pessoa e um sistema.
+
+A interação é representada por um ciclo de ação composto por
+*sete etapas*, divididas em dois grandes momentos:
+
+1. Execução da ação;
+2. Avaliação dos resultados.
+
+Entre esses momentos existem dois obstáculos conceituais:
+
+- Golfo de Execução;
+- Golfo de Avaliação.
+
+** 6.2. Golfo de Execução
+
+O *Golfo de Execução* representa a distância entre aquilo que o
+usuário deseja realizar e as ações que o sistema disponibiliza
+para alcançar esse objetivo.
+
+Está relacionado à dificuldade de descobrir como utilizar a
+interface para realizar determinada tarefa.
+
+Possui três etapas:
+
+1. *Formação do objetivo*:
+
+   O usuário identifica aquilo que deseja alcançar.
+
+   Pergunta: O que eu quero fazer?
+
+2. *Formulação da intenção*:
+
+   O usuário determina qual ação pretende realizar para alcançar
+   seu objetivo.
+
+   Pergunta: O que devo fazer?
+
+3. *Especificação da ação*:
+
+   O usuário define concretamente quais operações deverá executar
+   na interface.
+
+   Pergunta: Como devo fazer?
+
+Depois dessas três etapas ocorre a *execução física da ação*,
+na qual o usuário efetivamente realiza as operações planejadas.
+
+Exemplo: deseja enviar uma mensagem, decide utilizar o aplicativo
+de mensagens, abre a conversa, digita o texto e pressiona o botão
+de envio.
+
+O Golfo de Execução envolve principalmente atividades cognitivas
+de planejamento e tomada de decisão, mas também depende da
+execução motora das ações.
+
+** 6.3. Golfo de Avaliação
+
+O *Golfo de Avaliação* representa a distância entre o estado atual
+do sistema e a capacidade do usuário de compreender e interpretar
+esse estado.
+
+Está relacionado à dificuldade de verificar se o sistema respondeu
+adequadamente à ação realizada.
+
+Possui três etapas:
+
+4. *Percepção do estado do sistema*:
+
+   O usuário observa as informações e os sinais apresentados
+   pela interface.
+
+   Pergunta: O que aconteceu?
+
+5. *Interpretação do estado do sistema*:
+
+   O usuário atribui significado às informações percebidas.
+
+   Pergunta: O que essa resposta significa?
+
+6. *Avaliação do resultado*:
+
+   O usuário compara o resultado observado com seu objetivo inicial.
+
+   Pergunta: Alcancei meu objetivo?
+
+Exemplo: depois de enviar uma mensagem, o usuário observa que ela
+aparece na conversa, interpreta essa informação como uma confirmação
+de envio e avalia se a operação foi concluída.
+
+O Golfo de Avaliação envolve principalmente percepção, interpretação
+e julgamento.
+
+A dimensão motora também pode estar presente quando o usuário
+precisa navegar pela interface para encontrar informações.
+
+** 6.4. As sete etapas do ciclo
+
+| Momento | Etapa |
+|---------+-------|
+| Execução | 1. Formação do objetivo |
+| Execução | 2. Formulação da intenção |
+| Execução | 3. Especificação da ação |
+| Execução | 4. Execução física da ação |
+| Avaliação | 5. Percepção do estado do sistema |
+| Avaliação | 6. Interpretação do estado do sistema |
+| Avaliação | 7. Avaliação do resultado |
+
+** 6.5. Relação entre cognição e atividade motora
+
+No Golfo de Execução, o usuário parte de um objetivo mental e
+precisa transformá-lo em ações físicas sobre a interface.
+
+No Golfo de Avaliação, o usuário percebe os efeitos das ações e
+transforma essas informações em conhecimento sobre o estado
+do sistema.
+
+Portanto, a interação envolve uma relação contínua entre:
+
+- Cognição: pensar, planejar, interpretar e avaliar;
+- Atividade motora: clicar, digitar, tocar, arrastar e movimentar;
+- Feedback: respostas apresentadas pelo sistema.
+
+Se o usuário perceber que não alcançou seu objetivo, poderá iniciar
+um novo ciclo de interação.
+
+** 6.6. Como reduzir os golfos?
+
+Para reduzir o Golfo de Execução:
+
+- Apresentar comandos e opções claramente;
+- Utilizar ícones e rótulos compreensíveis;
+- Manter consistência;
+- Favorecer o reconhecimento;
+- Organizar adequadamente a navegação;
+- Tornar as ações disponíveis fáceis de descobrir.
+
+Para reduzir o Golfo de Avaliação:
+
+- Fornecer feedback imediato;
+- Apresentar claramente o estado do sistema;
+- Utilizar mensagens compreensíveis;
+- Indicar o resultado das operações;
+- Apresentar indicadores de progresso;
+- Comunicar erros e situações inesperadas.
+
+** 6.7. Relação com os métodos de avaliação
+
+Os métodos de avaliação ajudam a identificar dificuldades nos
+dois golfos.
+
+- *Golfo de Execução*: inspeção cognitiva e testes de usabilidade
+  podem identificar dificuldades na descoberta e execução de ações.
+
+- *Golfo de Avaliação*: inspeções e testes podem identificar
+  problemas de feedback, apresentação de informações e compreensão
+  dos resultados.
+
+Em síntese, quanto menores forem os obstáculos entre as intenções
+dos usuários e as possibilidades oferecidas pela interface, e entre
+as respostas do sistema e a compreensão dessas respostas, melhor
+tende a ser a interação.
+
+* 7. Avaliação de Interfaces
+
+** 7.1. Objetivos da avaliação
+
+A avaliação de interfaces busca identificar problemas de interação
+e verificar se o sistema atende às necessidades dos usuários.
+
+Pode investigar:
+
+- Eficácia;
+- Eficiência;
+- Segurança;
+- Facilidade de aprendizagem;
+- Satisfação;
+- Acessibilidade;
+- Experiência do usuário.
+
+** 7.2. Avaliação preditiva
+
+A avaliação preditiva procura antecipar possíveis problemas de
+usabilidade antes ou sem necessariamente envolver usuários reais.
+
+É realizada por meio de inspeções e análises conduzidas por
+especialistas, utilizando princípios de ergonomia, fatores humanos
+e usabilidade.
+
+*** Como é feita?
+
+- Especialistas analisam a interface ou um protótipo.
+- São utilizadas heurísticas de usabilidade.
+- São realizadas inspeções cognitivas.
+- Pode ser verificada a conformidade com normas e diretrizes.
+- Os problemas encontrados são documentados.
+- São propostas melhorias.
+
+*** Métodos importantes
+
+1. *Avaliação heurística*: especialistas inspecionam a interface
+   utilizando princípios de usabilidade, como as heurísticas de
+   Nielsen.
+
+2. *Inspeção cognitiva (Cognitive Walkthrough)*: especialistas
+   simulam os passos que um usuário realizaria para executar
+   determinada tarefa, investigando principalmente a facilidade
+   de aprendizagem e a descoberta de ações.
+
+3. *Inspeção de conformidade*: compara a interface com normas,
+   padrões, legislações e diretrizes aplicáveis.
+
+*** Exemplo
+
+Um especialista analisa um aplicativo e identifica que o botão
+de confirmação de uma operação não possui destaque suficiente,
+podendo dificultar sua localização.
+
+** 7.3. Avaliação formativa
+
+A avaliação formativa procura identificar problemas durante o
+processo de desenvolvimento, permitindo aperfeiçoar continuamente
+a interface.
+
+É frequentemente realizada por meio de estudos observacionais
+com usuários representativos.
+
+*** Como é feita?
+
+1. Definem-se os usuários e as tarefas a serem avaliadas.
+2. Os participantes recebem instruções padronizadas.
+3. Os usuários interagem com a interface.
+4. Os avaliadores observam o comportamento dos participantes.
+5. São coletadas informações qualitativas e quantitativas.
+6. Os resultados são analisados.
+7. A interface é modificada e pode ser novamente avaliada.
+
+*** Técnicas importantes
+
+- *Thinking Aloud*: o participante verbaliza seus pensamentos
+  enquanto realiza tarefas.
+
+- *Observação*: o avaliador acompanha a interação e registra
+  dificuldades, erros e comportamentos.
+
+- *Questionários*: coletam percepções e opiniões dos participantes.
+
+- *Entrevistas*: permitem investigar experiências e dificuldades
+  com maior profundidade.
+
+- *Métricas de desempenho*: tempo de execução, taxa de sucesso,
+  número de erros e outras medidas.
+
+*** Exemplo
+
+Usuários testam um protótipo de aplicativo de compras e os
+avaliadores percebem que vários participantes têm dificuldade
+para encontrar a opção de finalizar o pedido.
+
+Com base nessa observação, a interface é modificada.
+
+** 7.4. Avaliação somativa
+
+A avaliação somativa procura verificar a qualidade do sistema
+em relação aos objetivos e requisitos estabelecidos, geralmente
+ao final de uma etapa de desenvolvimento ou após a implementação.
+
+Pode investigar:
+
+- Se os usuários conseguem realizar as tarefas;
+- Se os requisitos foram atendidos;
+- Se o sistema apresenta desempenho adequado;
+- Se os níveis de usabilidade estabelecidos foram alcançados.
+
+** 7.5. Comparação entre as avaliações
+
+| Característica | Preditiva | Formativa | Somativa |
+|----------------+-----------+-----------+----------|
+| Objetivo | Antecipar problemas. | Aperfeiçoar a interface. | Verificar resultados. |
+| Participantes | Geralmente especialistas. | Frequentemente usuários. | Usuários e/ou especialistas. |
+| Momento | Antes ou durante o desenvolvimento. | Durante o desenvolvimento. | Ao final de uma etapa ou após a implementação. |
+| Resultado | Problemas potenciais. | Melhorias para o projeto. | Verificação dos objetivos alcançados. |
+
+**Atenção:** avaliação preditiva não significa necessariamente
+que a interface não existe. Ela pode ser realizada sobre protótipos
+e modelos.
+
+Da mesma forma, avaliação formativa não se limita obrigatoriamente
+a uma única técnica ou a uma única fase do projeto.
+
+** 7.6. Ensaios de interação
+
+Um ensaio de interação é uma atividade experimental na qual
+participantes realizam tarefas utilizando um sistema ou protótipo,
+enquanto seu comportamento é observado e registrado.
+
+Um protocolo de ensaio deve definir:
+
+1. Objetivos da avaliação;
+2. Perfil dos participantes;
+3. Tarefas propostas;
+4. Instruções iniciais;
+5. Procedimentos de execução;
+6. Dados que serão coletados;
+7. Questionários ou entrevistas;
+8. Procedimentos de encerramento.
+
+A padronização do protocolo permite maior consistência e
+comparabilidade entre os participantes.
+
+*** Thinking Aloud
+
+Na técnica *Thinking Aloud*, os participantes são convidados a
+verbalizar seus pensamentos enquanto utilizam a interface.
+
+Permite identificar:
+
+- Dúvidas;
+- Expectativas;
+- Dificuldades;
+- Interpretações;
+- Estratégias utilizadas;
+- Problemas de compreensão.
+
+*** Questionários pós-ensaio
+
+São utilizados para coletar percepções subjetivas sobre a
+experiência de utilização.
+
+Podem investigar:
+
+- Facilidade de uso;
+- Satisfação;
+- Dificuldades encontradas;
+- Preferências;
+- Percepção de eficiência.
+
+* 8. Concepção Ergonômica de Interfaces
+
+** 8.1. Conceito
+
+A concepção ergonômica de interfaces é o processo de projetar
+interfaces considerando as características, necessidades,
+limitações e expectativas dos usuários.
+
+Seu objetivo é produzir sistemas adequados às pessoas, às tarefas
+e aos contextos de utilização.
+
+Busca garantir:
+
+- Usabilidade;
+- Eficiência;
+- Segurança;
+- Acessibilidade;
+- Satisfação;
+- Adequação ao contexto de uso.
+
+** 8.2. Etapas do ciclo de concepção ergonômica
+
+O ciclo pode ser representado da seguinte maneira:
+
+#+begin_src text
+Análise da situação existente
+            |
+            v
+Especificação dos requisitos
+            |
+            v
+Projeto da interface
+            |
+            v
+Avaliação da interface
+            |
+            v
+Implementação e validação
+            |
+            +----------> Retorno às etapas anteriores
+#+end_src
+
+O processo é iterativo: os resultados da avaliação podem exigir
+modificações no projeto, nos requisitos ou mesmo na análise inicial.
+
+** 8.3. Análise da situação existente
+
+É a etapa em que o projetista procura compreender os usuários,
+suas atividades e o contexto em que o sistema será utilizado.
+
+*** Principais ações
+
+- Identificar os usuários;
+- Investigar suas características, conhecimentos e habilidades;
+- Identificar suas necessidades e expectativas;
+- Identificar as tarefas realizadas;
+- Investigar o ambiente físico, social e organizacional;
+- Observar dificuldades e problemas existentes;
+- Analisar os sistemas e procedimentos atualmente utilizados.
+
+*** Conhecimentos utilizados
+
+- Ergonomia e fatores humanos;
+- Psicologia cognitiva;
+- Técnicas de pesquisa;
+- Observação;
+- Entrevistas;
+- Questionários;
+- Análise de tarefas;
+- Análise contextual.
+
+*** Resultado
+
+Compreensão dos usuários, das tarefas e das condições de utilização.
+
+** 8.4. Especificação dos requisitos
+
+Nesta etapa, as informações obtidas na análise são transformadas
+em requisitos que orientam o desenvolvimento da interface.
+
+*** Principais ações
+
+- Definir as funcionalidades necessárias;
+- Especificar as tarefas que serão suportadas;
+- Estabelecer requisitos de usabilidade;
+- Definir requisitos de acessibilidade;
+- Identificar restrições técnicas e operacionais;
+- Priorizar os requisitos conforme sua importância.
+
+*** Conhecimentos utilizados
+
+- Engenharia de requisitos;
+- Necessidades dos usuários;
+- Análise de tarefas;
+- Princípios de usabilidade;
+- Princípios de acessibilidade;
+- Restrições tecnológicas e organizacionais.
+
+*** Resultado
+
+Especificação dos requisitos funcionais e não funcionais que
+orientarão o projeto.
+
+** 8.5. Projeto da interface
+
+Nesta etapa, o projetista transforma os requisitos em uma proposta
+concreta de interação.
+
+É uma etapa fundamental porque determina como os usuários
+interagirão com o sistema.
+
+*** Principais ações
+
+1. *Definir a estrutura da interface*:
+
+   Organizar telas, páginas, menus, janelas e componentes.
+
+2. *Definir a arquitetura de informação*:
+
+   Organizar conteúdos, categorias, informações e relações
+   entre os elementos.
+
+3. *Definir os fluxos de interação*:
+
+   Estabelecer as sequências de ações necessárias para realizar
+   cada tarefa.
+
+4. *Definir os comandos e as ações disponíveis*:
+
+   Determinar quais operações os usuários poderão realizar
+   por meio da interface.
+
+5. *Definir os elementos visuais*:
+
+   Escolher cores, tipografia, ícones, botões, espaçamentos
+   e hierarquia visual.
+
+6. *Definir o comportamento da interface*:
+
+   Estabelecer como o sistema responderá às ações dos usuários,
+   incluindo feedback, mensagens de erro e mecanismos de recuperação.
+
+7. *Aplicar princípios ergonômicos*:
+
+   Considerar consistência, simplicidade, visibilidade,
+   controle do usuário, prevenção de erros e redução da carga
+   cognitiva.
+
+*** Conhecimentos utilizados
 
 O projetista utiliza:
-- Resultados da análise das necessidades e características dos usuários.
-- Análise das tarefas e do contexto de utilização.
-- Princípios de ergonomia e fatores humanos.
-- Diretrizes de usabilidade e padrões de interação.
-- Heurísticas de Nielsen e conhecimentos de design de interação.
-O objetivo é produzir uma interface que seja funcional, intuitiva, eficiente e adequada ao seu público.
-2. Análise da situação existente
-É a etapa em que o projetista procura compreender quem são os usuários, quais atividades realizam e em que contexto utilizam o sistema.
 
-Principais ações:
-- Identificar o perfil dos usuários: idade, experiência, conhecimentos, habilidades e necessidades.
-- Investigar o contexto de utilização: ambiente físico, social e organizacional.
-- Identificar as tarefas realizadas pelos usuários e seus objetivos.
-- Observar dificuldades, problemas e limitações das interfaces existentes.
-- Investigar expectativas e necessidades dos usuários.
-Conhecimentos utilizados:
-- Ergonomia e fatores humanos.
-- Psicologia cognitiva.
-- Técnicas de pesquisa com usuários.
-- Observação, entrevistas e questionários.
-- Análise de tarefas e análise do contexto de uso.
-Resultado: compreensão dos usuários, de suas atividades e do ambiente em que a interface será utilizada.
-3. Especificação dos requisitos
-Nesta etapa, as informações obtidas na análise são transformadas em requisitos que orientam o desenvolvimento da interface.
+- Resultados da análise dos usuários;
+- Características e necessidades do público;
+- Análise das tarefas;
+- Contexto de utilização;
+- Princípios de ergonomia e fatores humanos;
+- Psicologia cognitiva;
+- Diretrizes de usabilidade;
+- Heurísticas de Nielsen;
+- Padrões de interação;
+- Conhecimentos de design de interação.
 
-Principais ações:
-- Definir as funcionalidades que o sistema deverá oferecer.
-- Especificar as tarefas que os usuários deverão conseguir realizar.
-- Estabelecer requisitos de usabilidade, como eficácia, eficiência e segurança.
-- Definir requisitos de acessibilidade e compatibilidade com diferentes usuários.
-- Estabelecer restrições técnicas e operacionais.
-- Priorizar os requisitos de acordo com sua importância.
-Conhecimentos utilizados:
-- Engenharia de requisitos.
-- Necessidades identificadas na análise dos usuários.
-- Análise de tarefas.
-- Princípios de usabilidade e acessibilidade.
-- Restrições tecnológicas e organizacionais.
-Resultado: documento ou especificação contendo os requisitos funcionais e não funcionais da interface.
-4. Prototipação
-Nesta etapa, são construídas representações da interface para explorar e verificar as soluções propostas antes da implementação definitiva.
+*** Elementos produzidos
 
-Principais ações:
-- Criar esboços e wireframes.
-- Construir protótipos de baixa, média ou alta fidelidade.
-- Simular a navegação e os fluxos de interação.
-- Representar o comportamento dos componentes da interface.
-- Experimentar diferentes alternativas de design.
-Conhecimentos utilizados:
-- Design de interação.
-- Princípios de ergonomia.
-- Ferramentas de prototipação.
-- Requisitos especificados anteriormente.
-Resultado: protótipos que permitem visualizar e experimentar a interface antes de sua implementação.
+Dependendo da metodologia e do processo de desenvolvimento:
 
-Observação: dependendo da metodologia adotada na disciplina, a prototipação pode ser considerada parte da etapa de Projeto da Interface.
-5. Avaliação da interface
-Nesta etapa, verifica-se se a interface atende às necessidades dos usuários e aos requisitos estabelecidos.
+- Modelos de navegação;
+- Diagramas de fluxo;
+- Arquitetura de informação;
+- Especificações de telas;
+- Wireframes;
+- Mockups;
+- Protótipos;
+- Especificações de comportamento e interação.
 
-Principais ações:
-- Avaliar a facilidade de aprendizagem e utilização.
-- Identificar problemas de usabilidade.
-- Verificar se os usuários conseguem realizar suas tarefas.
-- Coletar opiniões, críticas e sugestões.
-- Identificar dificuldades de navegação, compreensão e interação.
-- Propor melhorias com base nos resultados encontrados.
-Métodos utilizados:
-- Avaliação heurística (especialistas verificam a conformidade com princípios de usabilidade).
-- Inspeção cognitiva (avalia a facilidade de aprendizagem das tarefas).
-- Testes de usabilidade com usuários reais.
-- Entrevistas e questionários.
-- Experimentos controlados.
-Resultado: identificação de problemas e recomendações para melhorar a interface.
-6. Implementação e validação
-É a etapa em que a solução projetada é efetivamente desenvolvida e verificada em seu ambiente de utilização.
+*** Objetivo
 
-Principais ações:
-- Implementar a interface e seus componentes.
-- Integrar a interface às funcionalidades do sistema.
-- Verificar o funcionamento dos elementos de interação.
-- Realizar testes funcionais e de usabilidade.
-- Corrigir problemas encontrados.
-- Validar se o produto final atende aos requisitos estabelecidos.
-Resultado: interface implementada e validada, adequada às necessidades e características dos usuários.
-Resumo para a prova
-Etapa	Pergunta principal	Atividade central
-Análise da situação existente	Quem são os usuários e onde utilizarão o sistema?	Investigar usuários, tarefas e contexto.
-Especificação dos requisitos	O que o sistema precisa oferecer?	Definir requisitos funcionais e ergonômicos.
-Projeto da interface	Como será a interface?	Definir organização, aparência e comportamento.
-Prototipação	Como podemos experimentar a solução?	Construir representações da interface.
-Avaliação	A interface atende às necessidades dos usuários?	Identificar problemas e propor melhorias.
-Implementação e validação	O produto final funciona como esperado?	Desenvolver, testar e validar.
+Produzir uma interface funcional, compreensível, eficiente,
+consistente e adequada aos usuários e às tarefas.
 
+** 8.6. Prototipação
 
-Atenção para a prova: essas etapas não são necessariamente lineares. A concepção ergonômica é um processo iterativo: os resultados da avaliação podem indicar a necessidade de retornar ao projeto, modificar requisitos ou até refazer a análise.
+A prototipação consiste na criação de representações preliminares
+da interface para explorar, experimentar e avaliar soluções
+antes da implementação definitiva.
 
-Uma boa maneira de memorizar a sequência é:
+*** Principais ações
 
-Analisar → Especificar → Projetar → Prototipar → Avaliar → Implementar e validar.
+- Criar esboços;
+- Construir wireframes;
+- Elaborar mockups;
+- Simular a navegação;
+- Representar fluxos de interação;
+- Experimentar alternativas de design;
+- Verificar a compreensão dos componentes.
 
-** Usabilidade e Experiência de Usuário
-No contexto de software interativo, metas de usabilidade e metas de experiência do usuário (UX) são objetivos relacionados, mas possuem enfoques diferentes.
-1. Metas de usabilidade
-Referem-se à facilidade e à eficiência com que os usuários conseguem utilizar um sistema para realizar suas tarefas. Estão relacionadas ao desempenho da interação e à qualidade funcional da interface.
+*** Níveis de fidelidade
 
-Três exemplos:
-1. Eficácia: permitir que o usuário realize suas tarefas corretamente e alcance os resultados desejados.
-2. Eficiência: permitir que o usuário execute tarefas com rapidez e o mínimo de esforço ou recursos.
-3. Segurança: evitar erros e oferecer mecanismos para preveni-los ou recuperar-se deles, protegendo o usuário de situações indesejadas.
-2. Metas de experiência do usuário (UX)
-Referem-se às percepções, sensações e emoções que o usuário experimenta ao interagir com o sistema. Buscam proporcionar uma experiência satisfatória, agradável e significativa, indo além da simples execução de tarefas.
+1. *Baixa fidelidade*: esboços simples, geralmente sem
+   comportamento interativo completo.
 
-Três exemplos:
-1. Satisfação: proporcionar uma experiência agradável e satisfatória durante a utilização do sistema.
-2. Motivação e engajamento: estimular o interesse do usuário e incentivá-lo a continuar utilizando o sistema.
-3. Diversão e prazer: tornar a interação divertida, prazerosa e emocionalmente positiva.
-3. Diferença fundamental
-Metas de usabilidade	Metas de experiência do usuário
-Foco na realização de tarefas.	Foco na experiência subjetiva do usuário.
-Avaliam aspectos funcionais da interação.	Avaliam aspectos emocionais e perceptivos.
-Buscam facilidade, eficiência e segurança.	Buscam satisfação, prazer e engajamento.
+2. *Média fidelidade*: representações mais estruturadas, com
+   organização visual e alguns comportamentos simulados.
 
+3. *Alta fidelidade*: protótipos próximos da aparência e do
+   comportamento esperados para o produto final.
 
-Em resumo: as metas de usabilidade procuram garantir que o usuário consiga utilizar o software de maneira eficaz e eficiente; as metas de UX procuram garantir que essa utilização seja agradável, satisfatória e significativa.
+A prototipação permite identificar problemas antecipadamente
+e reduzir o custo de modificações.
 
-Um software pode ser muito fácil e eficiente de utilizar, mas não necessariamente proporcionar uma experiência agradável. O ideal é combinar ambas as categorias de metas.
+**Observação:** dependendo da metodologia adotada, a prototipação
+pode ser considerada parte do Projeto da Interface, e não
+necessariamente uma etapa independente.
 
-** Atenção
-Um designer de interação pode utilizar princípios de design para direcionar a atenção do usuário aos elementos mais importantes da interface, reduzindo distrações e facilitando a realização das tarefas.
+** 8.7. Avaliação da interface
 
-Alguns exemplos são:
-1. Destaque visual: utilizar cores, contrastes, tamanhos e fontes diferentes para destacar botões, informações e ações importantes.
-2. Hierarquia visual: organizar os elementos de acordo com sua importância, direcionando naturalmente o olhar do usuário para as informações prioritárias.
-3. Redução de distrações: evitar excesso de informações, animações, notificações e elementos desnecessários que possam desviar a atenção da tarefa principal.
-4. Agrupamento de informações: aproximar elementos relacionados e utilizar espaços, bordas e agrupamentos para facilitar sua identificação e compreensão.
-5. Posicionamento estratégico: colocar os elementos mais importantes em posições de fácil visualização e acesso, considerando os padrões de leitura e navegação dos usuários.
-6. Feedback visual: utilizar mudanças de cor, animações discretas e indicadores de progresso para comunicar ações realizadas e orientar o próximo passo.
-7. Consistência da interface: manter padrões visuais e de posicionamento para que o usuário reconheça rapidamente os elementos e não precise gastar atenção aprendendo novamente a interface.
-Em resumo: o designer deve organizar e apresentar as informações de maneira que os elementos relevantes se destaquem, reduzindo a carga cognitiva e evitando que a atenção do usuário seja desperdiçada com informações irrelevantes.
+Nesta etapa, verifica-se se a interface atende às necessidades
+dos usuários e aos requisitos estabelecidos.
+
+*** Principais ações
+
+- Identificar problemas de usabilidade;
+- Verificar se os usuários conseguem realizar as tarefas;
+- Avaliar facilidade de aprendizagem;
+- Analisar eficácia e eficiência;
+- Investigar dificuldades de navegação;
+- Coletar críticas e sugestões;
+- Propor melhorias.
+
+*** Métodos utilizados
+
+- Avaliação heurística;
+- Inspeção cognitiva;
+- Testes de usabilidade;
+- Entrevistas;
+- Questionários;
+- Experimentos controlados;
+- Observação dos usuários.
+
+** 8.8. Implementação e validação
+
+É a etapa em que a solução projetada é desenvolvida e verificada.
+
+*** Principais ações
+
+- Implementar a interface;
+- Integrar os componentes ao núcleo funcional;
+- Verificar o funcionamento das interações;
+- Realizar testes funcionais;
+- Realizar avaliações de usabilidade;
+- Corrigir problemas;
+- Validar o atendimento aos requisitos.
+
+*** Resultado
+
+Interface implementada e validada em relação aos requisitos
+estabelecidos.
+
+** 8.9. Resumo das etapas
+
+| Etapa | Pergunta principal | Atividade central |
+|-------+-------------------+-------------------|
+| Análise da situação existente | Quem são os usuários? Onde e como utilizam o sistema? | Investigar usuários, tarefas e contexto. |
+| Especificação dos requisitos | O que o sistema precisa oferecer? | Definir requisitos funcionais e ergonômicos. |
+| Projeto da interface | Como será a interface? | Definir organização, aparência e comportamento. |
+| Prototipação | Como experimentar a solução? | Criar representações da interface. |
+| Avaliação | A interface atende às necessidades? | Identificar problemas e propor melhorias. |
+| Implementação e validação | O produto final atende aos requisitos? | Desenvolver, testar e validar. |
+
+*** Associações importantes para a prova
+
+| Pergunta | Etapa |
+|----------+-------|
+| Quem são os usuários? | Análise da situação existente. |
+| Qual o contexto de utilização? | Análise da situação existente. |
+| Quais tarefas serão suportadas? | Especificação dos requisitos. |
+| Quais funcionalidades serão disponibilizadas? | Especificação dos requisitos. |
+| Quais comandos e ações estarão disponíveis? | Projeto da interface. |
+| Como os componentes serão apresentados? | Projeto da interface. |
+| Como representar a interface antes da implementação? | Prototipação. |
+| Como obter críticas e sugestões dos usuários? | Avaliação. |
+| O sistema suporta adequadamente as tarefas? | Avaliação. |
+
+* 9. Interfaces Móveis
+
+** 9.1. Diferenças entre interfaces móveis e desktop
+
+As aplicações móveis apresentam características particulares
+em relação às aplicações desenvolvidas para computadores desktop.
+
+*** Principais diferenças
+
+1. *Tamanho da tela*:
+
+   Dispositivos móveis possuem telas menores, exigindo interfaces
+   compactas e priorização das informações essenciais.
+
+2. *Forma de interação*:
+
+   Dispositivos móveis utilizam principalmente telas sensíveis
+   ao toque, enquanto desktops geralmente utilizam mouse e teclado.
+
+3. *Entrada de dados*:
+
+   A digitação em dispositivos móveis pode ser menos confortável
+   devido ao teclado virtual e ao espaço reduzido.
+
+4. *Navegação*:
+
+   Interfaces móveis frequentemente utilizam menus simplificados,
+   navegação adaptativa e elementos expansíveis.
+
+5. *Recursos disponíveis*:
+
+   Dispositivos móveis podem utilizar GPS, câmera, acelerômetro,
+   giroscópio e sensores de proximidade.
+
+6. *Mobilidade e autonomia*:
+
+   Dispositivos móveis podem ser utilizados em diferentes ambientes
+   e dependem de bateria e conexões sem fio.
+
+** 9.2. Premissas da análise contextual em dispositivos móveis
+
+A análise contextual deve considerar as condições variáveis
+em que os dispositivos móveis são utilizados.
+
+*** Mobilidade
+
+O usuário pode utilizar o dispositivo em diferentes locais
+e até mesmo enquanto está em movimento.
+
+*** Diversidade de contextos
+
+A utilização pode ocorrer em:
+
+- Residências;
+- Ambientes de trabalho;
+- Transportes públicos;
+- Espaços externos;
+- Ambientes com diferentes condições de iluminação e ruído.
+
+*** Atenção dividida
+
+O usuário pode realizar outras atividades simultaneamente,
+dedicando apenas parte de sua atenção à aplicação.
+
+*** Interações curtas e frequentes
+
+Muitas interações acontecem em períodos curtos, com interrupções
+e retomadas frequentes.
+
+*** Variabilidade da conectividade
+
+A conexão com a Internet pode ser instável, limitada ou inexistente.
+
+*** Limitações físicas
+
+Telas pequenas, uso dos dedos e condições de manuseio podem
+dificultar determinadas tarefas.
+
+** 9.3. Consequências para o projeto
+
+Interfaces móveis devem:
+
+- Priorizar informações essenciais;
+- Utilizar componentes adequados ao toque;
+- Evitar formulários extensos;
+- Facilitar a retomada de tarefas interrompidas;
+- Considerar diferentes condições de iluminação;
+- Fornecer feedback claro;
+- Adaptar-se a diferentes tamanhos de tela;
+- Considerar situações de conectividade limitada.
+
+Uma aplicação móvel não deve ser simplesmente uma versão reduzida
+de uma aplicação desktop.
+
+* 10. Realidade Estendida (XR)
+
+** 10.1. Conceitos fundamentais
+
+A Realidade Estendida (*Extended Reality* ou XR) é um termo
+abrangente que reúne tecnologias que combinam ou substituem
+aspectos do ambiente físico por experiências digitais.
+
+Inclui:
+
+- Realidade Virtual (RV);
+- Realidade Aumentada (RA);
+- Realidade Mista (RM).
+
+** 10.2. Realidade Virtual (RV)
+
+A Realidade Virtual substitui a percepção do ambiente físico
+por um ambiente digital simulado.
+
+O usuário pode explorar e interagir com esse ambiente por meio
+de dispositivos como headsets, controles e sensores.
+
+Exemplo: simulador de voo em realidade virtual.
+
+** 10.3. Realidade Aumentada (RA)
+
+A Realidade Aumentada sobrepõe elementos digitais ao ambiente
+físico, mantendo a percepção do mundo real.
+
+Exemplo: aplicativo que apresenta informações virtuais sobre
+objetos capturados pela câmera do celular.
+
+** 10.4. Realidade Mista (RM)
+
+A Realidade Mista combina elementos físicos e virtuais de maneira
+que possam interagir espacialmente.
+
+Exemplo: um objeto virtual que permanece ancorado em uma superfície
+real e responde ao ambiente físico.
+
+** 10.5. Imersão
+
+A *imersão* é uma característica objetiva e tecnológica do sistema,
+relacionada à capacidade de envolver os sentidos do usuário e
+proporcionar estímulos que substituem ou complementam a percepção
+do ambiente físico.
+
+Depende de características como:
+
+- Campo de visão;
+- Resolução dos dispositivos;
+- Qualidade visual;
+- Áudio espacial;
+- Rastreamento dos movimentos;
+- Sensores;
+- Possibilidades de interação.
+
+Exemplo: um headset com visão em 360 graus, áudio espacial e
+rastreamento da cabeça proporciona um elevado nível de imersão.
+
+** 10.6. Presença
+
+A *presença* é uma experiência subjetiva e psicológica relacionada
+à sensação de estar efetivamente em determinado ambiente.
+
+Na realidade virtual, ocorre quando o usuário sente que está
+dentro do ambiente virtual, participando dele, e não apenas
+observando uma representação em uma tela.
+
+Exemplo: ao utilizar um simulador de montanha-russa em RV,
+o usuário pode sentir que está realmente dentro do brinquedo.
+
+A presença pode ser favorecida por:
+
+- Coerência entre movimentos e respostas visuais;
+- Interação natural;
+- Estímulos sensoriais;
+- Envolvimento psicológico;
+- Consistência do ambiente virtual.
+
+** 10.7. Diferença entre imersão e presença
+
+| Característica | Imersão | Presença |
+|----------------+---------+----------|
+| Natureza | Objetiva | Subjetiva |
+| Dimensão | Tecnológica | Psicológica |
+| Refere-se a | Capacidade do sistema de envolver os sentidos. | Sensação de estar no ambiente. |
+| Depende de | Recursos tecnológicos. | Percepção e experiência do usuário. |
+| Avaliação | Características técnicas. | Relatos e instrumentos subjetivos. |
+
+Para memorizar:
+
+- *Imersão*: o que a tecnologia proporciona.
+- *Presença*: o que o usuário sente.
+
+A imersão pode favorecer a presença, mas não a garante.
+
+** 10.8. Interação isomórfica e não-isomórfica
+
+*** Interação isomórfica
+
+O movimento físico do usuário corresponde diretamente ao
+movimento produzido no ambiente virtual.
+
+Exemplo: movimentar a mão física para movimentar uma mão virtual
+na mesma direção.
+
+*** Interação não-isomórfica
+
+Não existe correspondência direta entre o movimento físico e
+a transformação produzida no ambiente virtual.
+
+O sistema pode ampliar, reduzir ou modificar os movimentos
+para proporcionar possibilidades de interação diferentes
+daquelas disponíveis no ambiente físico.
+
+Exemplo: movimentar uma mão virtual para alcançar objetos
+distantes ou manipular elementos em escala ampliada.
+
+Uma técnica de mão virtual pode utilizar mapeamentos
+não-isomórficos para proporcionar uma realidade melhorada
+(*better reality*), ampliando as possibilidades de manipulação.
+
+* 11. Experimentos Controlados
+
+** 11.1. Conceito
+
+Experimentos controlados são utilizados para investigar hipóteses
+por meio da manipulação de variáveis e da observação de seus efeitos.
+
+Permitem comparar condições de interação e investigar relações
+entre diferentes fatores.
+
+** 11.2. Variáveis experimentais
+
+*** Variável independente
+
+É a variável manipulada pelo pesquisador para investigar seus
+efeitos sobre outras variáveis.
+
+Exemplo: modalidade de interação (voz ou toque).
+
+*** Variável dependente
+
+É a variável cujo resultado é medido ou observado.
+
+Exemplo: tempo necessário para concluir uma tarefa.
+
+*** Variáveis de controle
+
+São fatores mantidos constantes para evitar que influenciem
+indevidamente os resultados.
+
+Exemplo: utilizar o mesmo dispositivo e as mesmas tarefas
+para todos os participantes.
+
+*** Hipótese
+
+É uma afirmação que será investigada por meio do experimento.
+
+Exemplo: a interação por voz permite realizar determinadas
+tarefas mais rapidamente do que a interação por toque.
+
+** 11.3. Exemplo de experimento
+
+Queremos investigar se a interação por voz é mais eficiente
+que a interação por toque.
+
+- Variável independente: modalidade de interação (voz ou toque).
+- Variável dependente: tempo de execução da tarefa.
+- Variáveis de controle: dispositivo, tarefa, ambiente e instruções.
+- Hipótese: a interação por voz reduz o tempo necessário para
+  executar determinadas tarefas.
+
+** 11.4. Ordem das tarefas e efeitos experimentais
+
+A ordem de execução das tarefas pode influenciar os resultados
+de um experimento.
+
+Isso acontece devido a:
+
+- *Aprendizagem*: o usuário melhora seu desempenho conforme
+  realiza tarefas semelhantes.
+- *Familiarização*: o usuário passa a conhecer melhor a interface.
+- *Fadiga*: o cansaço pode prejudicar o desempenho.
+- *Efeito de ordem*: a experiência com uma condição pode influenciar
+  o desempenho em outra.
+
+*** Contrabalançagem
+
+A contrabalançagem procura reduzir os efeitos da ordem das
+condições experimentais.
+
+Exemplo:
+
+- Grupo A: utiliza primeiro a interface por voz e depois a interface
+  por toque.
+- Grupo B: utiliza primeiro a interface por toque e depois a
+  interface por voz.
+
+Dessa forma, os efeitos da ordem podem ser distribuídos entre
+os participantes.
+
+* 12. Questões de Revisão
+
+** 12.1. Aspectos Cognitivos
+
+*** Questão 1
+
+#+begin_quote
+Sobre percepção em IHC, pode-se afirmar que:
+
+a) Em se tratando de pré-atenção, é sempre melhor combinar várias
+dimensões visuais do que utilizar apenas uma.
+
+b) Percepção refere-se a como a informação é adquirida do ambiente
+pelos órgãos sensitivos e transformada em experiência.
+
+c) As pessoas geralmente reconhecem elementos visuais com mais
+facilidade do que recordam informações espontaneamente.
+
+d) Cor é um mecanismo de processamento pré-atentivo, mas movimento
+não é.
+
+e) Sabemos que o contexto afeta a memória e é mais fácil lembrar
+do que reconhecer.
+#+end_quote
+
+*** Respostas comentadas
+
+a) *Falsa.* A combinação indiscriminada de características pode
+prejudicar a identificação. O uso de características visuais deve
+ser planejado.
+
+b) *Verdadeira.* A percepção envolve aquisição, organização e
+interpretação de informações sensoriais.
+
+c) *Verdadeira.* Reconhecimento geralmente exige menos esforço
+do que recordação espontânea.
+
+d) *Falsa.* Cor e movimento podem ser processados pré-atentivamente.
+
+e) *Falsa.* Em geral, reconhecer é mais fácil do que recordar.
+
+** 12.2. Estilos e Metáforas
+
+*** Questão 2
+
+#+begin_quote
+No contexto da IHC, o uso de metáforas é importante para:
+
+a) Evitar o uso de ícones e imagens.
+
+b) Garantir o funcionamento automático do sistema.
+
+c) Criar uma correspondência direta entre comandos e gestos naturais.
+
+d) Substituir interfaces gráficas por comandos de voz.
+
+e) Facilitar o aprendizado utilizando conceitos familiares.
+#+end_quote
+
+Resposta: *e*.
+
+As metáforas permitem aproveitar conhecimentos anteriores para
+compreender funcionalidades e interações de um sistema.
+
+*** Questão 3
+
+#+begin_quote
+Qual paradigma de interação é baseado na ideia de que os usuários
+manipulam diretamente objetos visuais na interface, como se
+estivessem interagindo com objetos físicos?
+#+end_quote
+
+Resposta: *Interação direta*.
+
+*** Questão 4
+
+#+begin_quote
+Qual estilo de interação envolve o usuário selecionando opções
+a partir de uma lista ou conjunto predefinido de escolhas?
+#+end_quote
+
+Resposta: *Interação por menus*.
+
+** 12.3. Teoria da Ação
+
+*** Questão 5
+
+#+begin_quote
+Explique os golfos de execução e avaliação, as etapas de cada
+um e a relação entre os processos cognitivos e motores.
+#+end_quote
+
+Resposta:
+
+O Golfo de Execução representa a distância entre o objetivo
+do usuário e as ações disponíveis na interface para alcançá-lo.
+
+Suas etapas são:
+
+1. Formação do objetivo;
+2. Formulação da intenção;
+3. Especificação da ação.
+
+Depois ocorre a execução física da ação.
+
+O Golfo de Avaliação representa a dificuldade de compreender
+o estado do sistema e verificar se o objetivo foi alcançado.
+
+Suas etapas são:
+
+1. Percepção do estado do sistema;
+2. Interpretação do estado do sistema;
+3. Avaliação do resultado.
+
+O Golfo de Execução envolve planejamento e atividade motora.
+O Golfo de Avaliação envolve percepção e interpretação,
+também podendo exigir ações motoras para encontrar informações.
+
+Os métodos de avaliação de IHC permitem identificar dificuldades
+nos dois golfos e orientar melhorias na interface.
+
+** 12.4. Interfaces móveis
+
+*** Questão 6
+
+#+begin_quote
+Do ponto de vista da interface, de que forma aplicações
+interativas desenvolvidas para dispositivos móveis se diferenciam
+de aplicações desktop? Quais são as premissas da análise
+contextual em dispositivos móveis?
+#+end_quote
+
+Resposta:
+
+As principais diferenças envolvem:
+
+- Tamanho da tela;
+- Forma de interação;
+- Entrada de dados;
+- Organização da navegação;
+- Recursos disponíveis;
+- Mobilidade;
+- Dependência de bateria.
+
+As premissas da análise contextual incluem:
+
+- Mobilidade;
+- Diversidade de ambientes;
+- Atenção dividida;
+- Interações curtas e frequentes;
+- Interrupções;
+- Variabilidade da conectividade.
+
+** 12.5. Avaliações
+
+*** Questão 7
+
+#+begin_quote
+Qual é a diferença entre avaliação preditiva e avaliação formativa?
+#+end_quote
+
+Resposta:
+
+A avaliação preditiva procura antecipar problemas de usabilidade,
+geralmente por meio de inspeções realizadas por especialistas.
+
+A avaliação formativa procura identificar problemas durante
+o desenvolvimento, frequentemente observando usuários executando
+tarefas em uma interface ou protótipo.
+
+*** Questão 8
+
+#+begin_quote
+Na avaliação heurística, é obrigatório utilizar usuários reais?
+#+end_quote
+
+Resposta: *Não.*
+
+A avaliação heurística é realizada por especialistas que
+inspecionam a interface utilizando princípios de usabilidade.
+
+*** Questão 9
+
+#+begin_quote
+Qual é a importância de um protocolo em ensaios de interação?
+#+end_quote
+
+Resposta:
+
+O protocolo padroniza as instruções, as tarefas e os procedimentos
+do experimento, garantindo maior consistência e permitindo
+comparar os resultados obtidos com diferentes participantes.
+
+** 12.6. Concepção ergonômica
+
+*** Questão 10
+
+#+begin_quote
+Quais são as principais ações do projetista durante a etapa
+de Projeto da Interface? Quais elementos são criados e quais
+conhecimentos orientam as decisões?
+#+end_quote
+
+Resposta:
+
+O projetista transforma os requisitos em uma proposta concreta
+de interação.
+
+Suas principais ações incluem:
+
+- Organizar telas, menus e componentes;
+- Definir a arquitetura de informação;
+- Estabelecer fluxos de interação;
+- Definir comandos e ações disponíveis;
+- Escolher cores, tipografia, ícones e botões;
+- Definir feedback e comportamento dos componentes;
+- Produzir modelos, wireframes e protótipos.
+
+As decisões são baseadas nos resultados da análise dos usuários,
+nas tarefas, no contexto de utilização, nos princípios de ergonomia,
+nas heurísticas de usabilidade e nos padrões de interação.
+
+*** Questão 11
+
+#+begin_quote
+Quais são as etapas da concepção ergonômica de interfaces?
+Explique o objetivo de cada uma.
+#+end_quote
+
+Resposta:
+
+1. Análise da situação existente: compreender usuários, tarefas
+   e contexto.
+
+2. Especificação dos requisitos: definir as funcionalidades
+   e os requisitos ergonômicos.
+
+3. Projeto da interface: definir estrutura, aparência e
+   comportamento da interação.
+
+4. Prototipação: criar representações para experimentar soluções.
+
+5. Avaliação: identificar problemas e propor melhorias.
+
+6. Implementação e validação: desenvolver a solução e verificar
+   se atende aos requisitos.
+
+A prototipação pode ser considerada parte do projeto, dependendo
+da metodologia utilizada. O processo é iterativo.
+
+** 12.7. Realidade Virtual
+
+*** Questão 12
+
+#+begin_quote
+Qual é a diferença entre imersão e presença em realidade virtual?
+#+end_quote
+
+Resposta:
+
+Imersão é uma característica objetiva e tecnológica do sistema,
+relacionada à capacidade de envolver os sentidos do usuário.
+
+Presença é uma experiência subjetiva, relacionada à sensação
+de estar efetivamente dentro do ambiente virtual.
+
+Em resumo: imersão é o que a tecnologia proporciona; presença
+é o que o usuário sente.
+
+*** Questão 13
+
+#+begin_quote
+O que caracteriza uma interação não-isomórfica?
+#+end_quote
+
+Resposta:
+
+É uma interação em que os movimentos físicos do usuário não
+correspondem diretamente aos movimentos ou transformações
+produzidos no ambiente virtual.
+
+Pode permitir manipulações ampliadas ou diferentes daquelas
+possíveis no ambiente físico.
+
+** 12.8. Usabilidade e UX
+
+*** Questão 14
+
+#+begin_quote
+Diferencie metas de usabilidade e metas de experiência do usuário.
+Apresente três exemplos de cada.
+#+end_quote
+
+Resposta:
+
+Metas de usabilidade estão relacionadas à facilidade e à eficiência
+com que o usuário realiza suas tarefas.
+
+Exemplos:
+
+1. Eficácia;
+2. Eficiência;
+3. Segurança.
+
+Metas de UX estão relacionadas às percepções, emoções e sensações
+experimentadas durante a utilização.
+
+Exemplos:
+
+1. Satisfação;
+2. Motivação e engajamento;
+3. Diversão e prazer.
+
+A usabilidade concentra-se principalmente na qualidade da
+realização das tarefas, enquanto UX considera também a experiência
+subjetiva da interação.
+
+*** Questão 15
+
+#+begin_quote
+Cite exemplos do que um designer de interação pode fazer para
+direcionar a atenção dos usuários aos elementos importantes
+da interface.
+#+end_quote
+
+Resposta:
+
+- Utilizar cores e contrastes;
+- Estabelecer hierarquia visual;
+- Reduzir distrações;
+- Agrupar informações relacionadas;
+- Posicionar estrategicamente elementos importantes;
+- Fornecer feedback visual;
+- Manter consistência.
+
+Essas práticas reduzem a carga cognitiva e facilitam a realização
+das tarefas.
+
+** 12.9. Experimentos controlados
+
+*** Questão 16
+
+#+begin_quote
+Em um experimento que compara interação por voz e interação
+por toque, identifique uma variável independente e uma
+variável dependente.
+#+end_quote
+
+Resposta:
+
+- Variável independente: modalidade de interação (voz ou toque).
+- Variável dependente: tempo necessário para concluir uma tarefa.
+
+*** Questão 17
+
+#+begin_quote
+Por que a ordem de execução das tarefas pode afetar os resultados
+de um experimento controlado?
+#+end_quote
+
+Resposta:
+
+Porque tarefas anteriores podem influenciar o desempenho nas
+tarefas seguintes devido a aprendizagem, familiarização,
+fadiga e efeitos de ordem.
+
+Uma maneira de reduzir esses efeitos é utilizar a contrabalançagem.
+
+* 13. Dicas para a Avaliação
+
+** 13.1. Conceitos que devem ser memorizados
+
+| Conceito | Ideia central |
+|----------+---------------|
+| IHC | Estudo e projeto da interação humano-computador. |
+| Affordance | Possibilidade de ação. |
+| Signifier | Sinal que comunica uma possibilidade de ação. |
+| Percepção | Organização e interpretação de informações sensoriais. |
+| Atenção | Seleção de informações relevantes. |
+| Reconhecimento | Identificação de algo previamente apresentado. |
+| Recordação | Recuperação de informações da memória. |
+| Usabilidade | Facilidade e eficiência de utilização. |
+| UX | Experiência subjetiva do usuário. |
+| Acessibilidade | Remoção de barreiras à utilização. |
+| Comunicabilidade | Comunicação da lógica e das intenções do projeto. |
+| Imersão | Característica tecnológica do sistema. |
+| Presença | Sensação subjetiva de estar no ambiente. |
+
+** 13.2. Distinções importantes
+
+| Conceitos | Diferença |
+|-----------+-----------|
+| Usabilidade e UX | Realização das tarefas versus experiência subjetiva. |
+| Utilidade e usabilidade | Funcionalidades oferecidas versus facilidade de utilização. |
+| Affordance e signifier | Possibilidade de ação versus sinal que a comunica. |
+| Reconhecimento e recordação | Identificar versus recuperar da memória. |
+| Prevenção e recuperação de erros | Evitar erros versus corrigir erros ocorridos. |
+| Golfo de execução e avaliação | Descobrir como agir versus compreender a resposta. |
+| Imersão e presença | Capacidade tecnológica versus experiência subjetiva. |
+| Interação isomórfica e não-isomórfica | Correspondência direta versus mapeamento não direto. |
+| Avaliação preditiva e formativa | Antecipar problemas versus identificar problemas para aperfeiçoar. |
+
+** 13.3. Pegadinhas de verdadeiro ou falso
+
+1. A usabilidade e a experiência do usuário são conceitos
+   equivalentes.
+
+   *Falso.* UX é mais ampla e considera aspectos subjetivos
+   da experiência.
+
+2. A avaliação heurística exige a participação de usuários reais.
+
+   *Falso.* É uma técnica de inspeção realizada por especialistas.
+
+3. O Golfo de Execução está relacionado à dificuldade de descobrir
+   como realizar uma tarefa.
+
+   *Verdadeiro.*
+
+4. O Golfo de Avaliação está relacionado à dificuldade de
+   compreender o estado do sistema.
+
+   *Verdadeiro.*
+
+5. A Teoria da Ação possui sete etapas.
+
+   *Verdadeiro.*
+
+6. Movimento não é uma característica visual pré-atentiva.
+
+   *Falso.* Movimento pode ser processado pré-atentivamente.
+
+7. É mais fácil recordar uma informação do que reconhecê-la.
+
+   *Falso.* Geralmente, reconhecer é mais fácil.
+
+8. A presença é uma característica objetiva do hardware.
+
+   *Falso.* É uma experiência subjetiva do usuário.
+
+9. Um sistema com alta imersão necessariamente provoca alta
+   presença.
+
+   *Falso.* A imersão pode favorecer a presença, mas não a garante.
+
+10. A avaliação formativa pode utilizar observação de usuários.
+
+    *Verdadeiro.*
+
+11. A prevenção de erros procura evitar que problemas aconteçam.
+
+    *Verdadeiro.*
+
+12. A recuperação de erros ajuda o usuário a compreender e corrigir
+    problemas que já aconteceram.
+
+    *Verdadeiro.*
+
+13. A concepção ergonômica é necessariamente linear.
+
+    *Falso.* É iterativa.
+
+14. A prototipação permite experimentar soluções antes da
+    implementação definitiva.
+
+    *Verdadeiro.*
+
+15. Interfaces móveis devem considerar a mobilidade e a atenção
+    dividida dos usuários.
+
+    *Verdadeiro.*
+
+16. A variável independente é aquela cujo resultado é medido.
+
+    *Falso.* A variável independente é manipulada; a dependente
+    é medida.
+
+17. A ordem de execução das tarefas pode influenciar os resultados
+    de um experimento.
+
+    *Verdadeiro.*
+
+18. A consistência da interface facilita o reconhecimento
+    e reduz o esforço cognitivo.
+
+    *Verdadeiro.*
+
+19. O designer deve utilizar o maior número possível de cores
+    e elementos para chamar a atenção.
+
+    *Falso.* O destaque deve ser seletivo e coerente.
+
+20. A interação multimodal combina diferentes modalidades
+    de entrada e saída.
+
+    *Verdadeiro.*
+
+** 13.4. Estratégia para responder questões discursivas
+
+Para questões conceituais, procure estruturar a resposta em
+três partes:
+
+1. *Definição*: explique o conceito com precisão.
+2. *Características*: apresente os principais elementos ou etapas.
+3. *Exemplo*: demonstre como o conceito aparece em uma situação
+   concreta.
+
+Exemplo:
+
+Pergunta: Diferencie imersão e presença.
+
+Resposta estruturada:
+
+- Definição: imersão é uma característica tecnológica do sistema;
+  presença é uma experiência subjetiva.
+- Características: imersão envolve os sentidos por meio de
+  dispositivos e estímulos; presença corresponde à sensação
+  de estar dentro do ambiente.
+- Exemplo: um headset pode proporcionar elevada imersão, enquanto
+  a sensação de realmente estar dentro do ambiente virtual
+  caracteriza a presença.
+
+** 13.5. Dez perguntas para testar seus conhecimentos
+
+Tente responder sem consultar o documento.
+
+1. Qual é a diferença entre affordance e signifier?
+
+2. Quais são as principais características do processamento
+   pré-atentivo?
+
+3. Por que interfaces devem favorecer reconhecimento em vez
+   de recordação?
+
+4. Quais são as dez heurísticas de Nielsen?
+
+5. Qual é a diferença entre o Golfo de Execução e o Golfo
+   de Avaliação?
+
+6. Quais são as sete etapas da Teoria da Ação de Norman?
+
+7. Quais são as diferenças entre avaliação preditiva, formativa
+   e somativa?
+
+8. Quais são as principais ações do projetista durante o Projeto
+   da Interface?
+
+9. Qual é a diferença entre imersão e presença?
+
+10. Por que a análise contextual é especialmente importante
+    no desenvolvimento de aplicações móveis?
+
+** 13.6. Checklist final
+
+Antes da avaliação, verifique se você consegue:
+
+- [ ] Explicar o conceito de IHC e sua interdisciplinaridade.
+- [ ] Diferenciar affordance e signifier.
+- [ ] Explicar percepção, atenção e memória.
+- [ ] Diferenciar reconhecimento e recordação.
+- [ ] Identificar características pré-atentivas.
+- [ ] Explicar os principais estilos de interação.
+- [ ] Diferenciar utilidade, usabilidade e UX.
+- [ ] Apresentar exemplos de metas de usabilidade e UX.
+- [ ] Explicar as dez heurísticas de Nielsen.
+- [ ] Descrever os dois golfos e as sete etapas da Teoria da Ação.
+- [ ] Diferenciar avaliações preditiva, formativa e somativa.
+- [ ] Explicar o funcionamento de um ensaio de interação.
+- [ ] Descrever as etapas da concepção ergonômica.
+- [ ] Explicar o que o projetista faz no Projeto da Interface.
+- [ ] Diferenciar interfaces móveis e desktop.
+- [ ] Explicar as premissas da análise contextual móvel.
+- [ ] Diferenciar realidade virtual, aumentada e mista.
+- [ ] Diferenciar imersão e presença.
+- [ ] Diferenciar interações isomórficas e não-isomórficas.
+- [ ] Identificar variáveis independentes e dependentes.
+- [ ] Explicar a importância da contrabalançagem.
+
+* 14. Referências conceituais
+
+- NORMAN, Donald A. The Design of Everyday Things.
+- NIELSEN, Jakob. 10 Usability Heuristics for User Interface Design.
+- PREECE, Jennifer; ROGERS, Yvonne; SHARP, Helen. Interaction Design:
+  Beyond Human-Computer Interaction.
+- SHNEIDERMAN, Ben et al. Designing the User Interface.
+- W3C. Web Content Accessibility Guidelines (WCAG).
+
+#+BEGIN_QUOTE
+Princípio geral da IHC:
+
+Uma boa interface não deve exigir que o usuário se adapte
+desnecessariamente ao funcionamento do sistema. Ela deve ser
+projetada considerando as características humanas, os objetivos,
+as tarefas e o contexto de utilização.
+#+END_QUOTE
