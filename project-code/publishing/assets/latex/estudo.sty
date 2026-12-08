@@ -78,4 +78,12 @@
 \newtcolorbox{nota}[1][]{breakable,colback=black!3,colframe=cinzanota,
   fonttitle=\sffamily\bfseries,title=Nota,#1}
 
+% Blocos src em Org (o listings não conhece a linguagem "org")
+\lstdefinelanguage{org}{}
+
+% Citação em bloco: #+ATTR_CITA: + quote (a fonte vem em \fonte{...})
+\newcommand{\fonte}[1]{\par\nopagebreak\smallskip\hfill{\footnotesize\sffamily\color{cinzanota}--- #1}\par}
+\newtcolorbox{citacao}{breakable,enhanced,frame hidden,colback=white,
+  borderline west={2pt}{0pt}{azulnota},left=10pt,top=2pt,bottom=2pt}
+
 \endinput

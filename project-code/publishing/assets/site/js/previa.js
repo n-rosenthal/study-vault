@@ -1,7 +1,8 @@
 (function () {
   var ROTULOS = {
     definicao: 'Definição', formalizacao: 'Formalização', realizacao: 'Realização',
-    conceito: 'Conceito', estudo: 'Estudo', sintese: 'Síntese'
+    conceito: 'Conceito', estudo: 'Estudo', sintese: 'Síntese',
+    referencia: 'Referência', autor: 'Autor'
   };
 
   function normalizar(caminho) {

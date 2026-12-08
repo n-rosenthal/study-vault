@@ -119,7 +119,9 @@
           (nr/cache (file-name-as-directory (expand-file-name "cache" base)))
           (nr/diario-dir (expand-file-name "diario/" nr/vault))
           (nr/site-url "https://x.test")
+          (nr/autor "Nicolas")
           (nr/indice nil) (nr/indice--por-id nil) (nr/indice--backlinks nil)
+          (nr/indice--por-chave nil) (nr/indice--chaves-duplicadas nil)
           (org-publish-cache nil)
           (process-environment (cons "CI=" process-environment)))
      (unwind-protect
@@ -199,7 +201,36 @@
 (ert-deftest nr-test-links-ok ()
   (nr-test--com-vault
     (nr/indice-construir)
-    (should-not (nr/links-problemas))))
+    (should-not (nr/links-erros))
+    (should-not (nr/links-desconhecidos))))
+
+(ert-deftest nr-test-links-id-com-aspas ()
+  "[[id: \"foo\"]] (com espaço e aspas) resolve para :ID: foo."
+  (nr-test--com-vault
+    (nr-test--escrever
+     nr/vault "ml/aspas.org"
+     '(":PROPERTIES:" ":ID: id-aspas" ":END:"
+       "#+TITLE: Aspas" "#+FILETAGS: :ml:estudo:publish:"
+       "* T" "Veja [[id: \"id-grad\"]] e [[id: \"ainda-nao\"]]."))
+    (nr/indice-construir)
+    (should (equal (nr/nota-links-id (nr/nota-por-id "id-aspas"))
+                   '("id-grad" "ainda-nao")))
+    (should-not (nr/links-erros))
+    (should (= 1 (length (nr/links-desconhecidos))))
+    (should (string-match-p "ainda-nao" (car (nr/links-desconhecidos))))))
+
+(ert-deftest nr-test-links-desconhecidos-nao-quebram ()
+  (nr-test--com-vault
+    (nr-test--escrever
+     nr/vault "ml/futura.org"
+     '(":PROPERTIES:" ":ID: id-futura" ":END:"
+       "#+TITLE: Futura" "#+FILETAGS: :ml:estudo:publish:"
+       "* T" "Ver [[id:nota-b][B]]."))
+    (nr/indice-construir)
+    (should-not (nr/links-erros))
+    (should-not (nr/verificar-links))
+    (let ((nr/links-permitir-desconhecidos nil))
+      (should-not (nr/verificar-links)))))
 
 (ert-deftest nr-test-links-problemas ()
   (nr-test--com-vault
@@ -212,12 +243,14 @@
        "[[file:../private/segredo.org][arquivo privado]], [[file:falta.png]] e"
        "[[id:id-grad][um bom]]."))
     (nr/indice-construir)
-    (let ((p (nr/links-problemas)))
-      (should (= 4 (length p)))
+    (let ((p (nr/links-erros)))
+      (should (= 3 (length p)))
       (should (seq-some (lambda (s) (string-match-p "não publicada.*Segredo" s)) p))
-      (should (seq-some (lambda (s) (string-match-p "id desconhecido (nao-existe)" s)) p))
       (should (seq-some (lambda (s) (string-match-p "arquivo não publicado" s)) p))
       (should (seq-some (lambda (s) (string-match-p "arquivo inexistente (falta.png)" s)) p)))
+    (let ((d (nr/links-desconhecidos)))
+      (should (= 1 (length d)))
+      (should (string-match-p "id ainda não criado (nao-existe)" (car d))))
     (should-error (nr/verificar-links))))
 
 ;;;; Blocos dinâmicos
@@ -240,6 +273,8 @@
     (nr/atualizar-dblocks)
     (nr/publicar t)
     (dolist (f '("index.html" "feed.xml" "grafo.json" "grafo.html" "css/site.css"
+                 "previas.json" "css/previa.css" "js/previa.js"
+                 "css/galeria.css" "js/galeria.js"
                  "css/estudo.css" "css/sintese.css" "js/grafo-local.js"
                  "ml/retropropagacao.html" "ml/gradiente.html" "ml/sintese-ml.html"))
       (should (file-exists-p (expand-file-name f nr/saida))))
@@ -288,6 +323,9 @@
       (should (string-search "Estudos" h))
       (should (string-search "Sínteses" h))
       (should (string-search "id=\"search\"" h))
+      (should (string-search "js/galeria.js" h))
+      (should (string-search "class=\"card tipo-estudo\"" h))
+      (should (string-search "/js/previa.js" (nr-test--site "ml/gradiente.html")))
       (should (string-search "data-pagefind-ignore" h))
       (should (< (string-search "ml/retropropagacao.html" h)
                  (string-search "ml/gradiente.html" h))))
@@ -550,6 +588,401 @@
       (should-not (string-search "Rascunho" s))
       (should-not (string-search "Sonda]]" s))
       (should (< (string-search "Gradiente" s) (string-search "Regra da cadeia" s))))))
+
+;;;; Tipos conceituais, prévias e galeria
+
+(defun nr-test--fixture-definicoes (raiz)
+  (nr-test--escrever
+   raiz "estudo/definicoes/conjunto.org"
+   '(":PROPERTIES:" ":ID: algebra--set--def" ":END:"
+     "#+TITLE: Conjunto" "#+DATE: 2026-11-20" "#+NOTE_TYPE: definition"
+     "#+STATUS: seed" "#+FILETAGS: :algebra:publish:"
+     ""
+     "#+begin_definicao"
+     "Um *conjunto* é uma coleção de objetos, os seus elementos."
+     "#+end_definicao"
+     ""
+     "* Notação"
+     "Compare com [[id: \"algebra--magma--def\"]]."))
+  (nr-test--escrever
+   raiz "estudo/conceitos/magma.org"
+   '(":PROPERTIES:" ":ID: algebra--magma--def" ":END:"
+     "#+TITLE: Magma secreto" "#+NOTE_TYPE: definicao"
+     "#+FILETAGS: :algebra:private:"
+     "" "#+begin_definicao" "Segredo." "#+end_definicao")))
+
+(ert-deftest nr-test-tipos-conceituais ()
+  (nr-test--com-vault
+    (nr-test--fixture-definicoes nr/vault)
+    (nr/indice-construir)
+    (let ((n (nr/nota-por-id "algebra--set--def")))
+      (should (equal (nr/nota-tipo n) "definicao"))
+      (should (equal (nr/nota-status n) "semente"))
+      (should (nr/nota-publicavel n)))
+    (should (equal (nr/normalizar-tipo "Formalização") "formalizacao"))
+    (should (equal (nr/normalizar-tipo "realization") "realizacao"))
+    (dolist (tp nr/tipos-conceituais)
+      (should (assoc tp nr/modelos))
+      (should (assoc tp nr/tipos-de-nota)))
+    (let* ((arq (nr/criar-nota "formalizacao" "Conjunto em Lean"
+                               :tags '("algebra") :id "algebra--set--lean"))
+           (n (nr/nota-ler arq)))
+      (should (string-suffix-p "estudo/formalizacoes/conjunto-em-lean.org" arq))
+      (should (equal (nr/nota-id n) "algebra--set--lean"))
+      (should (equal (nr/nota-tipo n) "formalizacao")))
+    (let ((n (nr/nota-ler (nr/criar-nota "definicao" "Grupo" :publicar t))))
+      (should (equal (nr/nota-tipo n) "definicao"))
+      (should (nr/nota-publicavel n))
+      (should (nr/--bloco-definicao (nr/nota-arquivo n))))
+    (should (equal (nr/id-semantico "Álgebra" "Magma Semigrupo" "lean")
+                   "algebra--magma-semigrupo--lean"))))
+
+(ert-deftest nr-test-previas ()
+  (nr-test--com-vault
+    (nr-test--fixture-definicoes nr/vault)
+    (nr/indice-construir)
+    (should (equal (nr/definicao "algebra--set--def")
+                   "Um *conjunto* é uma coleção de objetos, os seus elementos."))
+    (should (equal (nr/campo "algebra--set--def" :titulo) "Conjunto"))
+    (should (equal (nr/campo "algebra--set--def" :url) "/estudo/definicoes/conjunto.html"))
+    (should (string-search "conjunto" (nr/campo "algebra--set--def" :html)))
+    (should-not (nr/campo "nao-existe" :titulo))
+    ;; sem bloco: descrição; sem descrição: primeiro parágrafo
+    (should (equal (nr/campo "id-grad" :previa) "Derivadas parciais em vetor."))
+    (let* ((d (nr/previa-dados))
+           (c (cdr (assoc "/estudo/definicoes/conjunto.html" d))))
+      (should c)
+      (should (equal (alist-get 'tipo c) "definicao"))
+      (should (string-search "coleção de objetos" (alist-get 'html c)))
+      (should (assoc "/ml/gradiente.html" d))
+      (should-not (assoc "/estudo/conceitos/magma.html" d)))
+    (let ((arq (nr/gerar-previas)))
+      (should-not (string-search "Magma" (nr-test--ler arq)))
+      (should-not (string-search "Segredo" (nr-test--ler arq)))
+      (should (json-parse-string (nr-test--ler arq))))))
+
+(ert-deftest nr-test-galeria ()
+  (nr-test--com-vault
+    (nr-test--fixture-definicoes nr/vault)
+    (nr/indice-construir)
+    (let ((idx (nr/sitemap "T" nil)))
+      (should (string-match-p "\\* Definições\n[^*]*Conjunto" idx))
+      (should (string-search "data-tipo=\"definicao\"" idx))
+      (should (string-search "class=\"chip\"" idx))
+      (should (string-search "href=\"/estudo/definicoes/conjunto.html\"" idx))
+      (should (string-search "coleção de objetos" idx))
+      (should-not (string-search "Magma" idx))
+      (should-not (string-search "Segredo" idx)))
+    (should (equal (nr/--texto-plano "Um *conjunto* e [[id:x][link]]")
+                   "Um conjunto e link"))))
+
+;;;; Ontologia, referências e citações
+
+(defun nr-test--criar-refs (raiz)
+  (nr-test--escrever
+   raiz "referencias/pierce-2002-tapl.org"
+   '(":PROPERTIES:" ":ID: ref-tapl" ":END:" "#+TITLE: Types and Programming Languages"
+     "#+NOTE_TYPE: referencia" "#+REF_TIPO: livro" "#+REF_AUTOR: Pierce, Benjamin C."
+     "#+REF_ANO: 2002" "#+REF_EDITORA: MIT Press" "#+REF_LOCAL: Cambridge"
+     "#+FILETAGS: :referencia:publish:" "* Resumo" "Livro."))
+  (nr-test--escrever
+   raiz "referencias/privada-2020-obra.org"
+   '(":PROPERTIES:" ":ID: ref-priv" ":END:" "#+TITLE: Obra & Cia_1"
+     "#+NOTE_TYPE: referencia" "#+REF_AUTOR: Silva, Ana" "#+REF_ANO: 2020"
+     "#+FILETAGS: :referencia:" "* Resumo" "x"))
+  (nr-test--escrever
+   raiz "ml/cita.org"
+   '(":PROPERTIES:" ":ID: id-cita" ":END:" "#+TITLE: Estudo com citações"
+     "#+FILETAGS: :publish:" "* Texto"
+     "Veja [[cita:pierce-2002-tapl::p. 1]] e [[cita:privada-2020-obra::cap. 2, § 3]]."
+     ""
+     "#+ATTR_CITA: :ref pierce-2002-tapl :cap 1.1 :pag 1 :lang en"
+     "#+begin_quote"
+     "Modern software engineering recognizes /formal methods/."
+     "#+end_quote"
+     ""
+     "Alguns métodos formais são a lógica de Hoare."
+     ""
+     "#+begin_src org"
+     "#+ATTR_CITA: :ref pierce-2002-tapl"
+     "#+begin_quote"
+     "dentro do código, não deve mudar"
+     "#+end_quote"
+     "#+end_src")))
+
+(defun nr-test--criar-ontologia (raiz)
+  "Conceito com definição (fonte), formalização, uma faceta privada e um autor."
+  (nr-test--criar-refs raiz)
+  (nr-test--escrever
+   raiz "fontes/autores/pierce-benjamin.org"
+   '(":PROPERTIES:" ":ID: autor-pierce" ":END:" "#+TITLE: Pierce, Benjamin C."
+     "#+NOTE_TYPE: autor" "#+FILETAGS: :autor:publish:"
+     "* Obras" "#+BEGIN: obras-do-autor" "#+END:"))
+  (nr-test--escrever
+   raiz "estudo/conceitos/sistemas-de-tipos.org"
+   '(":PROPERTIES:" ":ID: c-tipos" ":END:" "#+TITLE: Sistemas de tipos"
+     "#+NOTE_TYPE: conceito" "#+FILETAGS: :tipos:publish:"
+     "* Facetas" "#+BEGIN: facetas-do-conceito" "#+END:"))
+  (nr-test--escrever
+   raiz "estudo/definicoes/tipos-def.org"
+   '(":PROPERTIES:" ":ID: d-tipos" ":END:" "#+TITLE: Sistemas de tipos (definição)"
+     "#+NOTE_TYPE: definicao" "#+CONCEITO: [[id:c-tipos]]" "#+FONTE: pierce-2002-tapl"
+     "#+FILETAGS: :tipos:publish:" "* Texto" "Um sistema de tipos classifica termos."))
+  (nr-test--escrever
+   raiz "estudo/formalizacoes/tipos-form.org"
+   '(":PROPERTIES:" ":ID: f-tipos" ":END:" "#+TITLE: Sistemas de tipos (formalização)"
+     "#+NOTE_TYPE: formalizacao" "#+CONCEITO: c-tipos"
+     "#+FILETAGS: :tipos:publish:" "* Texto" "Regras de tipagem."))
+  (nr-test--escrever
+   raiz "estudo/definicoes/tipos-secreta.org"
+   '(":PROPERTIES:" ":ID: d-secreta" ":END:" "#+TITLE: Definição secreta"
+     "#+NOTE_TYPE: definicao" "#+CONCEITO: [[id:c-tipos]]" "#+FILETAGS: :tipos:"
+     "* Texto" "x")))
+
+(ert-deftest nr-test-ontologia-tabela ()
+  ;; as três tabelas de tipo concordam
+  (dolist (e nr/ontologia)
+    (let ((tp (car e)))
+      (should (nr/--tipo-prop tp :cor))
+      (should (nr/--tipo-prop tp :dir))
+      (should (assoc tp nr/modelos))
+      (should (assoc tp nr/tipos-de-nota))
+      (should (assoc tp nr/sitemap-grupos))
+      (should (assoc tp nr/rotulos-de-tipo))))
+  (should (equal (nr/tipos-da-familia 'fundamento) '("definicao" "formalizacao" "realizacao")))
+  (should (equal (nr/tipos-da-familia 'fonte) '("referencia" "autor")))
+  (should (equal nr/tipos-conceituais (nr/tipos-da-familia 'fundamento)))
+  (should (equal (nr/normalizar-tipo "Referência") "referencia"))
+  (should (equal (nr/normalizar-tipo "author") "autor"))
+  (should (member "referencia" nr/tags-genericas))
+  ;; o índice do site tem um grupo por tipo, na ordem da ontologia
+  (should (equal (car (nth 0 nr/sitemap-grupos)) "sintese"))
+  (should (equal (car (car (last nr/sitemap-grupos))) nil)))
+
+(ert-deftest nr-test-ref-formatacao ()
+  (nr-test--com-vault
+    (nr-test--criar-refs nr/vault)
+    (nr-test--escrever
+     nr/vault "referencias/art.org"
+     '(":PROPERTIES:" ":ID: ref-art" ":END:" "#+TITLE: Um artigo" "#+NOTE_TYPE: referencia"
+       "#+REF_TIPO: artigo" "#+REF_AUTOR: Lamport, Leslie; Shostak, Robert; Pease, Marshall"
+       "#+REF_PERIODICO: ACM TOPLAS" "#+REF_VOLUME: 4" "#+REF_PAGINAS: 382-401"
+       "#+REF_ANO: 1982" "#+REF_DOI: 10.1145/357172.357176"))
+    (nr-test--escrever
+     nr/vault "referencias/site.org"
+     '(":PROPERTIES:" ":ID: ref-web" ":END:" "#+TITLE: Pagina" "#+NOTE_TYPE: referencia"
+       "#+REF_TIPO: web" "#+REF_AUTOR: Org Mode" "#+REF_URL: https://orgmode.org"
+       "#+REF_ACESSO: 2026-11-19"))
+    (nr/indice-construir)
+    (let ((livro (nr/ref-por-chave "pierce-2002-tapl"))
+          (art (nr/ref-por-chave "art")) (web (nr/ref-por-chave "site")))
+      (should (equal (nr/formatar-referencia livro)
+                     "PIERCE, Benjamin C. /Types and Programming Languages/. Cambridge: MIT Press, 2002."))
+      (should (equal (nr/ref-curta livro) "Pierce (2002)"))
+      (should (equal (nr/ref-curta art) "Lamport et al. (1982)"))
+      (should (equal (nr/formatar-referencia art)
+                     "LAMPORT, Leslie; SHOSTAK, Robert; PEASE, Marshall. Um artigo. /ACM TOPLAS/, v. 4, p. 382-401, 1982. DOI: [[https://doi.org/10.1145/357172.357176][10.1145/357172.357176]]."))
+      (should (equal (nr/formatar-referencia web)
+                     "ORG MODE. /Pagina/. Disponível em: [[https://orgmode.org][https://orgmode.org]]. Acesso em: 2026-11-19.")))
+    (should (equal (nr/formatar-localizador '(:cap "1.1" :pag "1")) "cap. 1.1, p. 1"))
+    (should (equal (nr/formatar-localizador '(:pag "3-5")) "pp. 3–5"))
+    (should (equal (nr/formatar-localizador '(:cap "1.10" :par "2")) "cap. 1.10, § 2"))
+    (should (equal (nr/--parse-params ":ref a :cap 1.10 :autor \"B. Pierce\"")
+                   '(:ref "a" :cap "1.10" :autor "B. Pierce")))))
+
+(ert-deftest nr-test-autor-em-nota ()
+  "#+REF_AUTOR: [[id:...]] usa o título da nota do autor; ref e autor se enxergam."
+  (nr-test--com-vault
+    (nr-test--criar-ontologia nr/vault)
+    (nr-test--escrever
+     nr/vault "referencias/pierce-2002-tapl.org"
+     '(":PROPERTIES:" ":ID: ref-tapl" ":END:" "#+TITLE: Types and Programming Languages"
+       "#+NOTE_TYPE: referencia" "#+REF_AUTOR: [[id:autor-pierce]]; Lee, Ana"
+       "#+REF_ANO: 2002" "#+FILETAGS: :referencia:publish:" "* Resumo" "x"))
+    (nr/indice-construir)
+    (let ((ref (nr/ref-por-chave "pierce-2002-tapl"))
+          (autor (nr/autor-por-chave "pierce-benjamin")))
+      (should (equal (nr/ref-autores ref) '("Pierce, Benjamin C." "Lee, Ana")))
+      (should (equal (nr/ref-curta ref) "Pierce e Lee (2002)"))
+      (should (equal (nr/ref-autor-ids ref) '("autor-pierce")))
+      (should (equal (nr-test--titulos (nr/obras-do-autor autor))
+                     '("Types and Programming Languages")))
+      ;; a referência linka o autor (grafo/backlinks)
+      (should (member ref (nr/backlinks autor))))
+    (nr/atualizar-dblocks)
+    (let ((s (nr-test--ler (expand-file-name "fontes/autores/pierce-benjamin.org" nr/vault))))
+      (should (string-search
+               "- [[id:ref-tapl][Types and Programming Languages]] (2002)" s))
+      (should-not (string-search "Obra & Cia" s)))
+    (should (= 0 (nr/atualizar-dblocks)))))
+
+(ert-deftest nr-test-citacoes-html ()
+  (nr-test--com-vault
+    (nr-test--criar-refs nr/vault)
+    (nr/publicar)
+    (let ((h (nr-test--site "ml/cita.html"))
+          (r (nr-test--site "referencias/pierce-2002-tapl.html")))
+      ;; inline: referência publicável vira link; privada vira texto, sem link
+      (should (string-search "<cite class=\"cita\"><a href=\"/referencias/pierce-2002-tapl.html\">Pierce (2002)</a>, p. 1</cite>" h))
+      (should (string-search "<cite class=\"cita\">Silva (2020), cap. 2, § 3</cite>" h))
+      ;; bloco
+      (should (string-search "<div class=\"citacao\"" h))
+      (should (string-search "<blockquote lang=\"en\">" h))
+      (should (string-search "<p class=\"fonte\">— Pierce, <cite><a href=\"/referencias/pierce-2002-tapl.html\">Types and Programming Languages</a></cite> (2002), cap. 1.1, p. 1</p>" h))
+      ;; o bloco dentro de src não muda
+      (should (string-search "#+ATTR_CITA: :ref pierce-2002-tapl" h))
+      ;; lista de referências (só as citadas)
+      (should (string-search "Referências" h))
+      (should (string-search "PIERCE, Benjamin C." h))
+      (should (string-search "SILVA, Ana" h))
+      (should (string-search "content=\"Nicolas\"" h))
+      ;; página da referência: ficha + "Citada em"
+      (should (string-search "PIERCE, Benjamin C." r))
+      (should (string-search "Estudo com citações" r))
+      (should (string-search "Citada em" r))
+      ;; a prévia da referência (hover) é a própria ficha
+      (should (string-search "PIERCE, Benjamin C." (nr-test--site "previas.json"))))
+    ;; a privada não ganha página nem prévia
+    (should-not (file-exists-p (expand-file-name "referencias/privada-2020-obra.html" nr/saida)))
+    (should-not (string-search "privada-2020-obra" (nr-test--site "previas.json")))
+    ;; o índice do site tem o grupo Referências
+    (should (string-match-p "Referências" (nr-test--site "index.html")))))
+
+(ert-deftest nr-test-citacoes-latex ()
+  (nr-test--com-vault
+    (nr-test--criar-refs nr/vault)
+    (nr/indice-construir)
+    (let ((tex (nr-test--latex (expand-file-name "ml/cita.org" nr/vault))))
+      (should (string-search "\\begin{citacao}" tex))
+      (should (string-search "\\fonte{Pierce, \\textit{Types and Programming Languages} (2002), cap. 1.1, p. 1}" tex))
+      (should (string-search "\\href{https://x.test/referencias/pierce-2002-tapl.html}{Pierce (2002)}, p. 1" tex))
+      (should (string-search "Silva (2020), cap. 2, § 3" tex))
+      (should (string-search "\\section{Referências}" tex))
+      (should (string-search "PIERCE, Benjamin C." tex))
+      (should (string-search "Obra \\& Cia\\_1" tex))
+      (should (string-search "\\author{Nicolas}" tex)))))
+
+(ert-deftest nr-test-citacoes-indice-e-links ()
+  (nr-test--com-vault
+    (nr-test--criar-refs nr/vault)
+    (nr/indice-construir)
+    (let ((ref (nr/nota-por-id "ref-tapl")) (est (nr/nota-por-id "id-cita")))
+      (should (equal (nr/nota-links-ref est) '("pierce-2002-tapl" "privada-2020-obra")))
+      (should (member est (nr/backlinks ref))))               ; "Citada em"
+    (should-not (nr/links-erros))                            ; privada citada: só texto
+    (should-not (nr/links-desconhecidos))
+    (nr-test--escrever
+     nr/vault "ml/quebrada.org"
+     '(":PROPERTIES:" ":ID: id-q" ":END:" "#+TITLE: Q" "#+FILETAGS: :publish:" "* T"
+       "[[cita:nao-existe::p. 1]]" "#+ATTR_CITA: :ref tambem-nao"
+       "#+begin_quote" "x" "#+end_quote"))
+    (nr/indice-construir)
+    (let ((p (nr/links-desconhecidos)))                      ; só avisa: não quebra o build
+      (should (seq-find (lambda (s) (string-search "referência desconhecida (nao-existe)" s)) p))
+      (should (seq-find (lambda (s) (string-search "referência desconhecida (tambem-nao)" s)) p)))
+    (should-not (nr/links-erros))))
+
+(ert-deftest nr-test-facetas-do-conceito ()
+  (nr-test--com-vault
+    (nr-test--criar-ontologia nr/vault)
+    (nr/indice-construir)
+    (let ((c (nr/nota-por-id "c-tipos")))
+      (should (equal (nr/nota-conceitos (nr/nota-por-id "d-tipos")) '("c-tipos")))
+      (should (equal (nr/nota-conceitos (nr/nota-por-id "f-tipos")) '("c-tipos")))   ; id puro
+      (should (equal (nr/nota-fontes (nr/nota-por-id "d-tipos")) '("pierce-2002-tapl")))
+      (should (equal (nr-test--titulos (nr/facetas c t))
+                     '("Sistemas de tipos (definição)" "Sistemas de tipos (formalização)")))
+      (should (= 3 (length (nr/facetas c)))))          ; com a privada
+    (nr/atualizar-dblocks)
+    (let ((s (nr-test--ler (expand-file-name "estudo/conceitos/sistemas-de-tipos.org" nr/vault))))
+      (should (string-search "- *Definições*\n  - [[id:d-tipos][Sistemas de tipos (definição)]] — Pierce (2002)" s))
+      (should (string-search "- *Formalizações*\n  - [[id:f-tipos][Sistemas de tipos (formalização)]]" s))
+      (should (string-search "/Faltam: realizações./" s))
+      (should-not (string-search "secreta" s)))        ; faceta privada nunca vaza
+    (should (= 0 (nr/atualizar-dblocks)))
+    ;; a faceta linka o conceito: entra no grafo e nos backlinks
+    (should (member (nr/nota-por-id "d-tipos") (nr/backlinks (nr/nota-por-id "c-tipos"))))))
+
+(ert-deftest nr-test-ontologia-avisos ()
+  (nr-test--com-vault
+    (nr-test--criar-ontologia nr/vault)
+    (nr-test--escrever
+     nr/vault "estudo/definicoes/solta.org"
+     '(":PROPERTIES:" ":ID: d-solta" ":END:" "#+TITLE: Solta" "#+NOTE_TYPE: definicao"
+       "#+FILETAGS: :publish:" "* T" "x"))
+    (nr-test--escrever
+     nr/vault "estudo/formalizacoes/errada.org"
+     '(":PROPERTIES:" ":ID: f-errada" ":END:" "#+TITLE: Errada" "#+NOTE_TYPE: formalizacao"
+       "#+CONCEITO: [[id:id-retro]]" "#+FILETAGS: :publish:" "* T" "x"))
+    (nr-test--escrever
+     nr/vault "estudo/conceitos/vazio.org"
+     '(":PROPERTIES:" ":ID: c-vazio" ":END:" "#+TITLE: Vazio" "#+NOTE_TYPE: conceito"
+       "#+FILETAGS: :publish:" "* T" "x"))
+    (nr-test--escrever
+     nr/vault "fontes/referencias/sem-autor.org"
+     '(":PROPERTIES:" ":ID: ref-sa" ":END:" "#+TITLE: Sem autor" "#+NOTE_TYPE: referencia"
+       "#+FILETAGS: :publish:" "* T" "x"))
+    (nr-test--escrever
+     nr/vault "fontes/referencias/autor-errado.org"
+     '(":PROPERTIES:" ":ID: ref-ae" ":END:" "#+TITLE: Autor errado" "#+NOTE_TYPE: referencia"
+       "#+REF_AUTOR: [[id:c-tipos]]" "#+FILETAGS: :publish:" "* T" "x"))
+    (nr/indice-construir)
+    (let ((av (nr/ontologia-avisos t)))
+      (cl-flet ((tem (re) (seq-some (lambda (s) (string-match-p re s)) av)))
+        (should (tem "solta.org: definicao sem #\\+CONCEITO:"))
+        (should (tem "solta.org: definição sem #\\+FONTE:"))
+        (should (tem "errada.org: #\\+CONCEITO: id-retro é estudo, não conceito"))
+        (should (tem "vazio.org: conceito sem nenhuma faceta"))
+        (should (tem "sem-autor.org: referência sem #\\+REF_AUTOR:"))
+        (should (tem "autor-errado.org: #\\+REF_AUTOR: c-tipos é conceito, não autor"))
+        (should (tem "retropropagacao.org: estudo sem link para nenhum conceito"))
+        (should (tem "sintese-ml.org: síntese sem link para nenhum estudo"))
+        ;; o que está certo não é acusado
+        (should-not (tem "tipos-def.org"))
+        (should-not (tem "sistemas-de-tipos.org"))
+        (should-not (tem "pierce-benjamin"))))
+    ;; verificar-ontologia só avisa (nunca levanta erro)
+    (should (nr/verificar-ontologia))))
+
+(ert-deftest nr-test-chave-duplicada ()
+  (nr-test--com-vault
+    (nr-test--criar-refs nr/vault)
+    (nr-test--escrever
+     nr/vault "outra/pierce-2002-tapl.org"
+     '(":PROPERTIES:" ":ID: ref-dup" ":END:" "#+TITLE: Duplicada" "#+NOTE_TYPE: referencia"
+       "#+REF_AUTOR: X, Y" "#+FILETAGS: :publish:" "* T" "x"))
+    (nr/indice-construir)
+    (should (seq-some (lambda (s) (string-match-p "chave duplicada \"pierce-2002-tapl\"" s))
+                      (nr/ontologia-avisos)))))
+
+(ert-deftest nr-test-criar-referencia-autor-faceta ()
+  (nr-test--com-vault
+    (let* ((arq (nr/criar-nota "referencia" "Algebra"
+                               :ref '(:tipo "livro" :autor "Lang, Serge" :ano "2002")
+                               :base (nr/--chave-sugerida "Lang, Serge" "2002" "Algebra")
+                               :tags '("referencia")))
+           (n (nr/nota-ler arq)))
+      (should (string-suffix-p "fontes/referencias/lang-2002-algebra.org" arq))
+      (should (equal (nr/nota-tipo n) "referencia"))
+      (should (equal (plist-get (nr/nota-ref n) :autor) "Lang, Serge"))
+      (should (equal (plist-get (nr/nota-ref n) :ano) "2002"))
+      (should-not (nr/nota-publicavel n)))
+    (let ((n (nr/nota-ler (nr/criar-nota "autor" "Lang, Serge" :tags '("autor")))))
+      (should (equal (nr/nota-tipo n) "autor"))
+      (should (string-suffix-p "fontes/autores/lang-serge.org" (nr/nota-arquivo n)))
+      (should (string-search "#+BEGIN: obras-do-autor" (nr-test--ler (nr/nota-arquivo n)))))
+    (let* ((arq (nr/criar-nota "definicao" "Grupo (definição)" :conceito "c-grupo"
+                               :fonte "lang-2002-algebra" :publicar t))
+           (n (nr/nota-ler arq)))
+      (should (string-suffix-p "estudo/definicoes/grupo-definicao.org" arq))
+      (should (equal (nr/nota-conceitos n) '("c-grupo")))
+      (should (equal (nr/nota-fontes n) '("lang-2002-algebra")))
+      (should (nr/nota-publicavel n)))
+    (let ((n (nr/nota-ler (nr/criar-nota "conceito" "Grupo"))))
+      (should (string-search "#+BEGIN: facetas-do-conceito"
+                             (nr-test--ler (nr/nota-arquivo n)))))
+    (should (equal (nr/--chave-sugerida "Pierce, Benjamin C." "2002" "Types and Programming")
+                   "pierce-2002-types"))))
 
 ;;;; Imagens og:image
 

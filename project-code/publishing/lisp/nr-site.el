@@ -10,8 +10,12 @@
 (require 'nr-sinteses)
 (require 'nr-relacionadas)
 (require 'nr-grafo)
+(require 'nr-previa)
+(require 'nr-galeria)
 (require 'nr-og)
 (require 'nr-diario)
+(require 'nr-refs)
+(require 'nr-ontologia)
 (require 'ox-publish)
 
 (defcustom nr/usar-cache nil
@@ -76,84 +80,9 @@ No CI (variável de ambiente CI) isso sempre acontece."
 
 ;;;; Índice do site (sitemap)
 
-(defconst nr/busca-html
-  "#+begin_export html
-<link href=\"/pagefind/pagefind-ui.css\" rel=\"stylesheet\">
-<script src=\"/pagefind/pagefind-ui.js\"></script>
-<div id=\"search\"></div>
-<script>
-window.addEventListener('DOMContentLoaded', function () {
-  if (typeof PagefindUI === 'undefined') { return; }
-  new PagefindUI({
-    element: '#search',
-    showSubResults: true,
-    showImages: false,
-    translations: {
-      placeholder: 'Buscar nas notas',
-      zero_results: 'Nenhum resultado para [SEARCH_TERM]',
-      one_result: '[COUNT] resultado para [SEARCH_TERM]',
-      many_results: '[COUNT] resultados para [SEARCH_TERM]'
-    }
-  });
-});
-</script>
-#+end_export
-")
-
-(defconst nr/tipos-de-nota-conhecidos
-  '("definicao" "formalizacao" "realizacao"
-    "sintese" "estudo" "conceito" "diario")
-  "Tipos que aparecem em secções próprias do índice.
-Qualquer outro tipo cai na secção \"Outras\".")
-
-(defconst nr/sitemap-grupos
-  '(("definicao"    . "Definições")
-    ("formalizacao" . "Formalizações")
-    ("realizacao"   . "Realizações")
-    ("sintese"      . "Sínteses")
-    ("estudo"       . "Estudos")
-    ("conceito"     . "Conceitos")
-    ("diario"       . "Diário")
-    ;; (nil . ...) é a secção "Outras": tudo que não está acima.
-    (nil            . "Outras"))
-  "Grupos do índice do site. Car é o tipo (ou nil para \"Outras\").")
-
-(defun nr/--item-do-indice (nota)
-  (format "- [[file:%s][%s]] — %s%s"
-          (nr/nota-rel nota)
-          (nr/--sem-colchetes (nr/nota-titulo nota))
-          (nr/nota-data nota)
-          (if (nr/nota-status nota) (format " · %s" (nr/nota-status nota)) "")))
-
-(defun nr/sitemap-grupo-html (grupo notas)
-  "Secção Org de um GRUPO (par tipo . rótulo) com as NOTAS desse tipo.
-Devolve \"\" se o grupo está vazio."
-  (let* ((tipo (car grupo))
-         (rotulo (cdr grupo))
-         (itens (seq-filter
-                 (lambda (n)
-                   (if tipo
-                       (equal (nr/nota-tipo n) tipo)
-                     (not (member (nr/nota-tipo n) nr/tipos-de-nota-conhecidos))))
-                 notas)))
-    (if itens
-        (concat "* " rotulo "\n"
-                (mapconcat #'nr/--item-do-indice itens "\n")
-                "\n\n")
-      "")))
-
 (defun nr/sitemap (titulo _lista)
-  "Conteúdo de index.org, montado a partir do índice do vault (ignora _LISTA)."
-  (let ((notas (nr/--ordenar-notas (nr/notas t) 'recentes)))
-    (concat
-     "#+TITLE: " titulo "\n"
-     "#+NOTE_TYPE: indice\n"
-     "#+OPTIONS: toc:nil num:nil\n\n"
-     nr/busca-html "\n"
-     "#+begin_export html\n<div data-pagefind-ignore>\n#+end_export\n"
-     (mapconcat (lambda (grupo) (nr/sitemap-grupo-html grupo notas))
-                nr/sitemap-grupos "")
-     "#+begin_export html\n</div>\n#+end_export\n")))
+  "Conteúdo de index.org (galeria de cartões; ignora _LISTA). Veja nr-galeria.el."
+  (nr/galeria-conteudo titulo))
 
 ;;;; Feed Atom
 
@@ -229,13 +158,18 @@ link para nota existente mas não publicável (risco de privacidade)."
 
 (defun nr/links-desconhecidos ()
   "Links para ids que ainda não existem no índice (avisos, não erros).
-Estes podem ser forward references válidas — o utilizador decide."
+Inclui chaves de citação (=cita:=) sem nota de referência. Podem ser forward
+references válidas — o utilizador decide."
   (let (avisos)
     (dolist (n (nr/notas t))
       (let ((rel (nr/nota-rel n)))
         (dolist (id (delete-dups (copy-sequence (nr/nota-links-id n))))
           (unless (nr/nota-por-id id)
-            (push (format "%s: id ainda não criado (%s)" rel id) avisos)))))
+            (push (format "%s: id ainda não criado (%s)" rel id) avisos)))
+        ;; citações ([[cita:K]], #+ATTR_CITA: :ref K, #+FONTE: K)
+        (dolist (chave (nr/nota-links-ref n))
+          (unless (nr/ref-por-chave chave)
+            (push (format "%s: referência desconhecida (%s)" rel chave) avisos)))))
     (nreverse avisos)))
 
 (defun nr/verificar-links ()
@@ -360,6 +294,7 @@ Ajusta caminhos, modo e URL, reconstrói o índice e redefine os projetos."
           nr/og-imagens (and (nr/--opcao cfg :og (not privado)) (nr/--conversor-svg) t)
           nr/diario-dir (expand-file-name "diario/" nr/vault)
           nr/indice nil nr/indice--por-id nil nr/indice--backlinks nil
+          nr/indice--por-chave nil nr/indice--chaves-duplicadas nil
           nr/vault-atual nome)
     (nr/indice-construir)
     (nr/projetos-definir)
@@ -396,6 +331,8 @@ Ajusta caminhos, modo e URL, reconstrói o índice e redefine os projetos."
     (nr/atualizar-dblocks)
     (nr/indice-construir))
   (nr/verificar-links)
+  (when-let* ((av (nr/ontologia-avisos t)))     ; só avisa: não quebra o build
+    (message "AVISO — ontologia (%d):\n%s" (length av) (mapconcat #'identity av "\n")))
   (nr/projetos-definir)
   (make-directory nr/saida t)
   (let ((org-publish-timestamp-directory (file-name-as-directory
@@ -404,6 +341,7 @@ Ajusta caminhos, modo e URL, reconstrói o índice e redefine os projetos."
     (make-directory org-publish-timestamp-directory t)
     (org-publish "estudos" (or forcar (not nr/usar-cache))))
   (nr/gerar-grafo)
+  (nr/gerar-previas)
   (nr/gerar-feed)
   (nr/gerar-og)
   (unless (nr/ci-p)

@@ -7,6 +7,7 @@
 (require 'nr-core)
 (require 'nr-index)
 (require 'nr-og)                    ; fornece nr/og-imagens, nr/og-caminho, nr/gerar-og
+(require 'nr-refs)                  ; citações e seção Referências
 (require 'ox)
 (require 'ox-latex)
 (require 'ox-html)
@@ -16,6 +17,11 @@
 (defconst nr/tipos-de-nota
   '(
     ("conceito"  :latex "notas-estudo" :css "estudo.css"  :opcoes nil)
+    ("definicao"    :latex "notas-estudo" :css "estudo.css" :opcoes nil)
+    ("formalizacao" :latex "notas-estudo" :css "estudo.css" :opcoes nil)
+    ("realizacao"   :latex "notas-estudo" :css "estudo.css" :opcoes nil)
+    ("referencia" :latex "notas-estudo" :css "estudo.css" :opcoes nil)
+    ("autor"      :latex "notas-estudo" :css "estudo.css" :opcoes nil)
     ("estudo"    :latex "notas-estudo" :css "estudo.css"  :opcoes nil)
     ("sintese"   :latex "sintese"      :css "sintese.css" :opcoes "toc:3")
     ("diario"    :latex "diario"       :css nil           :opcoes "toc:nil num:nil")
@@ -182,6 +188,8 @@
                     (nr/escapar-html nr/titulo-do-site))
             linhas)
       (push "#+HTML_HEAD: <script defer src=\"/js/grafo-local.js\"></script>" linhas)
+      (push "#+HTML_HEAD: <link rel=\"stylesheet\" href=\"/css/previa.css\">" linhas)
+      (push "#+HTML_HEAD: <script defer src=\"/js/previa.js\"></script>" linhas)
       (unless (equal tipo "indice")
         (push "#+HTML_HEAD: <meta property=\"og:type\" content=\"article\">" linhas)
         (when-let ((titulo (funcall val "TITLE")))
@@ -245,6 +253,15 @@
                          "\n")
               "\n#+end_export\n"))))
 
+;;;; Ficha bibliográfica (só em notas de referência)
+
+(defun nr/--inserir-ficha (nota)
+  "Em uma nota de referência, insere a ficha bibliográfica antes do 1º heading."
+  (when (and nota (equal (nr/nota-tipo nota) "referencia"))
+    (save-excursion
+      (goto-char (nr/--limite-do-cabecalho))
+      (insert "\n#+begin_nota\n" (nr/formatar-referencia nota) "\n#+end_nota\n\n"))))
+
 ;;;; Passo 4: data
 
 (defun nr/--normalizar-data ()
@@ -263,11 +280,14 @@
 
 ;;;; O gancho
 
+(defvar nr/--sem-pre-export nil
+  "Non-nil desliga `nr/pre-export' (exports internos, como as prévias).")
+
 (defun nr/pre-export (backend)
   "Gancho único de pré-processamento; veja org/02-export.org."
   (let ((html (org-export-derived-backend-p backend 'html))
         (latex (org-export-derived-backend-p backend 'latex)))
-    (when (or html latex)
+    (when (and (or html latex) (not nr/--sem-pre-export))
       (let* ((kw (org-collect-keywords
                   '("NOTE_TYPE" "TITLE" "DESCRIPTION" "STATUS" "FILETAGS" "AUTHOR")))
              (tipo (nr/normalizar-tipo (cadr (assoc "NOTE_TYPE" kw))))
@@ -275,8 +295,13 @@
              (id (nr/--id-do-buffer))
              (nota (and id (nr/nota-por-id id))))
         (nr/--normalizar-data)
+        (nr/--reescrever-citacoes html)
         (nr/--reescrever-links-id html)
         (nr/--inserir-no-topo (nr/--linhas-do-topo backend kw tipo cfg nota))
+        (nr/--inserir-ficha nota)
+        (unless (equal tipo "indice")
+          (goto-char (point-max))
+          (insert (or (nr/--bloco-referencias nota) "")))
         (when html
           (goto-char (point-max))
           (insert (or (nr/--bloco-backlinks) "")

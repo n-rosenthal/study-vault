@@ -63,7 +63,10 @@
   (with-temp-buffer
     (insert-file-contents arquivo)
     (let ((case-fold-search t))
-      (re-search-forward "^[ \t]*#\\+BEGIN:[ \t]+notas-\\(?:por-tag\\|relacionadas\\)" nil t))))
+      (re-search-forward
+       (concat "^[ \t]*#\\+BEGIN:[ \t]+\\(?:notas-por-tag\\|notas-relacionadas"
+               "\\|facetas-do-conceito\\|obras-do-autor\\)")
+       nil t))))
 
 (defun nr/atualizar-dblocks ()
   "Atualiza os blocos notas-por-tag de todo o vault (fora de diretórios proibidos).

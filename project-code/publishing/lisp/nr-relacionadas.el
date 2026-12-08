@@ -8,7 +8,8 @@
 (require 'nr-index)
 (require 'nr-sinteses)
 
-(defconst nr/tags-genericas '("conceito" "estudo" "sintese" "diario"))
+(defconst nr/tags-genericas (mapcar #'car nr/ontologia)
+  "Tags que só repetem o tipo da nota (não contam como assunto em comum).")
 
 (defun nr/--tags-relevantes (nota)
   (seq-remove (lambda (tg) (or (equal tg nr/tag-publicar) (member tg nr/tags-genericas)))

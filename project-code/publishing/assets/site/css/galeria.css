@@ -57,5 +57,7 @@ body:has(.galeria-barra) { max-width: 68rem; }
 .card.tipo-formalizacao { --tipo-cor: var(--c-formalizacao); }
 .card.tipo-realizacao   { --tipo-cor: var(--c-realizacao); }
 .card.tipo-conceito     { --tipo-cor: var(--c-conceito); }
+.card.tipo-referencia   { --tipo-cor: var(--c-referencia); }
+.card.tipo-autor        { --tipo-cor: var(--c-autor); }
 .card.tipo-estudo       { --tipo-cor: var(--c-estudo); }
 .card.tipo-sintese      { --tipo-cor: var(--c-sintese); }

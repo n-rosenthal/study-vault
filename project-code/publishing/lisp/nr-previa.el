@@ -7,6 +7,7 @@
 (require 'nr-core)
 (require 'nr-index)
 (require 'nr-export)
+(require 'nr-refs)
 (require 'json)
 
 (defun nr/--com-arquivo-limpo (arquivo fn)
@@ -51,8 +52,10 @@ Ignora drawers, palavras-chave, títulos e tabelas."
        (when linhas (string-join (nreverse linhas) " "))))))
 
 (defun nr/--previa-org (nota)
-  "Texto Org da prévia de NOTA: definição, senão descrição, senão 1º parágrafo."
-  (or (nr/--bloco-definicao (nr/nota-arquivo nota))
+  "Texto Org da prévia de NOTA: definição, senão descrição, senão 1º parágrafo.
+Numa referência, a prévia é a própria referência formatada."
+  (or (and (equal (nr/nota-tipo nota) "referencia") (nr/formatar-referencia nota))
+      (nr/--bloco-definicao (nr/nota-arquivo nota))
       (let ((d (nr/nota-desc nota)))
         (and d (not (string-empty-p d)) d))
       (nr/--primeiro-paragrafo (nr/nota-arquivo nota))))

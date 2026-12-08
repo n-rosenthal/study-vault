@@ -9,11 +9,15 @@
 
 (cl-defstruct (nr/nota (:constructor nr/nota--novo))
   arquivo rel titulo id ids tipo tags data status desc publicavel
-  palavras links-id links-arq)
+  palavras links-id links-arq ref links-ref conceitos fontes)
 
 (defvar nr/indice nil "Hash arquivo → `nr/nota', ou nil se ainda não construído.")
 (defvar nr/indice--por-id nil "Hash id → `nr/nota'.")
 (defvar nr/indice--backlinks nil "Hash arquivo → lista de `nr/nota' que linkam para ele.")
+(defvar nr/indice--por-chave nil
+  "Hash chave → `nr/nota' (referencia ou autor); a chave é o nome do arquivo.")
+(defvar nr/indice--chaves-duplicadas nil
+  "Lista de (CHAVE . ARQUIVOS) em que duas notas de fonte têm a mesma chave.")
 
 ;;;; Leitura de uma nota
 
@@ -50,6 +54,60 @@
       (push (match-string grupo) res))
     (nreverse res)))
 
+(defun nr/--palavras-chave (chave limite)
+  "Valores de todas as linhas #+CHAVE: antes de LIMITE (não vazios), em ordem."
+  (save-excursion
+    (goto-char (point-min))
+    (let ((case-fold-search t) res)
+      (while (re-search-forward
+              (format "^#\\+%s:[ \t]*\\(.*\\)$" (regexp-quote chave)) limite t)
+        (let ((v (string-trim (match-string 1))))
+          (unless (string-empty-p v) (push v res))))
+      (nreverse res))))
+
+(defun nr/--tokens-de-chaves (valores)
+  "Chaves em VALORES: aceita \"a b\", \"a, b\", \"a; b\" e \"[[cita:a::p. 1]]\"."
+  (let (res)
+    (dolist (v valores)
+      (if (string-match-p "\\[\\[cita:" v)
+          (let ((pos 0))
+            (while (string-match "\\[\\[cita:\\([^]:\n]+\\)" v pos)
+              (push (string-trim (match-string 1 v)) res)
+              (setq pos (match-end 0))))
+        (dolist (tk (split-string v "[ \t,;]+" t)) (push tk res))))
+    (nreverse res)))
+
+(defun nr/--ids-de-valores (valores)
+  "Ids em VALORES: links =[[id:X]]= ou, sem links, ids puros separados por espaço."
+  (let (res)
+    (dolist (v valores)
+      (if (string-match-p "\\[\\[id:" v)
+          (let ((pos 0))
+            (while (string-match "\\[\\[id:\\([^]:\n]+\\)" v pos)
+              (push (nr/--limpar-id (match-string 1 v)) res)
+              (setq pos (match-end 0))))
+        (dolist (tk (split-string v "[ \t,;]+" t)) (push (nr/--limpar-id tk) res))))
+    (nreverse res)))
+
+(defun nr/--campos-ref (limite)
+  "Plist (:autor ... :ano ...) dos #+REF_*: antes de LIMITE."
+  (save-excursion
+    (goto-char (point-min))
+    (let ((case-fold-search t) res)
+      (while (re-search-forward "^#\\+REF_\\([A-Z_]+\\):[ \t]*\\(.*\\)$" limite t)
+        (let ((v (string-trim (match-string 2))))
+          (unless (string-empty-p v)
+            (setq res (plist-put res (intern (concat ":" (downcase (match-string 1)))) v)))))
+      res)))
+
+(defun nr/--chaves-citadas (fontes)
+  "Chaves citadas no buffer: [[cita:K]], #+ATTR_CITA: :ref K, e FONTES (#+FONTE:)."
+  (let (res)
+    (dolist (k (nr/--coletar "\\[\\[cita:\\([^]:\n]+\\)" 1)) (push (string-trim k) res))
+    (dolist (k (nr/--coletar "^[ \t]*#\\+attr_cita:.*:ref[ \t]+\\([^ \t\n\"]+\\)" 1)) (push k res))
+    (dolist (k fontes) (push k res))
+    (delete-dups (nreverse res))))
+
 (defun nr/--sem-ancora (caminho)
   (car (split-string caminho "::")))
 
@@ -79,6 +137,10 @@ com aspas, enquanto o :ID: correspondente está sem aspas."
            (kw (lambda (k) (nr/--palavra-chave k limite)))
            (tags (nr/--tags (funcall kw "FILETAGS")))
            (rel (file-relative-name arquivo nr/vault))
+           (conceitos (nr/--ids-de-valores (nr/--palavras-chave "CONCEITO" limite)))
+           (fontes (nr/--tokens-de-chaves (nr/--palavras-chave "FONTE" limite)))
+           (ref (nr/--campos-ref limite))
+           (links-ref (nr/--chaves-citadas fontes))
            ids id-arquivo)
       (goto-char (point-min))
       (while (re-search-forward "^[ \t]*:ID:[ \t]+\\([^ \t\n]+\\)" nil t)
@@ -108,7 +170,11 @@ com aspas, enquanto o :ID: correspondente está sem aspas."
                          (nr/--coletar "\\[\\[id:\\([^]:\n]+\\)" 1))
        :links-arq (mapcar #'nr/--sem-ancora
                           (append (nr/--coletar "\\[\\[file:\\([^]\n]+\\)\\]" 1)
-                                  (nr/--coletar "\\[\\[\\(\\.\\.?/[^]\n]+\\)\\]" 1)))))))
+                                  (nr/--coletar "\\[\\[\\(\\.\\.?/[^]\n]+\\)\\]" 1)))
+       :ref ref
+       :links-ref links-ref
+       :conceitos conceitos
+       :fontes fontes))))
 
 ;;;; Índice
 
@@ -117,22 +183,37 @@ com aspas, enquanto o :ID: correspondente está sem aspas."
   (interactive)
   (let ((notas (make-hash-table :test 'equal))
         (por-id (make-hash-table :test 'equal))
+        (por-chave (make-hash-table :test 'equal))
+        (duplicadas nil)
         (backlinks (make-hash-table :test 'equal)))
     (dolist (arq (nr/arquivos-org))
       (let ((n (nr/nota-ler arq)))
         (unless (equal (nr/nota-tipo n) "indice")
           (puthash arq n notas)
           (dolist (id (nr/nota-ids n))
-            (puthash (nr/--limpar-id id) n por-id)))))
+            (puthash (nr/--limpar-id id) n por-id))
+          (when (member (nr/nota-tipo n) nr/tipos-fonte)
+            (let* ((chave (file-name-base arq))
+                   (outra (gethash chave por-chave)))
+              (if outra
+                  (push (list chave (nr/nota-arquivo outra) arq) duplicadas)
+                (puthash chave n por-chave)))))))
     (maphash
      (lambda (_ n)
        (dolist (id (delete-dups (copy-sequence (nr/nota-links-id n))))
          (when-let* ((alvo (gethash id por-id)))
            (unless (eq alvo n)
+             (cl-pushnew n (gethash (nr/nota-arquivo alvo) backlinks) :test #'eq))))
+       ;; citar uma referência também é linkar para ela ("Citada em")
+       (dolist (chave (nr/nota-links-ref n))
+         (when-let* ((alvo (gethash chave por-chave)))
+           (unless (eq alvo n)
              (cl-pushnew n (gethash (nr/nota-arquivo alvo) backlinks) :test #'eq)))))
      notas)
     (setq nr/indice notas
           nr/indice--por-id por-id
+          nr/indice--por-chave por-chave
+          nr/indice--chaves-duplicadas (nreverse duplicadas)
           nr/indice--backlinks backlinks)
     (nr/--sincronizar-org-id)
     (when (called-interactively-p 'interactive)
@@ -167,6 +248,15 @@ com aspas, enquanto o :ID: correspondente está sem aspas."
 (defun nr/nota-por-id (id)
   (nr/indice)
   (gethash (nr/--limpar-id id) nr/indice--por-id))
+
+(defun nr/nota-por-chave (chave)
+  "Nota de tipo fonte (referencia ou autor) cuja chave é CHAVE, ou nil."
+  (nr/indice)
+  (gethash chave nr/indice--por-chave))
+
+(defun nr/chave (nota)
+  "Chave de NOTA (nome do arquivo sem extensão)."
+  (file-name-base (nr/nota-arquivo nota)))
 
 (defun nr/backlinks (nota)
   "Notas *publicáveis* que linkam para NOTA, em ordem de título."

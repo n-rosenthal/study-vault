@@ -77,6 +77,7 @@ prévia. Depois procuram-se o bloco =definicao= e o primeiro parágrafo.
 (require 'nr-core)
 (require 'nr-index)
 (require 'nr-export)
+(require 'nr-refs)
 (require 'json)
 
 (defun nr/--com-arquivo-limpo (arquivo fn)
@@ -121,8 +122,10 @@ Ignora drawers, palavras-chave, títulos e tabelas."
        (when linhas (string-join (nreverse linhas) " "))))))
 
 (defun nr/--previa-org (nota)
-  "Texto Org da prévia de NOTA: definição, senão descrição, senão 1º parágrafo."
-  (or (nr/--bloco-definicao (nr/nota-arquivo nota))
+  "Texto Org da prévia de NOTA: definição, senão descrição, senão 1º parágrafo.
+Numa referência, a prévia é a própria referência formatada."
+  (or (and (equal (nr/nota-tipo nota) "referencia") (nr/formatar-referencia nota))
+      (nr/--bloco-definicao (nr/nota-arquivo nota))
       (let ((d (nr/nota-desc nota)))
         (and d (not (string-empty-p d)) d))
       (nr/--primeiro-paragrafo (nr/nota-arquivo nota))))
@@ -230,7 +233,8 @@ Comportamento:
 (function () {
   var ROTULOS = {
     definicao: 'Definição', formalizacao: 'Formalização', realizacao: 'Realização',
-    conceito: 'Conceito', estudo: 'Estudo', sintese: 'Síntese'
+    conceito: 'Conceito', estudo: 'Estudo', sintese: 'Síntese',
+    referencia: 'Referência', autor: 'Autor'
   };
 
   function normalizar(caminho) {
@@ -436,8 +440,9 @@ Comportamento:
 
 Uma lista de centenas de linhas esconde a estrutura do vault. A galeria:
 
-- agrupa por tipo (Definições, Formalizações, Realizações, Sínteses, Estudos,
-  Conceitos, Diário, Outras), cada grupo um /heading/ Org seguido de uma grade
+- agrupa por tipo, na ordem de =nr/ontologia= (Sínteses, Estudos, Conceitos,
+  Definições, Formalizações, Realizações, Referências, Autores, Diário, Outras),
+  cada grupo um /heading/ Org seguido de uma grade
   de cartões (tipo, selo de status, título, resumo, tags, data);
 - o resumo do cartão é o =#+DESCRIPTION:= ou, se não houver, a definição;
 - uma barra de filtros (texto, tipo, tags mais usadas) esconde cartões e grupos
@@ -464,28 +469,21 @@ Os grupos continuam sendo /headings/ Org (e não HTML solto) para que o
 (require 'nr-sinteses)
 (require 'nr-relacionadas)
 
-(defconst nr/tipos-de-nota-conhecidos
-  '("definicao" "formalizacao" "realizacao"
-    "sintese" "estudo" "conceito" "diario")
-  "Tipos que aparecem em secções próprias do índice.
+(defconst nr/tipos-de-nota-conhecidos (mapcar #'car nr/ontologia)
+  "Tipos que aparecem em secções próprias do índice (todos os de `nr/ontologia').
 Qualquer outro tipo cai na secção \"Outras\".")
 
 (defconst nr/sitemap-grupos
-  '(("definicao"    . "Definições")
-    ("formalizacao" . "Formalizações")
-    ("realizacao"   . "Realizações")
-    ("sintese"      . "Sínteses")
-    ("estudo"       . "Estudos")
-    ("conceito"     . "Conceitos")
-    ("diario"       . "Diário")
-    ;; (nil . ...) é a secção "Outras": tudo que não está acima.
-    (nil            . "Outras"))
-  "Grupos do índice do site. Car é o tipo (ou nil para \"Outras\").")
+  (append
+   (mapcar (lambda (e) (cons (car e) (plist-get (cdr e) :plural)))
+           (sort (copy-sequence nr/ontologia)
+                 (lambda (a b) (< (plist-get (cdr a) :ordem) (plist-get (cdr b) :ordem)))))
+   ;; (nil . ...) é a secção "Outras": tudo que não está acima.
+   '((nil . "Outras")))
+  "Grupos do índice do site, na ordem da ontologia. Car é o tipo (nil = \"Outras\").")
 
 (defconst nr/rotulos-de-tipo
-  '(("definicao" . "Definição") ("formalizacao" . "Formalização")
-    ("realizacao" . "Realização") ("sintese" . "Síntese")
-    ("estudo" . "Estudo") ("conceito" . "Conceito") ("diario" . "Diário"))
+  (mapcar (lambda (e) (cons (car e) (plist-get (cdr e) :rotulo))) nr/ontologia)
   "Rótulo singular de cada tipo, para os cartões.")
 
 (defun nr/--rotulo-tipo (tipo)
@@ -793,6 +791,8 @@ body:has(.galeria-barra) { max-width: 68rem; }
 .card.tipo-formalizacao { --tipo-cor: var(--c-formalizacao); }
 .card.tipo-realizacao   { --tipo-cor: var(--c-realizacao); }
 .card.tipo-conceito     { --tipo-cor: var(--c-conceito); }
+.card.tipo-referencia   { --tipo-cor: var(--c-referencia); }
+.card.tipo-autor        { --tipo-cor: var(--c-autor); }
 .card.tipo-estudo       { --tipo-cor: var(--c-estudo); }
 .card.tipo-sintese      { --tipo-cor: var(--c-sintese); }
 #+end_src

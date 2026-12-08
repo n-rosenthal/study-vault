@@ -140,7 +140,8 @@ vazar para uma síntese publicada.
 *** Atualização em lote
 
 `nr/atualizar-dblocks` percorre todas as notas (fora de diretórios
-proibidos) e atualiza os blocos. Detalhe importante: `org-update-all-dblocks`
+proibidos) e atualiza os blocos (=notas-por-tag=, =notas-relacionadas=,
+=facetas-do-conceito= e =obras-do-autor=). Detalhe importante: `org-update-all-dblocks`
 * marca o buffer como modificado sempre*; por isso comparamos `antes` vs
 `depois` para (a) só gravar o que mudou de facto e (b) devolver uma
 contagem real.
@@ -150,7 +151,10 @@ contagem real.
   (with-temp-buffer
     (insert-file-contents arquivo)
     (let ((case-fold-search t))
-      (re-search-forward "^[ \t]*#\\+BEGIN:[ \t]+notas-\\(?:por-tag\\|relacionadas\\)" nil t))))
+      (re-search-forward
+       (concat "^[ \t]*#\\+BEGIN:[ \t]+\\(?:notas-por-tag\\|notas-relacionadas"
+               "\\|facetas-do-conceito\\|obras-do-autor\\)")
+       nil t))))
 
 (defun nr/atualizar-dblocks ()
   "Atualiza os blocos notas-por-tag de todo o vault (fora de diretórios proibidos).
@@ -272,7 +276,8 @@ para ~centenas de arestas é irrelevante.
 - *Um só* =nr/sitemap= e *um só* =nr/publicar=.
 - O índice (=index.html=) é uma galeria de cartões com filtros, montada a
   partir do índice do vault, ordenada por data real, agrupada em
-  Definições/Formalizações/Realizações/Sínteses/Estudos/Conceitos/Diário/Outras,
+  um grupo por tipo da ontologia (Sínteses, Estudos, Conceitos, Definições,
+  Formalizações, Realizações, Referências, Autores, Diário e Outras),
   e *a lista fica fora da busca* (envolta em =data-pagefind-ignore=).
 - O cache do =ox-publish= fica desligado por padrão: backlinks, sínteses
   e "Citada em" dependem de /outras/ notas, então uma nota não mudada pode
@@ -299,6 +304,8 @@ para ~centenas de arestas é irrelevante.
 (require 'nr-galeria)
 (require 'nr-og)
 (require 'nr-diario)
+(require 'nr-refs)
+(require 'nr-ontologia)
 (require 'ox-publish)
 
 (defcustom nr/usar-cache nil
@@ -479,13 +486,18 @@ link para nota existente mas não publicável (risco de privacidade)."
 
 (defun nr/links-desconhecidos ()
   "Links para ids que ainda não existem no índice (avisos, não erros).
-Estes podem ser forward references válidas — o utilizador decide."
+Inclui chaves de citação (=cita:=) sem nota de referência. Podem ser forward
+references válidas — o utilizador decide."
   (let (avisos)
     (dolist (n (nr/notas t))
       (let ((rel (nr/nota-rel n)))
         (dolist (id (delete-dups (copy-sequence (nr/nota-links-id n))))
           (unless (nr/nota-por-id id)
-            (push (format "%s: id ainda não criado (%s)" rel id) avisos)))))
+            (push (format "%s: id ainda não criado (%s)" rel id) avisos)))
+        ;; citações ([[cita:K]], #+ATTR_CITA: :ref K, #+FONTE: K)
+        (dolist (chave (nr/nota-links-ref n))
+          (unless (nr/ref-por-chave chave)
+            (push (format "%s: referência desconhecida (%s)" rel chave) avisos)))))
     (nreverse avisos)))
 
 (defun nr/verificar-links ()
@@ -635,6 +647,7 @@ Ajusta caminhos, modo e URL, reconstrói o índice e redefine os projetos."
           nr/og-imagens (and (nr/--opcao cfg :og (not privado)) (nr/--conversor-svg) t)
           nr/diario-dir (expand-file-name "diario/" nr/vault)
           nr/indice nil nr/indice--por-id nil nr/indice--backlinks nil
+          nr/indice--por-chave nil nr/indice--chaves-duplicadas nil
           nr/vault-atual nome)
     (nr/indice-construir)
     (nr/projetos-definir)
@@ -652,7 +665,7 @@ com a versão fixada (build reprodutível). `nr/publicar`:
 2. reconstrói o índice;
 3. em CI ou com `nr/atualizar-dblocks-ao-publicar`, atualiza blocos e
    reindexa;
-4. verifica links;
+4. verifica links (e avisa sobre a ontologia: =nr/ontologia-avisos=);
 5. define projetos e publica;
 6. gera grafo, feed, OG e (fora do CI) indexa a busca.
 
@@ -687,6 +700,8 @@ com a versão fixada (build reprodutível). `nr/publicar`:
     (nr/atualizar-dblocks)
     (nr/indice-construir))
   (nr/verificar-links)
+  (when-let* ((av (nr/ontologia-avisos t)))     ; só avisa: não quebra o build
+    (message "AVISO — ontologia (%d):\n%s" (length av) (mapconcat #'identity av "\n")))
   (nr/projetos-definir)
   (make-directory nr/saida t)
   (let ((org-publish-timestamp-directory (file-name-as-directory
@@ -717,6 +732,7 @@ com a versão fixada (build reprodutível). `nr/publicar`:
   --c-estudo: var(--destaque); --c-sintese: #2e7d4f; --c-outro: var(--suave);
   --semente: #b7791f; --madura: #2e7d4f;
   --c-definicao: #1f6f8b; --c-formalizacao: #b5446e; --c-realizacao: #c2631a; --c-conceito: #6a3d9a;
+  --c-referencia: #8a6d1f; --c-autor: #5d6b3a;
 }
 @media (prefers-color-scheme: dark) {
   :root {
@@ -724,6 +740,7 @@ com a versão fixada (build reprodutível). `nr/publicar`:
     --destaque: #7fb0ea; --borda: #34363a; --codigo: #202225;
     --c-sintese: #6fcf97; --semente: #e0b05a; --madura: #6fcf97;
     --c-definicao: #5fb7d4; --c-formalizacao: #e08aa9; --c-realizacao: #eba264; --c-conceito: #b48ae0;
+    --c-referencia: #d1b25a; --c-autor: #a9bb7c;
   }
 }
 
@@ -762,6 +779,14 @@ th, td { border-bottom: 1px solid var(--borda); padding: 0.35rem 0.7rem; }
 .teorema::before   { content: "Teorema";   font: 600 0.8rem system-ui; color: var(--destaque); }
 .exemplo::before   { content: "Exemplo";   font: 600 0.8rem system-ui; color: var(--destaque); }
 .nota::before      { content: "Nota";      font: 600 0.8rem system-ui; color: var(--destaque); }
+
+/* Citações: inline (cite.cita) e em bloco (div.citacao) */
+cite.cita { font-style: normal; }
+cite.cita a { text-decoration: none; border-bottom: 1px dotted currentColor; }
+.citacao { margin: 1.4rem 0; padding-left: 1rem; border-left: 3px solid var(--destaque); }
+.citacao blockquote { margin: 0; font-style: italic; }
+.citacao .fonte { margin: 0.5rem 0 0; text-align: right; font: 0.85rem system-ui, sans-serif; color: var(--suave); }
+.citacao .fonte cite { font-style: italic; }
 
 .margem {
   font-size: 0.85rem; color: var(--suave); margin: 0.8rem 0;
@@ -807,6 +832,8 @@ th, td { border-bottom: 1px solid var(--borda); padding: 0.35rem 0.7rem; }
 .chave.tipo-formalizacao::before { color: var(--c-formalizacao); }
 .chave.tipo-realizacao::before   { color: var(--c-realizacao); }
 .chave.tipo-conceito::before     { color: var(--c-conceito); }
+.chave.tipo-referencia::before   { color: var(--c-referencia); }
+.chave.tipo-autor::before        { color: var(--c-autor); }
 #grafo, #grafo-local svg {
   width: 100%; border: 1px solid var(--borda); border-radius: 8px; background: var(--codigo);
 }
@@ -822,6 +849,8 @@ th, td { border-bottom: 1px solid var(--borda); padding: 0.35rem 0.7rem; }
 .no.tipo-formalizacao circle { fill: var(--c-formalizacao); }
 .no.tipo-realizacao circle   { fill: var(--c-realizacao); }
 .no.tipo-conceito circle     { fill: var(--c-conceito); }
+.no.tipo-referencia circle   { fill: var(--c-referencia); }
+.no.tipo-autor circle        { fill: var(--c-autor); }
 .no text { font: 11px system-ui, sans-serif; fill: var(--texto); opacity: 0; pointer-events: none; }
 .no.rotulo text, .no.ativo text, .no:hover text, #grafo-local .no text { opacity: 1; }
 .no.esmaecido { opacity: 0.15; }

@@ -115,31 +115,53 @@ O ox-publish compara o :exclude com o caminho *relativo* à raiz do projeto
    (lambda (dir)
      (not (string-prefix-p "." (file-name-nondirectory (directory-file-name dir)))))))
 
+;;;; Ontologia dos tipos de nota
+(defconst nr/ontologia
+  '(("sintese"      :familia conhecimento :ordem 10 :rotulo "Síntese"      :plural "Sínteses"      :cor "#2e7d4f" :dir "sinteses/")
+    ("estudo"       :familia conhecimento :ordem 20 :rotulo "Estudo"       :plural "Estudos"       :cor "#1f4e8c" :dir "estudos/")
+    ("conceito"     :familia conhecimento :ordem 30 :rotulo "Conceito"     :plural "Conceitos"     :cor "#6a3d9a" :dir "estudo/conceitos/")
+    ("definicao"    :familia fundamento   :ordem 40 :rotulo "Definição"    :plural "Definições"    :cor "#1f6f8b" :dir "estudo/definicoes/")
+    ("formalizacao" :familia fundamento   :ordem 50 :rotulo "Formalização" :plural "Formalizações" :cor "#b5446e" :dir "estudo/formalizacoes/")
+    ("realizacao"   :familia fundamento   :ordem 60 :rotulo "Realização"   :plural "Realizações"   :cor "#c2631a" :dir "estudo/realizacoes/")
+    ("referencia"   :familia fonte        :ordem 70 :rotulo "Referência"   :plural "Referências"   :cor "#8a6d1f" :dir "fontes/referencias/")
+    ("autor"        :familia fonte        :ordem 80 :rotulo "Autor"        :plural "Autores"       :cor "#5d6b3a" :dir "fontes/autores/")
+    ("diario"       :familia diario       :ordem 90 :rotulo "Diário"       :plural "Diário"        :cor "#1f4e8c" :dir "diario/"))
+  "Tipos de nota (#+NOTE_TYPE:) e suas propriedades. Veja a seção Ontologia.")
+
+(defun nr/--tipo-prop (tipo prop)
+  "Propriedade PROP de TIPO em `nr/ontologia', ou nil."
+  (plist-get (cdr (assoc tipo nr/ontologia)) prop))
+
+(defun nr/tipos-da-familia (familia)
+  "Tipos de FAMILIA (símbolo), na ordem do índice."
+  (mapcar #'car
+          (sort (seq-filter (lambda (e) (eq (plist-get (cdr e) :familia) familia))
+                            (copy-sequence nr/ontologia))
+                (lambda (a b) (< (plist-get (cdr a) :ordem) (plist-get (cdr b) :ordem))))))
+
+(defconst nr/tipos-conceituais '("definicao" "formalizacao" "realizacao")
+  "Facetas de um conceito: enunciado, forma formal e implementação.")
+
+(defconst nr/tipos-fonte '("referencia" "autor")
+  "Tipos da família =fonte=.")
+
 ;;;; Texto
 (defconst nr/sinonimos-tipo
-  '(
-    ;;; nível mais básico do grafo de conhecimento
-    ("definition" . "definicao")
-
-    ;;; nível intermediário
+  '(("definition" . "definicao")
     ("concept" . "conceito")
-
-    ;;; alto nível
     ("study" . "estudo")
-
-    ;;; abstrações superiores
     ("synthesis" . "sintese")
-
-    ;;; principalmente em ciência da computação
-    ;;; podemos formalizar matematicamente os elementos acima
-    ;;; e implementá-las em realizações
     ("formalization" . "formalizacao")
     ("realization"   . "realizacao")
-
+    ("reference" . "referencia")
+    ("author" . "autor")
     ("journal" . "diario")
     ("síntese" . "sintese")
     ("diário" . "diario")
-    )
+    ("definição" . "definicao")
+    ("formalização" . "formalizacao")
+    ("realização" . "realizacao")
+    ("referência" . "referencia"))
   "Nomes alternativos de #+NOTE_TYPE: e seu nome canônico.")
 
 (defconst nr/sinonimos-status

@@ -10,28 +10,21 @@
 (require 'nr-sinteses)
 (require 'nr-relacionadas)
 
-(defconst nr/tipos-de-nota-conhecidos
-  '("definicao" "formalizacao" "realizacao"
-    "sintese" "estudo" "conceito" "diario")
-  "Tipos que aparecem em secções próprias do índice.
+(defconst nr/tipos-de-nota-conhecidos (mapcar #'car nr/ontologia)
+  "Tipos que aparecem em secções próprias do índice (todos os de `nr/ontologia').
 Qualquer outro tipo cai na secção \"Outras\".")
 
 (defconst nr/sitemap-grupos
-  '(("definicao"    . "Definições")
-    ("formalizacao" . "Formalizações")
-    ("realizacao"   . "Realizações")
-    ("sintese"      . "Sínteses")
-    ("estudo"       . "Estudos")
-    ("conceito"     . "Conceitos")
-    ("diario"       . "Diário")
-    ;; (nil . ...) é a secção "Outras": tudo que não está acima.
-    (nil            . "Outras"))
-  "Grupos do índice do site. Car é o tipo (ou nil para \"Outras\").")
+  (append
+   (mapcar (lambda (e) (cons (car e) (plist-get (cdr e) :plural)))
+           (sort (copy-sequence nr/ontologia)
+                 (lambda (a b) (< (plist-get (cdr a) :ordem) (plist-get (cdr b) :ordem)))))
+   ;; (nil . ...) é a secção "Outras": tudo que não está acima.
+   '((nil . "Outras")))
+  "Grupos do índice do site, na ordem da ontologia. Car é o tipo (nil = \"Outras\").")
 
 (defconst nr/rotulos-de-tipo
-  '(("definicao" . "Definição") ("formalizacao" . "Formalização")
-    ("realizacao" . "Realização") ("sintese" . "Síntese")
-    ("estudo" . "Estudo") ("conceito" . "Conceito") ("diario" . "Diário"))
+  (mapcar (lambda (e) (cons (car e) (plist-get (cdr e) :rotulo))) nr/ontologia)
   "Rótulo singular de cada tipo, para os cartões.")
 
 (defun nr/--rotulo-tipo (tipo)

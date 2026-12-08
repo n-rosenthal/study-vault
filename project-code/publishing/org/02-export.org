@@ -22,6 +22,9 @@ cuja ordem dependia da ordem de carga dos arquivos. Agora há um só, com ordem
 fixa, que roda numa cópia temporária do buffer (o arquivo original nunca é
 alterado):
 
+0. *Citações em bloco* (=#+ATTR_CITA:= + =quote=) viram um bloco =citacao= com a
+   linha de fonte (autor, obra, ano, localizador); as citações inline
+   =[[cita:chave]]= têm o seu próprio exportador (veja =07-referencias-e-ontologia.org=).
 1. *Reescreve links =[[id:...]]=* para outras notas:
    - HTML: viram links para a página da nota (se for publicável); se não for,
      viram texto simples, para nunca apontar para uma página inexistente;
@@ -30,8 +33,9 @@ alterado):
 2. *No topo* (depois do drawer de propriedades, antes do resto — então o que
    estiver escrito na nota prevalece): =#+LATEX_CLASS:=, =#+OPTIONS:=,
    =#+HTML_HEAD:= (CSS do tipo, feed, script do grafo local, Open Graph).
-3. *No fim* (só HTML): secção "Citada em" (backlinks) e os filtros ocultos do
-   Pagefind (tipo, tags, status).
+3. *No fim*: secção "Referências" (HTML e PDF: as obras citadas) e, só no HTML,
+   "Citada em" (backlinks) e os filtros ocultos do Pagefind (tipo, tags, status).
+   Numa nota de =referencia=, a ficha bibliográfica entra no topo do corpo.
 4. Normaliza =#+DATE:= para =AAAA-MM-DD= (sem colchetes nem dia da semana).
 
 ** Tipos de nota
@@ -42,6 +46,7 @@ Defina com =#+NOTE_TYPE:=. Padrão: =estudo=.
 |-----------+----------------+---------------+-------------------------|
 | =estudo=  | =notas-estudo= | =estudo.css=  | —                       |
 | =conceito=, =definicao=, =formalizacao=, =realizacao= | =notas-estudo= | =estudo.css= | — |
+| =referencia=, =autor= | =notas-estudo= | =estudo.css= | — (a referência ganha uma ficha bibliográfica no topo) |
 | =sintese= | =sintese=      | =sintese.css= | =toc:3=                 |
 | =diario=  | =diario=       | —             | =toc:nil num:nil=       |
 | =indice=  | —              | —             | (reservado: índice gerado) |
@@ -85,6 +90,7 @@ Duas tabelas centrais:
 (require 'nr-core)
 (require 'nr-index)
 (require 'nr-og)                    ; fornece nr/og-imagens, nr/og-caminho, nr/gerar-og
+(require 'nr-refs)                  ; citações e seção Referências
 (require 'ox)
 (require 'ox-latex)
 (require 'ox-html)
@@ -97,6 +103,8 @@ Duas tabelas centrais:
     ("definicao"    :latex "notas-estudo" :css "estudo.css" :opcoes nil)
     ("formalizacao" :latex "notas-estudo" :css "estudo.css" :opcoes nil)
     ("realizacao"   :latex "notas-estudo" :css "estudo.css" :opcoes nil)
+    ("referencia" :latex "notas-estudo" :css "estudo.css" :opcoes nil)
+    ("autor"      :latex "notas-estudo" :css "estudo.css" :opcoes nil)
     ("estudo"    :latex "notas-estudo" :css "estudo.css"  :opcoes nil)
     ("sintese"   :latex "sintese"      :css "sintese.css" :opcoes "toc:3")
     ("diario"    :latex "diario"       :css nil           :opcoes "toc:nil num:nil")
@@ -443,6 +451,22 @@ Dois blocos HTML independentes:
               "\n#+end_export\n"))))
 #+end_src
 
+*** Ficha bibliográfica
+
+Numa nota de =referencia=, insere a ficha formatada (a mesma que vai para a
+lista "Referências" das notas que a citam) no começo do corpo.
+
+#+begin_src emacs-lisp :tangle ../lisp/nr-export.el
+;;;; Ficha bibliográfica (só em notas de referência)
+
+(defun nr/--inserir-ficha (nota)
+  "Em uma nota de referência, insere a ficha bibliográfica antes do 1º heading."
+  (when (and nota (equal (nr/nota-tipo nota) "referencia"))
+    (save-excursion
+      (goto-char (nr/--limite-do-cabecalho))
+      (insert "\n#+begin_nota\n" (nr/formatar-referencia nota) "\n#+end_nota\n\n"))))
+#+end_src
+
 *** Passo 4: normalização de =#+DATE:=
 
 O Org aceita `#+DATE: [2026-11-12 Thu 10:00]` ou `#+DATE: <2026-11-12 qua>`.
@@ -478,9 +502,10 @@ Sequência exata:
 1. lê `#+KEYWORD:` (tipo, título, descrição, status, FILETAGS, AUTHOR);
 2. resolve tipo/cfg/nota;
 3. normaliza data;
-4. reescreve links;
-5. insere o topo;
-6. em HTML, insere o rodapé.
+4. reescreve citações em bloco e links;
+5. insere o topo (e a ficha, em notas de referência);
+6. acrescenta a seção "Referências" (HTML e LaTeX);
+7. em HTML, insere o rodapé ("Citada em" e filtros).
 
 O `when` externo evita qualquer processamento em backends que não sejam
 HTML nem LaTeX, e quando `nr/--sem-pre-export` está ligada (usada pelas
@@ -504,8 +529,13 @@ prévias de =06-previas-e-galeria.org=, que exportam só um trecho).
              (id (nr/--id-do-buffer))
              (nota (and id (nr/nota-por-id id))))
         (nr/--normalizar-data)
+        (nr/--reescrever-citacoes html)
         (nr/--reescrever-links-id html)
         (nr/--inserir-no-topo (nr/--linhas-do-topo backend kw tipo cfg nota))
+        (nr/--inserir-ficha nota)
+        (unless (equal tipo "indice")
+          (goto-char (point-max))
+          (insert (or (nr/--bloco-referencias nota) "")))
         (when html
           (goto-char (point-max))
           (insert (or (nr/--bloco-backlinks) "")
@@ -619,6 +649,14 @@ em cascata, para funcionar mesmo sem Libertinus instalada.
   fonttitle=\sffamily\bfseries,title=Exemplo,#1}
 \newtcolorbox{nota}[1][]{breakable,colback=black!3,colframe=cinzanota,
   fonttitle=\sffamily\bfseries,title=Nota,#1}
+
+% Blocos src em Org (o listings não conhece a linguagem "org")
+\lstdefinelanguage{org}{}
+
+% Citação em bloco: #+ATTR_CITA: + quote (a fonte vem em \fonte{...})
+\newcommand{\fonte}[1]{\par\nopagebreak\smallskip\hfill{\footnotesize\sffamily\color{cinzanota}--- #1}\par}
+\newtcolorbox{citacao}{breakable,enhanced,frame hidden,colback=white,
+  borderline west={2pt}{0pt}{azulnota},left=10pt,top=2pt,bottom=2pt}
 
 \endinput
 #+end_src
