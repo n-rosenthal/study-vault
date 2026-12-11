@@ -80,6 +80,9 @@ jobs:
           fi
           touch _site/.nojekyll
 
+      - name: README do repositório do site
+        run: cp "$PUBLISHING_DIR/assets/README-site.md" _site/README.md
+
       - name: Publicar no repositório do site
         uses: peaceiris/actions-gh-pages@v4
         with:
