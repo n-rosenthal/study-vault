@@ -1,0 +1,19 @@
+:PROPERTIES:
+:ID:       author--serge-lang
+:END:
+#+TITLE: LANG, Serge
+#+DATE: [2026-12-08 ter]
+#+DESCRIPTION: 
+#+NOTE_TYPE: autor
+#+FILETAGS: :french-american:mathematician:mathematics/algebra:mathematics/number-theory:autor:publish:
+
+* Sobre
+** /Wikipedia Entry/
+Serge Lang (French: [lɑ̃ɡ]; May 19, 1927 – September 12, 2005) was a French-American mathematician and activist who taught at Yale University for most of his career. He is known for his work in number theory and for his mathematics textbooks, including the influential Algebra. He received the Frank Nelson Cole Prize in 1960 and was a member of the Bourbaki group.
+
+Lang was a prolific writer of mathematical texts, often completing one on his summer vacation. Most are at the graduate level. He wrote calculus texts and also prepared a book on group cohomology for Bourbaki. Lang's Algebra, a graduate-level introduction to algebra, was a highly influential text that ran through numerous updated editions. His Steele prize citation stated, "Lang's Algebra changed the way graduate algebra is taught...It has affected all subsequent graduate-level algebra books." It contained ideas of his teacher, Artin; some of the most interesting passages in Algebraic Number Theory also reflect Artin's influence and ideas that might otherwise not have been published in that or any form.
+
+* Obras
+#+BEGIN: obras-do-autor
+
+#+END:

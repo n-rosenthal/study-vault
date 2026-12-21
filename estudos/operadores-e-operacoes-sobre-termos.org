@@ -1,0 +1,252 @@
+:PROPERTIES:
+:ID:       351eb611-1ab4-4ff2-8461-489e25009eaf
+:END:
+#+TITLE: Operadores e operações sobre termos
+#+DATE: [2026-12-19 sáb]
+#+DESCRIPTION: 
+#+STATUS: semente
+#+NOTE_TYPE: estudo
+#+FILETAGS: :formal-semantics:formal-specification:programming-languages:publish:estudo:publish:
+
+** /Fragmentos de Especificações/
+:PROPERTIES:
+:STATUS: semente
+:END:
+
+Uma vez que diversas linguagens em uma mesma =família de linguagens/note= implementam elementos análogos entre si, podemos implementar /fragmentos/ que podem ser compostos e são utilizados na implementação de especificações para linguagens inteiras.
+
+*** Fragmentos que implementam ~Boolean~
+~Boolean~ é [também] o nome do fragmento que implementa =/algebra booleana/= ou a =/categoria 2?/= . . .
+
+
+**** Termos
+Toda linguagem que implementa ~Boolean~ deve considerar seus termos:
+
+#+begin_src rust
+///! Termos de Boolean 
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum Boolean<T> {
+    // boolean True
+    True,
+
+    // boolean False
+    False,
+
+    // if t_1 then t_2 else t_3
+    If(Box<T>, Box<T>, Box<T>),
+}
+#+end_src
+
+Para que uma linguagem implemente ~Boolean~, . . .
+
+#+begin_src rust
+/// O termo da linguagem contém `Bools`.
+pub trait ProtectsBoolean: FamilyTerm {
+    // ??
+    fn from_bools(node: Boolean<Self>) -> Self;
+
+    // ??
+    fn as_bools(&self) -> Option<&Boolean<Self>>;
+}
+#+end_src
+
+**** Regras
+***** Regras de Redução e de Avaliação
+#+begin_src rust
+crate::rules! {
+    pub enum BoolStepRule {
+        IfTrue => "E-IfTrue" {
+            [] => r"\mathsf{if}\ \mathsf{true}\ \mathsf{then}\ t_2\ \mathsf{else}\ t_3 \to t_2"
+        },
+        IfFalse => "E-IfFalse" {
+            [] => r"\mathsf{if}\ \mathsf{false}\ \mathsf{then}\ t_2\ \mathsf{else}\ t_3 \to t_3"
+        },
+        If => "E-If" {
+            [r"t_1 \to t_1'"]
+                => r"\mathsf{if}\ t_1\ \mathsf{then}\ t_2\ \mathsf{else}\ t_3 \to \mathsf{if}\ t_1'\ \mathsf{then}\ t_2\ \mathsf{else}\ t_3"
+        },
+    }
+}
+
+crate::rules! {
+    pub enum BoolEvalRule {
+        IfTrue => "B-IfTrue" {
+            [r"t_1 \Downarrow \mathsf{true}", r"t_2 \Downarrow v_2"]
+                => r"\mathsf{if}\ t_1\ \mathsf{then}\ t_2\ \mathsf{else}\ t_3 \Downarrow v_2"
+        },
+        IfFalse => "B-IfFalse" {
+            [r"t_1 \Downarrow \mathsf{false}", r"t_3 \Downarrow v_3"]
+                => r"\mathsf{if}\ t_1\ \mathsf{then}\ t_2\ \mathsf{else}\ t_3 \Downarrow v_3"
+        },
+    }
+}
+#+end_src
+
+***** Regras de Tipagem
+
+#+begin_src rust
+crate::rules! {
+    pub enum BoolTypingRule {
+        True => "T-True" { [] => r"\vdash \mathsf{true} : \mathsf{Bool}" },
+        False => "T-False" { [] => r"\vdash \mathsf{false} : \mathsf{Bool}" },
+        If => "T-If" {
+            [r"\vdash t_1 : \mathsf{Bool}", r"\vdash t_2 : T", r"\vdash t_3 : T"]
+                => r"\vdash \mathsf{if}\ t_1\ \mathsf{then}\ t_2\ \mathsf{else}\ t_3 : T"
+        },
+    }
+}
+#+end_src
+
+**** Semântica Estrutural
+***** Redução de um termo em ~Boolean~
+Semântica de avaliação /small-step/; redução de um termo em ~Boolean~.
+
+#+begin_src rust
+/// Um passo de `node`. `sub` reduz um subtermo e diz onde; devolve a regra, o
+/// termo seguinte e o caminho do redex.
+pub fn step_Boolean<T: ProtectsBoolean>(
+    // o termo atual deve ser um ~Boolean~
+    node: &Boolean<T>,
+
+    // "reduz um subtermo e diz onde"?
+    sub: &mut dyn FnMut(&T) -> Option<(T, Path)>,
+) -> Option<
+        // regra de avaliação em ~Boolean~
+        (BoolStepRule,
+
+         // termo seguinte?
+         T,
+
+         // camihno de redex
+         Path)
+        >{
+
+    // Em ~Boolean~, só temos três termos distintos: true, false e if(t, t, t).
+    // true e false são valores, formas finais, não podem ser reduzidas
+    // à outro termo.
+    // portanto não devemos reduzir nem false, nem true. somente ~if~ tem
+    // passo de redução.
+
+    // considere o primeiro nó de avaliação o parâmetro ~node~.
+    // se ~node~ for um ~if~, prossiga; senão, retorne vazio (option -> none)
+    let Bools::If(condition, then_branch, else_branch) = node else { return None };
+    
+    // obtenha do ~if~ a sua condição (t_1)
+    match condition.as_bools() {
+        // t_1 = true? retorne a 3-upla (regra IfTrue, ptr "then", redex)
+        Some(Boolean::True)  => Some((BoolStepRule::IfTrue, (**then_branch).clone(), vec![])),
+        // t_1 = false? retorne a 3-upla (regra IfFalse, ptr "else", redex)
+        Some(Boolean::False) => Some((BoolStepRule::IfFalse, (**else_branch).clone(), vec![])),
+
+        // t_1 \= false and t_1 \= true? => t_1 = if
+        _ => {
+            // ?
+            
+            let (inner, mut path) = sub(condition)?;
+            path.insert(0, 0);
+            let next = T::from_bools(Boolean::If(Box::new(inner), then_branch.clone(), else_branch.clone()));
+            Some((BoolStepRule::If, next, path))
+        }
+    }
+}
+#+end_src
+
+**** Semântica Natural
+***** Avaliação de um termo em ~Boolean~
+#+begin_src rust
+pub fn eval_bools<T, R, E>(
+    term: &T,
+    node: &Bools<T>,
+    sub: &mut dyn FnMut(&T) -> Result<Derivation<Eval<T, T>, R>, E>,
+) -> Result<Derivation<Eval<T, T>, R>, E>
+where
+    T: HasBools,
+    R: Rule + From<BoolEvalRule> + From<ValueRule>,
+    E: From<EvalError<T>>,
+{
+    match node {
+        Bools::True | Bools::False => Ok(Derivation::axiom(
+            Eval { term: term.clone(), value: term.clone() },
+            ValueRule::Value.into(),
+        )),
+        Bools::If(condition, then_branch, else_branch) => {
+            let condition = sub(condition)?;
+            let (rule, branch) = match condition.conclusion.value.as_bools() {
+                Some(Bools::True) => (BoolEvalRule::IfTrue, then_branch),
+                Some(Bools::False) => (BoolEvalRule::IfFalse, else_branch),
+                _ => {
+                    let found = condition.conclusion.value.clone();
+                    return Err(EvalError::InvalidCondition { found }.into());
+                }
+            };
+            let branch = sub(branch)?;
+            let value = branch.conclusion.value.clone();
+            Ok(Derivation::node(
+                Eval { term: term.clone(), value },
+                rule.into(),
+                vec![condition, branch],
+            ))
+        }
+    }
+}
+#+end_src
+
+** Especificações
+*** ~Booleans~
+A /especificação/ ~Booleans~ /produz/ o fragmento de especificação ~Boolean~ sobre uma linguagem \( L \).
+
+#+begin_src spec
+fragment Booleans over Term is
+  extends Type;
+
+  // ── 1. vocabulary (feeds the scanner) ──────────────────────────
+  keyword  true false if then else Bool;
+
+  // ── 2. syntax: abstract and concrete in one declaration ────────
+  var t, t1, t2, t3 : Term;
+  var v             : Term [value];
+  var T, T2, T3     : Type;
+
+  syntax Term {
+    True            ::= "true"                              [value];
+    False           ::= "false"                             [value];
+    If(t1, t2, t3)  ::= "if" t1 "then" t2 "else" t3         [prefix, level 0, right-open];
+  }
+  
+  syntax Type {
+    Bool            ::= "Bool";
+  }
+
+  // ── 3. judgments: name, shape, rendering ───────────────────────
+  judgment step   : t -> t'              render "{t} \to {t'}";
+  judgment eval   : t => v               render "{t} \Downarrow {v}";
+  judgment typing : G |- t : T           render "{G} \vdash {t} : {T}";
+
+  // ── 4. rules (the single source of truth) ──────────────────────
+  rule E-IfTrue  :                       infer if true  then t2 else t3 -> t2;
+  rule E-IfFalse :                       infer if false then t2 else t3 -> t3;
+  rule E-If      : from t1 -> t1'        infer if t1 then t2 else t3 -> if t1' then t2 else t3;
+
+  rule B-IfTrue  : from t1 => true,  t2 => v2   infer if t1 then t2 else t3 => v2;
+  rule B-IfFalse : from t1 => false, t3 => v3   infer if t1 then t2 else t3 => v3;
+  // B-Value (v => v) is inherited from the backbone: it is shared by every fragment.
+
+  rule T-True    :                       infer G |- true  : Bool;
+  rule T-False   :                       infer G |- false : Bool;
+  rule T-If      : from G |- t1 : Bool, G |- t2 : T2, G |- t3 : T3
+                   where T = join(T2, T3)
+                   infer G |- if t1 then t2 else t3 : T;
+
+  // ── 5. override points ─────────────────────────────────────────
+  hook join(T2 : Type, T3 : Type) : Optional[Type] = if T2 == T3 then Some(T2) else None;
+  // Subtyping overrides `join`. Nothing else in the fragment changes.
+
+  // ── 6. tests and laws ──────────────────────────────────────────
+  example "if true then false else true"  step => "false";
+  example "if true then false else true"  eval => "false";
+  example "if true then false else true"  typing : "Bool";
+  example "if true then false"            parse-error;
+  law roundtrip;                         // parse(print(t)) == t, for every term
+  // progress and preservation come from the backbone's generic laws.
+end
+#+end_src

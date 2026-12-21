@@ -2,8 +2,8 @@
 #+AUTHOR:       n-rosenthal
 #+LANGUAGE:     pt
 #+PROPERTY:     header-args:emacs-lisp :mkdirp yes :comments no
-#+VERSION:      1.0.3
-#+VERSION-NAME: private-vaults 
+#+VERSION:      1.0.4
+#+VERSION-NAME: ontology-and-references 
 #+STARTUP:      overview
 
 * Visão geral
@@ -37,6 +37,7 @@ links.
 
 -------------------------------------------------------------------------------
 * =nr-core.el=
+
 ** Variáveis de ambiente
 
 Tudo que depende de caminho vem de variáveis de ambiente (úteis no CI) com
@@ -61,6 +62,7 @@ nomes são relativos ao vault, então o vault pode morar num caminho que
 contenha essas palavras.
 
 ** Código-fonte
+
 *** Cabeçalho, dependências e grupo de customização
 
 Bloco inicial: declara o pacote, carrega as dependências mínimas (=cl-lib=,
@@ -279,10 +281,11 @@ O ox-publish compara o :exclude com o caminho *relativo* à raiz do projeto
 #+begin_src emacs-lisp :tangle ../lisp/nr-core.el
 (defun nr/arquivos-org ()
   "Todos os .org do vault, sem descer em diretórios ocultos nem pegar backups."
-  (directory-files-recursively
-   nr/vault "\\`[^.#][^/]*\\.org\\'" nil
-   (lambda (dir)
-     (not (string-prefix-p "." (file-name-nondirectory (directory-file-name dir)))))))
+  (mapcar #'expand-file-name   ; nr/vault pode ser "~/...": o índice usa caminhos absolutos
+          (directory-files-recursively
+           nr/vault "\\`[^.#][^/]*\\.org\\'" nil
+           (lambda (dir)
+             (not (string-prefix-p "." (file-name-nondirectory (directory-file-name dir))))))))
 #+end_src
 
 *** Ontologia dos tipos de nota

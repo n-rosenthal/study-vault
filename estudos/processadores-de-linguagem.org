@@ -1,0 +1,65 @@
+:PROPERTIES:
+:ID:       f697bb2c-40e9-4fe2-815d-68c996b0232d
+:END:
+#+TITLE: Processadores de Linguagem
+#+DATE: [2026-12-21 seg]
+#+DESCRIPTION: 
+#+STATUS: semente
+#+NOTE_TYPE: estudo
+#+FILETAGS: :computer-science/compilers:estudo:publish:
+
+Um *compilador* é um programa capaz de ler um programa em uma /linguagem fonte/ e *traduzí-lo* para uma *linguagem-alvo*. [[cita:compilers-principles-techniques-and-tools::p. 2]]
+
+Um *interpretador* *não* traduz um programa em linguagem fonte para um programa-alvo; ao invés disso, um interpretador *executa as operações indicadas no programa-fonte* sobre entradas fornecidas pelo usuário e fornece os resultados tais quais seriam se o programa fosse um programa em linguagem de máquina e executável. [[cita:compilers-principles-techniques-and-tools::p. 25.2]]
+
+1. se o *programa-alvo* é um programa de *linguagem de máquina* /executável/, então o programa pode ser *chamado* pelo usuário e ser utilizado para /processamento de entradas em saídas/. [[cita:compilers-principles-techniques-and-tools::p. 25]]   
+2. o /programa-alvo em linguagem de máquina/ produzido por um compilador é normalmente *muito mais rápido* do que um interpretador mapeando entradas em saídas. Entretando, normalmente um interpretador é capaz de fornecer melhores *diagnósticos de erro* porque executa o programa linha-a-linha, /statement by statement/. [[cita:compilers-principles-techniques-and-tools::p. 25.3]]
+3. *Java*. Os processadores da linguagem Java combinam tanto compilação quanto interpretação. Um programa-fonte Java é *compilado para uma forma intermediária* /bytecodes/. Os /bytecodes/ são *interpretados por uma máquina virtual*. [[cita:compilers-principles-techniques-and-tools::p. 25.4]]
+   - *interoperabilidade*: os /bytecodes/ compilados em uma máquina podem ser executados normalmente em outra máquina (pois sua /execução real/ ocorre na máquina virtual Java, e não "no computador")
+   - *just-in-time compilers*: "/In order to achieve faster processing of inputs to outputs, some Java compilers, called just-in-time compilers, translate the bytecodes into machine language immediately before they run the intermediate program to process the input./" Este é um exemplo de um *compilador híbrido*.
+     
+4. *Além de um compilador*, *podem* ser necessários *diversos outros programas* para *criar um programa-alvo executável*:
+   1. [ programa-fonte \to programa-fonte /modificado/ ] um programa-fonte pode ser dividido em diversos módulos e em diversos arquivos: a tarefa de *coletar* diversos arquivos é, geralmente, delegada a um *preprocessor*. Além da /junção/ dos arquivos, o /preprocessor/ também é responsável pela *expansão de macros*.
+   2. [ programa-fonte /modificado/ \to programa-alvo em ling. montagem ] o programa-fonte modificado é então passado ao compilador, que é capaz de produzir um programa em linguagem de montagem.
+   3. [ programa-alvo ling. montagem \to programa-alvo ling. máquina realocável ] então o programa em linguagem de montagem é passador para um montador ou /assembler/, que produzirá código em linguagem de máquina e relocável sobre a memória.
+   4. o /linker/ resolve problemas de memória externa (e.g. referências de um arquivo para outro na memória); e
+   5. o /loader/ coloca todos os *arquivos objeto* do executável na memória primária para execução.
+
+#+ATTR_ORG: :width 600
+[[file:fig 1.5 a-language-processing-system.png]]
+
+* Java
+#+ATTR_CITA: :ref compilers-principles-techniques-and-tools :pag p. 25.4,5
+#+begin_quote
+*Example 1.1*: Java language processors combine compilation and interpretation, as shown in Fig. 1.4. A Java source program may first be compiled into an intermediate form called bytecodes. The bytecodes are then interpreted by a virtual machine. A benefit of this arrangement is that bytecodes compiled on one machine can be interpreted on another machine, perhaps across a network.
+In order to achieve faster processing of inputs to outputs, some Java compilers, called just-in-time compilers, translate the bytecodes into machine language immediately before they run the intermediate program to process the input.
+#+end_quote
+
+* Estrutura de um Compilador
+Um compilador pode ser dividido em duas etapas: *análise* e *síntese*. Chamamos aos elementos da etapa de /análise/ de *front-end* do compilador; e *back-end*, à /síntese/ do compilador.
+
+*A compilação é um processo realizado em /etapas/. Cada etapa é responsável pela /transformação/ de /uma representação/ do programa-fonte /em outra/ forma de representação.* [[cita:compilers-principles-techniques-and-tools::p. 27.4]]
+
+#+ATTR_ORG: :width 600
+[[file:fig 1.6 phases-of-a-compiler.png]]
+
+Na prática, algumas etapas são agrupadas e algumas /representações intermediárias/ entre determinadas etapas não precisam ser construídas. Não é necessário, então, que a saída de uma etapa esteja em uma forma de representação (e.g. linguagem) distinta da de entrada. 
+
+** Análise
+#+ATTR_CITA: :ref compilers-principles-techniques-and-tools :pag p. 27.2
+#+begin_quote
+The analysis part breaks up the source program into constituent pieces and imposes a grammatical structure on them. It then uses this structure to create an intermediate representation of the source program. If the analysis part detects that the source program is either syntactically ill formed or semantically unsound, then it must provide informative messages, so the user can take corrective action. The analysis part also collects information about the source program and stores it in a data structure called a symbol table, which is passed along with the intermediate representation to the synthesis part.
+#+end_quote
+
+** Síntese
+#+ATTR_CITA: :ref compilers-principles-techniques-and-tools :pag p. 27.3
+#+begin_quote
+The synthesis part constructs the desired target program from the intermediate representation and the information in the symbol table. The analysis part is often called the front end of the compiler; the synthesis part is the back end.
+#+end_quote
+
+** Otimização Independente de Máquina
+Alguns compiladores possuem uma /fase/ entre o /front-/ e o /back-end/. Esta é uma *etapa de otimização* através da qual são realizadas *transformações* sobre a *representaçõo intermediária* =[do programa-fonte]= para que as fases seguintes possam produzir um *programa-alvo melhor* (do que seria produzido sem as otimizações). *É uma fase otimizatória, portanto, é opcional.*
+
+* Fases da Compilação
+** Análise Léxica
+

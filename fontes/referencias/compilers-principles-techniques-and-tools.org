@@ -1,0 +1,19 @@
+:PROPERTIES:
+:ID:       ref--aho-compilers
+:END:
+#+TITLE: Compilers: Principles, Techniques, and Tools
+#+DATE: [2026-12-21 seg]
+#+DESCRIPTION: 
+#+NOTE_TYPE:   referencia
+#+FILETAGS:    :computer-science/compilers:text/textbook:referencia:publish:
+#+REF_TIPO:    livro
+#+REF_AUTOR:   [[id:ref--aho]]
+#+REF_ANO:     1986
+#+REF_EDITORA: Pearson Education, Inc
+#+REF_LOCAL:   
+
+* Resumo
+
+* Pontos úteis
+
+* Citações

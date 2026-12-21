@@ -110,10 +110,11 @@ O ox-publish compara o :exclude com o caminho *relativo* à raiz do projeto
 
 (defun nr/arquivos-org ()
   "Todos os .org do vault, sem descer em diretórios ocultos nem pegar backups."
-  (directory-files-recursively
-   nr/vault "\\`[^.#][^/]*\\.org\\'" nil
-   (lambda (dir)
-     (not (string-prefix-p "." (file-name-nondirectory (directory-file-name dir)))))))
+  (mapcar #'expand-file-name   ; nr/vault pode ser "~/...": o índice usa caminhos absolutos
+          (directory-files-recursively
+           nr/vault "\\`[^.#][^/]*\\.org\\'" nil
+           (lambda (dir)
+             (not (string-prefix-p "." (file-name-nondirectory (directory-file-name dir))))))))
 
 ;;;; Ontologia dos tipos de nota
 (defconst nr/ontologia

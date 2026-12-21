@@ -10,10 +10,13 @@
 
 * Notas de estudo
 #+BEGIN: notas-por-tag :tag "natural-language-processing" :tipo "estudo" :resumo t
+- [[id:25dddabb-3b57-4a2a-ba40-ac358d8798cb][Documentos e Corpus]] — 2026-11-16 · semente
+- [[id:aab35cdf-2374-4953-b9d1-bf40baa83f70][Introdução ao Processamento de Linguagem Natural]] — 2026-11-16 · semente
 #+END:
 
 * Relacionadas
 #+BEGIN: notas-relacionadas :limite 5
+
 #+END:
 
 

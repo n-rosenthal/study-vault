@@ -1,0 +1,66 @@
+:PROPERTIES:
+:ID:       compilers--exercise--aho--1-1
+:END:
+#+TITLE: Aho, Compiladores. Exercícios 1.1.
+#+DATE: [2026-12-21 seg]
+#+DESCRIPTION: 
+#+STATUS: semente
+#+NOTE_TYPE: estudo
+#+FILETAGS: :computer-science/compilers:study/exercises:estudo:publish:
+
+* Exercícios \( \S \quad 1.1. \)
+
+** \( 1.1.1 \) Qual é a diferença entre um compilador e um interpretador?
+Um compilador traduz o programa-fonte inteiro para uma linguagem-alvo antes da execução, produzindo normalmente um programa-objeto ou executável. A execução ocorre depois, sobre o código gerado.
+
+Um interpretador analisa e executa o programa-fonte diretamente, geralmente instrução por instrução ou construção por construção, sem produzir previamente um executável separado. Assim, o interpretador participa da execução e pode interromper o programa ao encontrar um erro em tempo de execução.
+
+Em resumo:
+- Compilador: tradução antecipada, execução posterior do código-alvo.
+- Interpretador: tradução/análise e execução entrelaçadas, sem código-alvo persistente obrigatório.
+
+** \( 1.1.2 \) Quais são as vantagens de (a) um compilador sobre um interpretador e (b) um interpretador sobre um compilador?
+- Vantagens do compilador sobre o interpretador:
+  - O código-alvo costuma executar mais rapidamente, pois a tradução é feita uma vez e pode ser otimizada.
+  - Não é necessário ter o interpretador disponível em tempo de execução.
+  - Erros de sintaxe e muitos erros estáticos podem ser detectados antes da execução.
+  - Permite otimizações globais e geração de código eficiente.
+  - O executável pode ser distribuído sem o código-fonte.
+
+- Vantagens do interpretador sobre o compilador:
+  - Facilita o desenvolvimento interativo e a execução parcial de programas.
+  - Maior portabilidade em alguns casos: basta haver um interpretador na plataforma.
+  - É mais simples executar programas dinamicamente, com tipos e estruturas que mudam em tempo de execução.
+  - A localização de erros em tempo de execução pode ser mais direta, pois o interpretador acompanha a execução.
+  - Dispensa uma etapa explícita de compilação antes de testar o programa.
+
+** \( 1.1.3 \) Quais vantagens há em um sistema de processamento de linguagens no qual o compilador produz linguagem de montagem, em vez de linguagem de máquina?
+Produzir linguagem de montagem em vez de código de máquina traz vantagens como:
+- O código intermediário é simbólico e legível, o que facilita inspeção e depuração.
+- O montador pode resolver rótulos, símbolos, endereçamento e relocação.
+- Separa a geração de código da codificação binária específica da máquina.
+- Facilita a manutenção e o teste do compilador, pois a saída pode ser examinada antes de ser montada.
+- Permite usar recursos do montador, como macros, diretivas e geração de arquivos-objeto relocáveis.
+- Torna mais simples adaptar o gerador de código a diferentes montadores ou convenções de montagem.
+
+** \( 1.1.4 \) Quais vantagens há em usar C como linguagem-alvo para um compilador?
+Usar C como linguagem-alvo pode ser vantajoso porque:
+- C é amplamente portável e há compiladores C maduros para muitas plataformas.
+- O compilador pode reutilizar o backend, o montador e as otimizações do compilador C.
+- Evita-se escrever um gerador completo de código de máquina para cada arquitetura.
+- O código gerado em C pode ser compilado e executado em muitos sistemas.
+- C permite expressar construções de baixo nível com eficiência, sem exigir geração direta de assembly.
+- Facilita interoperabilidade com bibliotecas e código C existentes.
+- O código C gerado é relativamente legível, o que auxilia depuração e inspeção.
+
+** \( 1.1.5 \) Descreva algumas das tarefas que um montador precisa realizar.
+Um montador (*assembler*) precisa, entre outras tarefas:
+- Traduzir mnemônicos de instruções para opcodes e formatos de instrução da máquina.
+- Interpretar modos de endereçamento e codificar operandos.
+- Atribuir endereços a rótulos e símbolos.
+- Resolver referências simbólicas e gerar informações de relocação quando necessário.
+- Processar diretivas do montador, como alocação de dados, definição de constantes e controle de seções.
+- Expandir macros, quando o montador oferece suporte a macros.
+- Gerar um arquivo-objeto relocável, frequentemente com tabela de símbolos e informações de relocação.
+- Produzir listagens de montagem para depuração e documentação.
+- Organizar o código e os dados em seções apropriadas para o ligador.

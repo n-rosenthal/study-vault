@@ -1,0 +1,14 @@
+:PROPERTIES:
+:ID:       ref--aho
+:END:
+#+TITLE: Aho, Alfred Vaino
+#+DATE: [2026-12-21 seg]
+#+DESCRIPTION: 
+#+NOTE_TYPE: autor
+#+FILETAGS: :person/computer-scientist:person/canadian:autor:publish:
+
+* Sobre
+
+* Obras
+#+BEGIN: obras-do-autor
+#+END:

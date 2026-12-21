@@ -1,0 +1,17 @@
+:PROPERTIES:
+:ID:       e7ccf210-cbcf-4fe0-b1cc-914ef9afed1d
+:END:
+#+TITLE: Termos e Expressões
+#+DATE: [2026-12-18 sex]
+#+DESCRIPTION: 
+#+STATUS: semente
+#+NOTE_TYPE: estudo
+#+FILETAGS: :formal-semantics:formal-specification:programming-languages:publish:estudo:
+
+* Ideia central
+
+* Detalhes
+
+* Exemplos
+
+* Perguntas em aberto

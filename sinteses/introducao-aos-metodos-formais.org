@@ -31,8 +31,10 @@ Major landmarks in this area include Russell’s original =ramified theory of ty
  
 * Notas de estudo
 #+BEGIN: notas-por-tag :tag "computer-science/formal-methods" :tipo "estudo" :resumo t
+/(nenhuma nota encontrada)/
 #+END:
 
 * Relacionadas
 #+BEGIN: notas-relacionadas :limite 5
+
 #+END:

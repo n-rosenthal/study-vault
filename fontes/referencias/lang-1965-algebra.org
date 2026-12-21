@@ -1,0 +1,25 @@
+:PROPERTIES:
+:ID:       ref--lang-1965-algebra
+:END:
+#+TITLE: Algebra
+#+DATE: [2026-12-08 ter]
+#+DESCRIPTION: Livro-texto em Álgebra Abstrata, utilizado mundialmente desde sua publicação em 1965.
+#+NOTE_TYPE:   referencia
+#+FILETAGS:    :referencia:publish:
+#+REF_TIPO:    livro
+#+REF_AUTOR:   [[id:author--serge-lang]]
+#+REF_ANO:     1965
+#+REF_EDITORA: Addison-Wesley
+#+REF_LOCAL:   Reading
+
+* Resumo
+** /Wikipedia Entry/
+Algebra is a graduate-level textbook on abstract algebra written by Serge Lang and was originally published by Addison-Wesley in 1965. Its intended audience is students in graduate-level courses and readers who have previously attended undergraduate-level algebra courses.
+* Pontos úteis
+** Tópicos
+- The first part, The Basic Objects of Algebra, covers groups, rings, modules, and polynomials.
+- The second part, Algebraic Equations, focuses on field theory and includes a chapter on Noetherian rings and modules.
+- The third part, Linear Algebra and Representations, contains chapters on the tensor product of modules and semi-simplicity.
+- The fourth part, Homological Algebra, covers general homology theory and finite free resolutions.
+
+* Citações
