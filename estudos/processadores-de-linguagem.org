@@ -74,11 +74,11 @@ digraph Compilation {
 [[file:comp-fases.png]]
 
 ** Análise Léxica
-\( \text{alias} \) /scanning/.
+\( \textsc{alias} \) /scanning/.
 O *analisador léxico* varre o programa-fonte enquanto /vetor de caracteres/ e agrupa os caracteres em sequências de caracteres com algum sentido comum, *lexemes*. [[cita:compilers-principles-techniques-and-tools::p. 28.3]]
 
 Para cada /lexema/, o analisador léxico produz um *par*
 
-\( \text{token}_\text{name}, \text{attribute}_\text{value} \)
+\( \quad \quad \text{< token}_\text{name >}, \text{attribute}_\text{value} \)
 
 A /lista de pares/ passa para a próxima etapa.
