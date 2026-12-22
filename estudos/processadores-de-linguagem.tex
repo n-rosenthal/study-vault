@@ -1,4 +1,4 @@
-% Created 2026-12-21 seg 21:57
+% Created 2026-12-21 seg 22:08
 % Intended LaTeX compiler: lualatex
 \documentclass[11pt,a4paper]{scrartcl}
 \usepackage{estudo}
@@ -46,7 +46,7 @@ Um \textbf{interpretador} \textbf{não} traduz um programa em linguagem fonte pa
 \includegraphics[width=.9\linewidth]{fig 1.5 a-language-processing-system.png}
 \end{center}
 \section{Java}
-\label{sec:org5023253}
+\label{sec:org557ce2c}
 \begin{citacao}
 \begin{quote}
 \textbf{Example 1.1}: Java language processors combine compilation and interpretation, as shown in Fig. 1.4. A Java source program may first be compiled into an intermediate form called bytecodes. The bytecodes are then interpreted by a virtual machine. A benefit of this arrangement is that bytecodes compiled on one machine can be interpreted on another machine, perhaps across a network.
@@ -55,7 +55,7 @@ In order to achieve faster processing of inputs to outputs, some Java compilers,
 \fonte{Aho, \textit{Compilers: Principles, Techniques, and Tools} (1986), p. p.}
 \end{citacao}
 \section{Estrutura de um Compilador}
-\label{sec:org2042440}
+\label{sec:org8f1a8bd}
 Um compilador pode ser dividido em duas etapas: \textbf{análise} e \textbf{síntese}. Chamamos aos elementos da etapa de \emph{análise} de \textbf{front-end} do compilador; e \textbf{back-end}, à \emph{síntese} do compilador.
 
 \textbf{A compilação é um processo realizado em \emph{etapas}. Cada etapa é responsável pela \emph{transformação} de \emph{uma representação} do programa-fonte \emph{em outra} forma de representação.} \href{https://n-rosenthal.github.io/fontes/referencias/compilers-principles-techniques-and-tools.html}{Aho (1986)}, p. 27.4
@@ -66,7 +66,7 @@ Um compilador pode ser dividido em duas etapas: \textbf{análise} e \textbf{sín
 
 Na prática, algumas etapas são agrupadas e algumas \emph{representações intermediárias} entre determinadas etapas não precisam ser construídas. Não é necessário, então, que a saída de uma etapa esteja em uma forma de representação (e.g. linguagem) distinta da de entrada. 
 \subsection{Análise}
-\label{sec:org575a219}
+\label{sec:org8aa114d}
 \begin{citacao}
 \begin{quote}
 The analysis part breaks up the source program into constituent pieces and imposes a grammatical structure on them. It then uses this structure to create an intermediate representation of the source program. If the analysis part detects that the source program is either syntactically ill formed or semantically unsound, then it must provide informative messages, so the user can take corrective action. The analysis part also collects information about the source program and stores it in a data structure called a symbol table, which is passed along with the intermediate representation to the synthesis part.
@@ -74,7 +74,7 @@ The analysis part breaks up the source program into constituent pieces and impos
 \fonte{Aho, \textit{Compilers: Principles, Techniques, and Tools} (1986), p. p.}
 \end{citacao}
 \subsection{Síntese}
-\label{sec:orgeec68bf}
+\label{sec:orgc2f1419}
 \begin{citacao}
 \begin{quote}
 The synthesis part constructs the desired target program from the intermediate representation and the information in the symbol table. The analysis part is often called the front end of the compiler; the synthesis part is the back end.
@@ -82,13 +82,17 @@ The synthesis part constructs the desired target program from the intermediate r
 \fonte{Aho, \textit{Compilers: Principles, Techniques, and Tools} (1986), p. p.}
 \end{citacao}
 \subsection{Otimização Independente de Máquina}
-\label{sec:org7833abf}
+\label{sec:orgc122d30}
 Alguns compiladores possuem uma \emph{fase} entre o \emph{front-} e o \emph{back-end}. Esta é uma \textbf{etapa de otimização} através da qual são realizadas \textbf{transformações} sobre a \textbf{representaçõo intermediária} \texttt{[do programa-fonte]} para que as fases seguintes possam produzir um \textbf{programa-alvo melhor} (do que seria produzido sem as otimizações). \textbf{É uma fase otimizatória, portanto, é opcional.}
 \section{Fases da Compilação}
-\label{sec:orgc3e52ed}
+\label{sec:orgd60f01b}
 
+\begin{center}
+\includegraphics[width=.9\linewidth]{comp-fases.png}
+\label{}
+\end{center}
 \subsection{Análise Léxica}
-\label{sec:org92f6746}
+\label{sec:org1fbceff}
 \(\text{alias}\) \emph{scanning}.
 O \textbf{analisador léxico} varre o programa-fonte enquanto \emph{vetor de caracteres} e agrupa os caracteres em sequências de caracteres com algum sentido comum, \textbf{lexemes}. \href{https://n-rosenthal.github.io/fontes/referencias/compilers-principles-techniques-and-tools.html}{Aho (1986)}, p. 28.3
 
