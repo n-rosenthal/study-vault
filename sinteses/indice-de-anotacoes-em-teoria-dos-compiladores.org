@@ -1,0 +1,33 @@
+:PROPERTIES:
+:ID:       91833271-54c2-46ba-9353-67a364fdc75b
+:END:
+#+TITLE: Índice de Anotações em Teoria dos Compiladores
+#+DATE: [2026-12-22 ter]
+#+DESCRIPTION: 
+#+STATUS: semente
+#+NOTE_TYPE: sintese
+#+FILETAGS: :computer-science/compilers:computer-science/programming-languages:computer-science/formal-languages:sintese:publish:
+
+* Conceitos
+** Introdução & Conceitos Iniciais
+- o que torna um programa /executável/? o que é /executar/ um programa?
+- linguagem de montagem (/mnemônica/) e linguagem de máquina;
+- compilação e execução em Java  
+
+*** processadores de texto
+**** [[id:compilers--def][compiladores]]
+**** =conceito/interpretador=
+*** estrutura de um =conceito/compilador=
+**** [[id:compilers--analysis-and-synthesis--def][/front-end/ e /back-end/ & /análise/ e /síntese/]]
+*** [[id:compilers--compilation-phases--def][fases da compilação]]
+**** =conceito/análise léxica=
+**** =conceito/análise sintática=
+**** =conceito/análise semântica=
+
+* Notas de estudo
+#+BEGIN: notas-por-tag :tag "computer-science/compilers" :tipo "estudo" :resumo t
+#+END:
+
+* Relacionadas
+#+BEGIN: notas-relacionadas :limite 5
+#+END:

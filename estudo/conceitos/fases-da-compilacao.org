@@ -1,0 +1,35 @@
+:PROPERTIES:
+:ID:       compilers--compilation-phases--def
+:END:
+#+TITLE: Fases da Compilação
+#+DATE: [2026-12-22 ter]
+#+DESCRIPTION: 
+#+STATUS: semente
+#+NOTE_TYPE: conceito
+#+FILETAGS: :computer-science/compilers:conceito:publish:
+
+
+#+begin_teorema
+Durante as [[id:compilers--analysis-and-synthesis--def][etapas da /análise/ e da /síntese/ em um compilador]], percebemos que este opera *em uma sequência de fases*. [[cita:compilers-principles-techniques-and-tools::p. 4.5]]
+#+end_teorema
+
+1. na prática, diversas fases podem ser agrupadas em uma só fase;
+2. não é necessário que, para *toda* fase, a /representação/ de entrada seja diferente da /representação/ ("~formato~") da saída.
+
+   
+* (~imagem~) /fases de um compilador/
+#+ATTR_ORG: :width 600
+[[file:compilers--phases-of-a-compiler.png]]
+
+
+* (~imagem~) /fases e representações intermediárias/
+Exemplo para um comando de atribuição.
+
+#+ATTR_ORG: :width 600
+[[file:compilers--translation-of-an-assignment-statement.png]]
+
+* =conceito/Fase de Otimização Independente de Máquina=
+#+ATTR_CITA: :ref compilers-principles-techniques-and-tools :pag p. 5.2
+#+begin_quote
+Some compilers have a machine-independent optimization phase between the front end and the back end. The purpose of this optimization phase is to perform transformations on the intermediate representation, so that the back end can produce a better target program than it would have otherwise produced from an unoptimized intermediate representation. Since optimization is optional, one or the other of the two optimization phases shown in Fig. 1.6 may be missing.
+#+end_quote

@@ -1,0 +1,75 @@
+:PROPERTIES:
+:ID:       fba32ae9-358a-406d-950c-70dbc41418e6
+:END:
+#+TITLE: Análise Léxica
+#+DATE: [2026-12-22 ter]
+#+DESCRIPTION: 
+#+STATUS: semente
+#+NOTE_TYPE: conceito
+#+FILETAGS: :computer-science/compilers:conceito:publish:
+
+* Definição
+~ALIAS~ \( \quad \) /scanning/.
+
+
+#+begin_definicao
+A /primeira etapa/ de um [[id:compiler--def][compilador]] é a *análise léxica* ou /scanning/.
+
+O *analisador léxico* é responsável pela leitura do *programa-fonte*, caracter-a-caracter, e seu /agrupamento em sequências semânticas/ chamadas *lexemas*.
+
+Para cada lexema, o analisador léxico deverá produzir um *token*. Ao final, o analisador léxico produzirá uma *lista de /tokens/.*
+#+end_definicao
+
+
+** /Token/ do Analisador Léxico
+O /token/ produzido para cada lexema pelo analisador léxico é um *par* ~nome do token~ e ~valor do atributo~.
+
+\((
+
+< \text{nome do } \textit{token} \text{,  valor do atributo} >
+
+))/
+
+1. O *nome do token* é um *símbolo abstrato* que será utilizado durante a *análise sintática*.
+2. O *valor do atributo* é a *entrada* na *tabela de símbolos* para o símbolo apontado por este *token*.
+
+* Exemplo de Análise Léxica
+Considere [[cita:compilers-principles-techniques-and-tools::p. 5, \S 1.2.1]]
+
+\((
+
+\code{position} = \code{initial} + \code{rate} * 60
+
+\))
+
+A tabela de símbolos associa informações a identificadores, como seu nome e seu tipo.
+
+*Primeiro*: mapeamento do lexema ~position~ para o /token/ ~<id, 1>~
+Considere que ~id~ é um /símbolo/ para =identifier=.
+Queremos dizer que ~position~ é uma variável (i.e. identificador).
+~1~ é a /entrada/ na tabela de símbolos para ~position~, ou seja, na primeira posição da tabela de símbolos estão *informações sobre o identificador* ~position~.
+
+*Segundo*: O /símbolo de atribuição/ ~=~ é mapeado para um /token/ ~<=>~.
+Este /token/ não necessita de valor para atributo, então é omitido.
+Poderíamos ter associado um nome ao símbolo, como ~<assign>~; mas [[cita:compilers-principles-techniques-and-tools::p. 6]] não o fez.
+
+*Terceiro*: associamos ~initial~ ao /token/ ~<id, 2>~.
+
+*Quarto*: associamos ~+~ ao /token/ ~<+>~.
+
+*Quinto*: ~rate~ é o lexema que associaremos ao /token/ ~<id, 3>~.
+
+*Sexto*: associamos ~*~ ao /token/ ~<*>~.
+
+*Sétimo*: ~60~ é associado à ~<60>~.
+
+Ao final de nossa análise, produzimos a seguinte lista de /tokens/: ~<id, 1> <=> <id, 2> <+> <id, 3> <*> <60>~.
+
+e uma tabela de símbolos
+
+| entrada | símbolo  | tabela |
+|---------+----------+--------|
+|       1 | ~position~ | ...    |
+|       2 | ~initial~  | ...    |
+|       3 | ~rate~     | ...    |
+

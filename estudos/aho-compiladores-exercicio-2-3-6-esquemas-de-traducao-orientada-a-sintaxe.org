@@ -1,0 +1,255 @@
+:PROPERTIES:
+:ID:       exercise--aho-compilers--2.3.6
+:END:
+#+TITLE: Aho, Compiladores. Exercícios 2.3.6.
+#+DATE: [2026-12-22 ter]
+#+DESCRIPTION:
+#+STATUS: semente
+#+NOTE_TYPE: estudo
+#+FILETAGS: :computer-science/compilers:study/exercises:estudo:publish:
+
+* Exercícios \( \S \quad 2.3.6 \) – Tradução Dirigida pela Sintaxe
+
+** \( 2.3.1 \) Exercício 2.3.1
+#+begin_quote
+Construct a syntax-directed translation scheme that translates arithmetic expressions from infix notation into prefix notation in which an operator appears before its operands; e.g., - x y is the prefix notation for x - y. Give annotated parse trees for the inputs 9-5+2 and 9-5*2.
+#+end_quote
+
+*** Gramática
+#+begin_example
+expr -> expr + term | expr - term | term
+term -> term * factor | term / factor | factor
+factor -> ( expr ) | num
+#+end_example
+
+*** Esquema de tradução (SDT)
+A ação é colocada no *início* da produção para que o operador seja impresso antes dos operandos:
+
+#+begin_example
+expr   -> { print('+') } expr1 + term
+        | { print('-') } expr1 - term
+        | term
+term   -> { print('*') } term1 * factor
+        | { print('/') } term1 / factor
+        | factor
+factor -> ( expr )
+        | num { print(num.lexeme) }
+#+end_example
+
+Observação: em implementações bottom-up (ex.: yacc/bison), ações no meio da produção devem ser transformadas em novos não-terminais (ex.: =expr -> A expr1 + term=, =A -> ε { print('+') }=) para preservar a ordem de execução.
+
+*** Árvore sintática anotada para =9-5+2=
+
+#+begin_example
+expr  → "+ - 9 5 2"
+├── { print('+') }  → "+"
+├── expr1  → "- 9 5"
+│   ├── { print('-') }  → "-"
+│   ├── expr2  → "9"
+│   │   └── term → factor → num(9)  → "9"
+│   ├── "-"
+│   └── term2  → "5"
+│       └── factor → num(5)  → "5"
+├── "+"
+└── term  → "2"
+    └── factor → num(2)  → "2"
+#+end_example
+
+Saída final: =+ - 9 5 2= ✓
+
+*** Árvore sintática anotada para =9-5*2=
+
+#+begin_example
+expr  → "- 9 * 5 2"
+├── { print('-') }  → "-"
+├── expr1  → "9"
+│   └── term → factor → num(9)  → "9"
+├── "-"
+└── term  → "* 5 2"
+    ├── { print('*') }  → "*"
+    ├── term1  → "5"
+    │   └── factor → num(5)  → "5"
+    ├── "*"
+    └── factor → num(2)  → "2"
+#+end_example
+
+Saída final: =- 9 * 5 2= ✓
+
+** \( 2.3.2 \) Exercício 2.3.2
+#+begin_quote
+Construct a syntax-directed translation scheme that translates arithmetic expressions from postfix notation into infix notation. Give annotated parse trees for the inputs 95-2* and 952*-.
+#+end_quote
+
+*** Gramática para notação pós-fixa
+#+begin_example
+E -> E E op | num
+op -> + | - | * | /
+#+end_example
+
+*** Esquema de tradução (SDT)
+#+begin_example
+E -> E1 E2 op { E.val = "(" || E1.val || op.lexeme || E2.val || ")" }
+E -> num       { E.val = num.lexeme }
+#+end_example
+
+A versão acima sempre coloca parênteses externos, garantindo que a estrutura da expressão seja preservada. Se se desejar evitar parênteses redundantes, pode-se usar um atributo auxiliar =is_atom= ou remover os parênteses externos na raiz.
+
+*** Árvore sintática anotada para =95-2*=
+
+#+begin_example
+E  val = "((9-5)*2)"
+├── E1  val = "(9-5)"
+│   ├── E3  val = "9"
+│   │   └── num(9)
+│   ├── E4  val = "5"
+│   │   └── num(5)
+│   └── "-"
+├── E2  val = "2"
+│   └── num(2)
+└── "*"
+#+end_example
+
+Sem os parênteses externos: =(9-5)*2=. Sem parênteses: =9-5*2=, que *não* é equivalente (a precedência mudaria o valor).
+
+*** Árvore sintática anotada para =952*-=
+
+#+begin_example
+E  val = "(9-(5*2))"
+├── E1  val = "9"
+│   └── num(9)
+├── E2  val = "(5*2)"
+│   ├── E3  val = "5"
+│   │   └── num(5)
+│   ├── E4  val = "2"
+│   │   └── num(2)
+│   └── "*"
+└── "-"
+#+end_example
+
+Sem os parênteses externos: =9-(5*2)=, equivalente a =9-5*2=.
+
+** \( 2.3.3 \) Exercício 2.3.3
+#+begin_quote
+Construct a syntax-directed translation scheme that translates integers into roman numerals.
+#+end_quote
+
+*** Gramática
+#+begin_example
+N -> digit N_rest
+N -> ε
+#+end_example
+
+*** Esquema de tradução (SDD/SDT)
+Atributos:
+- =N.len= (sintetizado): número de dígitos no numeral.
+- =N.val= (sintetizado): representação em algarismos romanos.
+- =rom(d, p)=: função que mapeia o dígito =d= na posição =p= (0 = unidades, 1 = dezenas, 2 = centenas, 3 = milhares).
+
+#+begin_example
+N -> digit N_rest {
+        N.len = 1 + N_rest.len;
+        N.val = rom(digit.lexeme, N_rest.len) || N_rest.val
+     }
+N -> ε {
+        N.len = 0;
+        N.val = ""
+     }
+#+end_example
+
+*** Tabela de =rom(d, p)=
+
+| dígito | p=0 (unid.) | p=1 (dezenas) | p=2 (centenas) | p=3 (milhares) |
+|--------+-------------+---------------+----------------+----------------|
+| 1      | I           | X             | C              | M              |
+| 2      | II          | XX            | CC             | MM             |
+| 3      | III         | XXX           | CCC            | MMM            |
+| 4      | IV          | XL            | CD             | (M̄)            |
+| 5      | V           | L             | D              | (V̄)            |
+| 6      | VI          | LX            | DC             | (V̄I)           |
+| 7      | VII         | LXX           | DCC            | (V̄II)          |
+| 8      | VIII        | LXXX          | DCCC           | (V̄III)         |
+| 9      | IX          | XC            | CM             | (ĪX)           |
+
+Algarismos romanos padrão cobrem 1–3999; para milhares 4–9 usa-se usualmente a barra superior (vinculum).
+
+*** Exemplo: =1994=
+- =N -> 1 N'(994)=: =N'.len= = 3 → =rom(1,3)= = =M=
+- =N' -> 9 N''(94)=: =N''.len= = 2 → =rom(9,2)= = =CM=
+- =N'' -> 9 N'''(4)=: =N'''.len= = 1 → =rom(9,1)= = =XC=
+- =N''' -> 4 N''''(ε)=: =N''''.len= = 0 → =rom(4,0)= = =IV=
+- =N'''' -> ε=: =val = ""=
+
+Resultado: =MCMXCIV= ✓
+
+** \( 2.3.4 \) Exercício 2.3.4
+#+begin_quote
+Construct a syntax-directed translation scheme that translates roman numerals into integers.
+#+end_quote
+
+*** Gramática
+#+begin_example
+R -> sym R_rest
+R -> ε
+sym -> I | V | X | L | C | D | M
+#+end_example
+
+*** Esquema de tradução (SDD/SDT)
+Atributos:
+- =R.val= (sintetizado): valor inteiro.
+- =R.first= (sintetizado): valor do símbolo mais à esquerda de =R= (0 se =R= for vazio).
+
+Regra: se o valor do símbolo atual for menor que o do símbolo seguinte, subtrai-se; caso contrário, soma-se.
+
+#+begin_example
+R -> sym R_rest {
+        R.first = val(sym);
+        if (val(sym) >= R_rest.first)
+            R.val = R_rest.val + val(sym);
+        else
+            R.val = R_rest.val - val(sym)
+     }
+R -> ε {
+        R.first = 0;
+        R.val = 0
+     }
+#+end_example
+
+Valores dos símbolos: I=1, V=5, X=10, L=50, C=100, D=500, M=1000.
+
+O sentinela =R.first = 0= para =R= vazio garante que o último símbolo (mais à direita) sempre seja somado, pois =val(sym) >= 0=.
+
+*** Exemplo: =MCMXCIV= (=1994=)
+- =V=: =R.first=5, =R.val=5=
+- =IV=: =I= (1) < 5 → =R.val = 5 − 1 = 4=, =R.first = 1=
+- =CIV=: =C= (100) ≥ 1 → =R.val = 4 + 100 = 104=, =R.first = 100=
+- =XCIV=: =X= (10) < 100 → =R.val = 104 − 10 = 94=, =R.first = 10=
+- =MXCIV=: =M= (1000) ≥ 10 → =R.val = 94 + 1000 = 1094=, =R.first = 1000=
+- =CMXCIV=: =C= (100) < 1000 → =R.val = 1094 − 100 = 994=, =R.first = 100=
+- =MCMXCIV=: =M= (1000) ≥ 100 → =R.val = 994 + 1000 = 1994=, =R.first = 1000=
+
+Resultado: =1994= ✓
+
+** \( 2.3.5 \) Exercício 2.3.5
+#+begin_quote
+Construct a syntax-directed translation scheme that translates postfix arithmetic expressions into equivalent infix arithmetic expressions.
+#+end_quote
+
+Este exercício é essencialmente equivalente ao 2.3.2: a tradução de pós-fixa para infixa. A mesma gramática e o mesmo SDT se aplicam.
+
+*** Gramática
+#+begin_example
+E -> E E op | num
+op -> + | - | * | /
+#+end_example
+
+*** Esquema de tradução (SDT)
+#+begin_example
+E -> E1 E2 op { E.val = "(" || E1.val || op.lexeme || E2.val || ")" }
+E -> num       { E.val = num.lexeme }
+#+end_example
+
+*** Exemplos
+- =95-2*= → =((9-5)*2)= (ou =(9-5)*2= sem os parênteses externos)
+- =952*-= → =(9-(5*2))= (ou =9-(5*2)=)
+
+As árvores sintáticas anotadas são as mesmas apresentadas no Exercício 2.3.2.

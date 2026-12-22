@@ -1,0 +1,29 @@
+:PROPERTIES:
+:ID:       compilers--analysis-and-synthesis--def
+:END:
+#+TITLE: Análise e Síntese em Compiladores
+#+DATE: [2026-12-22 ter]
+#+DESCRIPTION: 
+#+STATUS: semente
+#+NOTE_TYPE: conceito
+#+FILETAGS: :computer-science/compilers:conceito:publish:
+
+* Definição
+
+#+begin_definicao
+As *estrutura* de um compilador é constituída por uma série de programas. Há dois /agrupamentos/ importantes quanto a sua função: uma parte dedicada à *anàlise* do programa-fonte, e outra à *síntese* do programa-alvo. [[cita:compilers-principles-techniques-and-tools::p. 4.1]]
+#+end_definicao
+
+#+begin_definicao
+A parte *analítica* toma o *programa-fonte* e /quebra-o em seus elementos constituintes/, *impondo estrutura gramatical sobre eles*. Esta estrutura é utilizada para a construção de uma =conceito/representação intermediária= do programa-fonte. A análise também é responsável por *detectar erros de sintaxe* do programa de entrada e fornecer /feedback/ diagnóstico.
+
+A estrutura de dados =conceito/tabela de símbolos= é construída durante a análise e é utilizada, juntamente com a =conceito/representação intermediária=, para a etapa de síntese. [[cita:compilers-principles-techniques-and-tools::p. 4.2]]
+
+A etapa de análise também é conhecida por *front-end* do compilador. [[cita:compilers-principles-techniques-and-tools::p. 4.4]]
+#+end_definicao
+
+#+begin_definicao
+A *síntese* é a construção, através da =conceito/tabela de símbolos= e da =conceito/representação intermediária=, do programa-alvo. [[cita:compilers-principles-techniques-and-tools::p. 4.3]]
+
+A etapa de síntese também é conhecida por *back-end* do compilador. [[cita:compilers-principles-techniques-and-tools::p. 4.4]]
+#+end_definicao

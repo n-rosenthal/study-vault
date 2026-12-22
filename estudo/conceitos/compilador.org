@@ -1,0 +1,14 @@
+:PROPERTIES:
+:ID:       def--compiler
+:END:
+#+TITLE: Compilador
+#+DATE: [2026-12-22 ter]
+#+DESCRIPTION: 
+#+STATUS: semente
+#+NOTE_TYPE: conceito
+#+FILETAGS: :computer-science/compilers:conceito:publish:
+
+#+begin_definicao
+Um /programa compilador/ é um programa capaz de tomar como entrada um *programa-fonte*, em um linguagem, e produzir um *programa-alvo*, em possivelmente outra linguagem.
+#+end_definicao
+ 
