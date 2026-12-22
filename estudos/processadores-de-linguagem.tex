@@ -1,0 +1,100 @@
+% Created 2026-12-21 seg 21:57
+% Intended LaTeX compiler: lualatex
+\documentclass[11pt,a4paper]{scrartcl}
+\usepackage{estudo}
+
+\usepackage{graphicx}
+\usepackage{longtable}
+\usepackage{wrapfig}
+\usepackage{capt-of}
+\usepackage[normalem]{ulem}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\begingroup\catcode`\%=12 \catcode`\_=12 \catcode`\#=12 \gdef\nrurl{https://n-rosenthal.github.io/estudos/processadores-de-linguagem.html}\endgroup
+\author{n-rosenthal}
+\date{2026-12-21}
+\title{Processadores de Linguagem}
+\begin{document}
+
+\maketitle
+\tableofcontents
+
+Um \textbf{compilador} é um programa capaz de ler um programa em uma \emph{linguagem fonte} e \textbf{traduzí-lo} para uma \textbf{linguagem-alvo}. \href{https://n-rosenthal.github.io/fontes/referencias/compilers-principles-techniques-and-tools.html}{Aho (1986)}, p. 2
+
+Um \textbf{interpretador} \textbf{não} traduz um programa em linguagem fonte para um programa-alvo; ao invés disso, um interpretador \textbf{executa as operações indicadas no programa-fonte} sobre entradas fornecidas pelo usuário e fornece os resultados tais quais seriam se o programa fosse um programa em linguagem de máquina e executável. \href{https://n-rosenthal.github.io/fontes/referencias/compilers-principles-techniques-and-tools.html}{Aho (1986)}, p. 25.2
+
+\begin{enumerate}
+\item se o \textbf{programa-alvo} é um programa de \textbf{linguagem de máquina} \emph{executável}, então o programa pode ser \textbf{chamado} pelo usuário e ser utilizado para \emph{processamento de entradas em saídas}. \href{https://n-rosenthal.github.io/fontes/referencias/compilers-principles-techniques-and-tools.html}{Aho (1986)}, p. 25
+\item o \emph{programa-alvo em linguagem de máquina} produzido por um compilador é normalmente \textbf{muito mais rápido} do que um interpretador mapeando entradas em saídas. Entretando, normalmente um interpretador é capaz de fornecer melhores \textbf{diagnósticos de erro} porque executa o programa linha-a-linha, \emph{statement by statement}. \href{https://n-rosenthal.github.io/fontes/referencias/compilers-principles-techniques-and-tools.html}{Aho (1986)}, p. 25.3
+\item \textbf{Java}. Os processadores da linguagem Java combinam tanto compilação quanto interpretação. Um programa-fonte Java é \textbf{compilado para uma forma intermediária} \emph{bytecodes}. Os \emph{bytecodes} são \textbf{interpretados por uma máquina virtual}. \href{https://n-rosenthal.github.io/fontes/referencias/compilers-principles-techniques-and-tools.html}{Aho (1986)}, p. 25.4
+\begin{itemize}
+\item \textbf{interoperabilidade}: os \emph{bytecodes} compilados em uma máquina podem ser executados normalmente em outra máquina (pois sua \emph{execução real} ocorre na máquina virtual Java, e não "no computador")
+\item \textbf{just-in-time compilers}: "\emph{In order to achieve faster processing of inputs to outputs, some Java compilers, called just-in-time compilers, translate the bytecodes into machine language immediately before they run the intermediate program to process the input.}" Este é um exemplo de um \textbf{compilador híbrido}.
+\end{itemize}
+
+\item \textbf{Além de um compilador}, \textbf{podem} ser necessários \textbf{diversos outros programas} para \textbf{criar um programa-alvo executável}:
+\begin{enumerate}
+\item {[} programa-fonte \(\to\) programa-fonte \emph{modificado} ] um programa-fonte pode ser dividido em diversos módulos e em diversos arquivos: a tarefa de \textbf{coletar} diversos arquivos é, geralmente, delegada a um \textbf{preprocessor}. Além da \emph{junção} dos arquivos, o \emph{preprocessor} também é responsável pela \textbf{expansão de macros}.
+\item {[} programa-fonte \emph{modificado} \(\to\) programa-alvo em ling. montagem ] o programa-fonte modificado é então passado ao compilador, que é capaz de produzir um programa em linguagem de montagem.
+\item {[} programa-alvo ling. montagem \(\to\) programa-alvo ling. máquina realocável ] então o programa em linguagem de montagem é passador para um montador ou \emph{assembler}, que produzirá código em linguagem de máquina e relocável sobre a memória.
+\item o \emph{linker} resolve problemas de memória externa (e.g. referências de um arquivo para outro na memória); e
+\item o \emph{loader} coloca todos os \textbf{arquivos objeto} do executável na memória primária para execução.
+\end{enumerate}
+\end{enumerate}
+
+\begin{center}
+\includegraphics[width=.9\linewidth]{fig 1.5 a-language-processing-system.png}
+\end{center}
+\section{Java}
+\label{sec:org5023253}
+\begin{citacao}
+\begin{quote}
+\textbf{Example 1.1}: Java language processors combine compilation and interpretation, as shown in Fig. 1.4. A Java source program may first be compiled into an intermediate form called bytecodes. The bytecodes are then interpreted by a virtual machine. A benefit of this arrangement is that bytecodes compiled on one machine can be interpreted on another machine, perhaps across a network.
+In order to achieve faster processing of inputs to outputs, some Java compilers, called just-in-time compilers, translate the bytecodes into machine language immediately before they run the intermediate program to process the input.
+\end{quote}
+\fonte{Aho, \textit{Compilers: Principles, Techniques, and Tools} (1986), p. p.}
+\end{citacao}
+\section{Estrutura de um Compilador}
+\label{sec:org2042440}
+Um compilador pode ser dividido em duas etapas: \textbf{análise} e \textbf{síntese}. Chamamos aos elementos da etapa de \emph{análise} de \textbf{front-end} do compilador; e \textbf{back-end}, à \emph{síntese} do compilador.
+
+\textbf{A compilação é um processo realizado em \emph{etapas}. Cada etapa é responsável pela \emph{transformação} de \emph{uma representação} do programa-fonte \emph{em outra} forma de representação.} \href{https://n-rosenthal.github.io/fontes/referencias/compilers-principles-techniques-and-tools.html}{Aho (1986)}, p. 27.4
+
+\begin{center}
+\includegraphics[width=.9\linewidth]{fig 1.6 phases-of-a-compiler.png}
+\end{center}
+
+Na prática, algumas etapas são agrupadas e algumas \emph{representações intermediárias} entre determinadas etapas não precisam ser construídas. Não é necessário, então, que a saída de uma etapa esteja em uma forma de representação (e.g. linguagem) distinta da de entrada. 
+\subsection{Análise}
+\label{sec:org575a219}
+\begin{citacao}
+\begin{quote}
+The analysis part breaks up the source program into constituent pieces and imposes a grammatical structure on them. It then uses this structure to create an intermediate representation of the source program. If the analysis part detects that the source program is either syntactically ill formed or semantically unsound, then it must provide informative messages, so the user can take corrective action. The analysis part also collects information about the source program and stores it in a data structure called a symbol table, which is passed along with the intermediate representation to the synthesis part.
+\end{quote}
+\fonte{Aho, \textit{Compilers: Principles, Techniques, and Tools} (1986), p. p.}
+\end{citacao}
+\subsection{Síntese}
+\label{sec:orgeec68bf}
+\begin{citacao}
+\begin{quote}
+The synthesis part constructs the desired target program from the intermediate representation and the information in the symbol table. The analysis part is often called the front end of the compiler; the synthesis part is the back end.
+\end{quote}
+\fonte{Aho, \textit{Compilers: Principles, Techniques, and Tools} (1986), p. p.}
+\end{citacao}
+\subsection{Otimização Independente de Máquina}
+\label{sec:org7833abf}
+Alguns compiladores possuem uma \emph{fase} entre o \emph{front-} e o \emph{back-end}. Esta é uma \textbf{etapa de otimização} através da qual são realizadas \textbf{transformações} sobre a \textbf{representaçõo intermediária} \texttt{[do programa-fonte]} para que as fases seguintes possam produzir um \textbf{programa-alvo melhor} (do que seria produzido sem as otimizações). \textbf{É uma fase otimizatória, portanto, é opcional.}
+\section{Fases da Compilação}
+\label{sec:orgc3e52ed}
+
+\subsection{Análise Léxica}
+\label{sec:org92f6746}
+\(\text{alias}\) \emph{scanning}.
+O \textbf{analisador léxico} varre o programa-fonte enquanto \emph{vetor de caracteres} e agrupa os caracteres em sequências de caracteres com algum sentido comum, \textbf{lexemes}. \href{https://n-rosenthal.github.io/fontes/referencias/compilers-principles-techniques-and-tools.html}{Aho (1986)}, p. 28.3
+
+Para cada \emph{lexema}, o analisador léxico produz um \textbf{par}
+
+\(\text{token}_\text{name}, \text{attribute}_\text{value}\)
+
+A \emph{lista de pares} passa para a próxima etapa.
+\end{document}

@@ -61,5 +61,21 @@ The synthesis part constructs the desired target program from the intermediate r
 Alguns compiladores possuem uma /fase/ entre o /front-/ e o /back-end/. Esta é uma *etapa de otimização* através da qual são realizadas *transformações* sobre a *representaçõo intermediária* =[do programa-fonte]= para que as fases seguintes possam produzir um *programa-alvo melhor* (do que seria produzido sem as otimizações). *É uma fase otimizatória, portanto, é opcional.*
 
 * Fases da Compilação
-** Análise Léxica
 
+#+begin_src dot :file comp-fases.png :exports results :eval never-export
+digraph Compilation {
+  rankdir=LR; dpi=200;
+  node [shape=box];
+  "lexical analysis" -> "syntactic analysis";
+}
+#+end_src
+
+** Análise Léxica
+\( \text{alias} \) /scanning/.
+O *analisador léxico* varre o programa-fonte enquanto /vetor de caracteres/ e agrupa os caracteres em sequências de caracteres com algum sentido comum, *lexemes*. [[cita:compilers-principles-techniques-and-tools::p. 28.3]]
+
+Para cada /lexema/, o analisador léxico produz um *par*
+
+\( \text{token}_\text{name}, \text{attribute}_\text{value} \)
+
+A /lista de pares/ passa para a próxima etapa.
