@@ -1,0 +1,44 @@
+:PROPERTIES:
+:ID:       4befcde8-54d6-4c58-b303-358c019a6d9c
+:END:
+#+TITLE: Compiladores, Aho. Exercício 1.3
+#+DATE: [2026-12-22 ter]
+#+DESCRIPTION: 
+#+STATUS: semente
+#+NOTE_TYPE: estudo
+#+FILETAGS: :computer-science/compilers:study/exercise:estudo:publish:
+
+* Classificação por termos
+
+| Linguagem | Imperativo | Declarativo | von Neumann | Orientado a Objetos | Funcional | 3ª Geração | 4ª Geração | Scripting |
+|-----------+------------+-------------+-------------+---------------------+-----------+------------+------------+-----------|
+| C         | Sim        | Não         | Sim         | Não                 | Não       | Sim        | Não        | Não       |
+| C++       | Sim        | Não         | Sim         | Sim                 | Não       | Sim        | Não        | Não       |
+| Cobol     | Sim        | Não         | Sim         | Não                 | Não       | Sim        | Não        | Não       |
+| Fortran   | Sim        | Não         | Sim         | Não                 | Não       | Sim        | Não        | Não       |
+| Java      | Sim        | Não         | Sim         | Sim                 | Não       | Sim        | Não        | Não       |
+| Lisp      | Não        | Sim         | Não         | Não                 | Sim       | Sim        | Não        | Não       |
+| ML        | Não        | Sim         | Não         | Não                 | Sim       | Sim        | Não        | Não       |
+| Perl      | Sim        | Não         | Sim         | Parcial             | Parcial   | Sim        | Parcial    | Sim       |
+| Python    | Sim        | Não         | Sim         | Sim                 | Parcial   | Sim        | Parcial    | Sim       |
+| VB        | Sim        | Não         | Sim         | Sim (VB.NET)        | Não       | Sim        | Não        | Parcial   |
+
+* Notas
+
+- **Imperativo**: linguagens nas quais o programa especifica *como* a computação deve ser feita, com estado e atribuições. C, C++, Java, Cobol, Fortran, Perl e Python seguem essa abordagem.
+- **Declarativo**: o programa especifica *o que* deve ser computado, sem detalhar o fluxo de controle. Lisp e ML são exemplos clássicos, sendo também funcionais[reference:1].
+- **von Neumann**: o modelo computacional é baseado na arquitetura de von Neumann (variáveis que imitam células de memória, controle sequencial). Fortran, C, Cobol, C++ e Java são normalmente incluídos nessa categoria[reference:3].
+- **Orientado a objetos**: suporta programação orientada a objetos (classes, objetos, herança). C++, Java, Python e VB.NET são exemplos[reference:5].
+- **Funcional**: paradigma baseado na avaliação de funções matemáticas, sem estado mutável. ML e Lisp são os representantes listados[reference:6].
+- **3ª geração (3GL)**: linguagens de alto nível, independentes de máquina. Fortran, Cobol, Lisp, C, C++ e Java são 3GLs[reference:9].
+- **4ª geração (4GL)**: linguagens de alto nível voltadas para domínios específicos (bancos de dados, relatórios). Perl e Python combinam características de 3GL com algumas habilidades de 4GL.
+- **Scripting**: linguagens interpretadas, de alto nível, usadas para "colar" componentes e automatizar tarefas. Perl e Python são exemplos clássicos; VBScript (uma forma de VB) também é uma linguagem de script[reference:11].
+
+* Resposta concisa (como no gabarito do livro)
+
+- **Imperativo**: C, C++.
+- **Orientado a objetos**: C++, Java.
+- **Funcional**: ML.
+- **Scripting**: Perl, Python.
+
+Essa é a associação mínima esperada pelo exercício, conforme a resposta oficial disponível[reference:13]. As demais combinações da tabela são classificações mais amplas, úteis para entender o panorama completo dos paradigmas e gerações.
