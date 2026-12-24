@@ -1,0 +1,67 @@
+
+:PROPERTIES:
+:ID:       3531661f-c035-4882-ae44-36530734f9f1
+:END:
+#+TITLE: Tradução direcionada à Sintaxe
+#+DATE: [2026-12-24 qui]
+#+DESCRIPTION: 
+#+STATUS: semente
+#+NOTE_TYPE: conceito
+#+FILETAGS: :computer-science/compilers:conceito:publish:
+
+* Definição
+
+#+ATTR_CITA: :ref compilers-principles-techniques-and-tools :pag p. 52, \S 2.3
+#+begin_quote
+*Tradução orientada à sintaxe* é feita através do /agrupamento/ (=by attaching=) *regras* ou *fragmentos de programa* à *produções da gramática*.
+#+end_quote
+
+
+** Exemplo Inicial
+Considere \( \text{expr} \to \text{expr}_1 + \text{term} \). Aqui, \( \text{expr} \) é a /soma/ de duas expressões \(  \text{expr}_1 \) e \( \text{term} \). *Podemos traduzir a /produção/,* \( expr \), *aproveitando sua /estrutura/,* \( \text{expr}_1 + \text{term} \):
+
+1. ~translate~  \( \text{expr}_1 \);
+2. ~translate~  \( \text{term} \);
+3. ~handle~     \( + \);
+
+
+* Elementos necessários à construção de uma Árvore de Sintaxe
+** Atributos
+Chamamos *atributo* a uma /quantidade/ associada a um /constructo de programação/.
+
+#+ATTR_CITA: :ref compilers-principles-techniques-and-tools :pag p. 52
+#+begin_quote
+=Examples of attributes= are *data types of expressions*, the *number of instructions in the generated code*, or the *location of the first instruction in the generated code for a construct*, =among many other possibilities=.
+
+Since we use grammar symbols (nonterminals and terminals) to represent programming constructs, we extend the notion of attributes from constructs to the symbols that represent them.
+#+end_quote
+
+** Esquemas de Tradução
+Um *esquema da tradução* /orientado à sintaxe/ é uma *notação* para *agrupar* *fragmentos de programas* às *produções de uma gramática*.
+
+Os fragmentos de programa são *executados* quando a produção é utilizada *durante a análise sintática*.
+
+O *resultado combinado* da execução de todos esses fragmentos de programa, *na ordem induzida pela análise sintática*, =produz= a tradução do programa ao qual este processo de análise e síntese é aplicado. [[cita:compilers-principles-techniques-and-tools::p. 53]]
+
+* Notação Posfixial (/Postfix/)
+
+#+begin_definicao
+A /notação posfixial/ (*postfix notation*) para uma expressão \( E \) é definida indutivamente conforme as regras:
+
+1. Se \( E \) é uma *variável* ou uma *constante*, então escrevemos a própria \( E \). ("/then the postfix notation for/ \( E \) /is/ \( E \) /itself/.
+2. Se \( E \) é uma expressão da forma \( E_1 \mathbf{op} E_2 \), onde \( \mathbf{op} \) é um [[id:definition--algebra--binary-operation-2][operador binário]].
+3. Se \( E \) é uma /expressão entre parênteses/ da forma \( (E_1) \), então a notação posfixada para \( E \) é a mesma notação posfixada para \( E_1 \).
+
+** Exemplos
+#+ATTR_CITA: :ref compilers-principles-techniques-and-tools :pag p. 53, Example 2.8
+#+begin_quote
+\( \text{Example 2.8} \): The postfix notation for (9-5)+2 is 95-2+. That is, the translations of 9, 5, and 2 are the constants themselves, by rule (1). Then, the translation of 9-5 is 95- by rule (2). The translation of (9-5) is the same by rule (3). Having translated the parenthesized subexpression, we may apply rule (2) to the entire expression, with (9-5) in the role of El and 2 in the role of E2,to get the result 95-2+.
+
+As another example, the postfix notation for 9- (5+2) is 952+-. That is, 5+2 is first translated into 52+, and this expression becomes the second argument of the minus sign.
+#+end_quote
+
+
+#+ATTR_CITA: :ref compilers-principles-techniques-and-tools :pag p. 53, Example 2.9
+#+begin_quote
+Example 2.9 : Consider the postfix expression 952+-3*. Scanning from the left, we first encounter the plus sign. Looking to its left we find operands 5 and 2. Their sum, 7, replaces 52+, and we have the string 97-3*. Now, the leftmost operator is the minus sign, and its operands are 9 and 7. Replacing these by the result of the subtraction leaves 23*. Last, the multiplication sign applies to 2 and 3, giving the result 6.
+#+end_quote

@@ -1,0 +1,18 @@
+:PROPERTIES:
+:ID:       compilers--grouping-of-phases-into-passes
+:END:
+#+TITLE: Agrupamento das Fases de Compilação em Passes
+#+DATE: [2026-12-23 qua]
+#+DESCRIPTION: 
+#+STATUS: semente
+#+NOTE_TYPE: conceito
+#+FILETAGS: :computer-science/compilers:conceito:publish:
+
+* Conceito
+#+ATTR_CITA: :ref compilers-principles-techniques-and-tools :pag p. 11, \S 1.2.8
+#+begin_quote
+The discussion of phases deals with the logical organization of a compiler. In an implementation, activities from several phases may be grouped together into a pass that reads an input file and writes an output file. For example, the front-end phases of lexical analysis, syntax analysis, semantic analysis, and intermediate code generation might be grouped together into one pass. Code optimization might be an optional pass. Then there could be a back-end pass consisting of code generation for a particular target machine.
+
+
+Some compiler collections have been created around carefully designed intermediate representations that allow the front end for a particular language to interface with the back end for a certain target machine. With these collections, we can produce compilers for different source languages for one target machine by combining different front ends with the back end for that target machine. Similarly, we can produce compilers for different target machines, by combining a front end with back ends for different target machines.
+#+end_quote

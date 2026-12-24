@@ -14,15 +14,162 @@
 - linguagem de montagem (/mnemônica/) e linguagem de máquina;
 - compilação e execução em Java  
 
+
+*** =estudo/história das linguagens de programação=
+\S 1.3
+
+*** =estudo/engenharia de software e construção de compiladores=
+\S 1.4
+
+*** =estudo/aplicações das tecnologias de compiladores=
+\S 1.5
+
+**** [[id:compilers--examples--keyword-register-in-C][/Keyword/ ~register~ em C]]
+
+
 *** processadores de texto
 **** [[id:compilers--def][compiladores]]
 **** =conceito/interpretador=
+
 *** estrutura de um =conceito/compilador=
 **** [[id:compilers--analysis-and-synthesis--def][/front-end/ e /back-end/ & /análise/ e /síntese/]]
+**** [[id:compilers--symbol-table-management][gerência da tabela de símbolos]]
+
 *** [[id:compilers--compilation-phases--def][fases da compilação]]
-**** =conceito/análise léxica=
-**** =conceito/análise sintática=
-**** =conceito/análise semântica=
+**** /front-end/ ou análise
+***** [[id:compilers--lexical-analysis][análise léxica]]
+***** [[id:compilers--syntax-analysis][análise de sintaxe]]
+***** [[id:compilers--semantic-analysis][análise semântica]]
+***** [[id:compilers--intermediate-code-generation][geração de código intermediário]]
+**** [[id:compilers--machine-independent-code-optimization][otimização independente de máquina]]
+**** /back-end/ ou síntese
+***** [[id:compilers--code-generation][geração de código]]
+**** [[id:compilers--grouping-of-phases-into-passes][agrupamento de /fases/ da compilação em /passes/]]
+
+*** =conceito/ferramentas para construção de compiladores=
+\S 1.2.9
+
+
+*** conceitos em linguagens de programação
+**** =conceito/estático e dinâmico=
+***** =exemplo/Example 1.3: Java=
+**** =conceito/ambientes e estados=
+***** =exemplo/Example 1.4: Escopo em fragmento de programa C=
+***** alocações de nomes para locais, locais para valores
+***** nomes, identificadores e variáveis
+**** escopo estático e estrutura de bloco
+***** =exemplo/Example 1.5: C static-scope policy=
+***** procedimentos, funções e métodos
+***** =exemplo/Example 1.6: Escopo em fragmento de programa C=
+**** políticas de contrele explícito ao acesso
+**** escopo dinâmico
+***** declarações e definições
+***** =exemplo/Example 1.7: Escopo em fragmento de programa C=
+***** =exemplo/Example 1.8: programação orientada à objetos=
+**** mecanismos para a passagem de parâmetros
+**** Aliasing
+***** =exemplo/Example 1.9: aliasing=
+
+
+**** =exercises/Section 1.6=
+
+
+** Tradução Orientada à Sintaxe
+*** Introdução
+#+ATTR_CITA: :ref compilers-principles-techniques-and-tools :pag p. 39, Chap. 2
+#+begin_quote
+This chapter is an introduction to the compiling techniques in Chapters 3 through 6 of this book. It illustrates the techniques by developing a working Java program that translates representative programming language statements into three-address code, an intermediate representation. In this chapter, the emphasis is on the front end of a compiler, in particular on lexical analysis, parsing, and intermediate code generation. Chapters 7 and 8 show how to generate machine instructions from three-address code.
+
+We start small by creating a syntax-directed translator that maps infix arithmetic expressions into postfix expressions. We then extend this translator to map code fragments as shown in Fig. 2.1 into three-address code of the form in Fig. 2.2
+#+end_quote
+
+#+ATTR_CITA: :ref compilers-principles-techniques-and-tools :pag p. 40, \S 2.1
+#+begin_quote
+The analysis phase of a compiler breaks up a source program into constituent pieces and produces an internal representation for it, called intermediate code. The synthesis phase translates the intermediate code into the target program.
+
+Analysis is organized around the "syntax" of the language to be compiled. The syntax of a programming language describes the proper form of its programs, while the semantics of the language defines what its programs mean; that is, what each program does when it executes. For specifying syntax, we present a widely used notation, called context-free grammars or BNF (for Backus-Naur Form) in Section 2.2. With the notations currently available, the semantics of a language is much more difficult to describe than the syntax. For specifying semantics, we shall therefore use informal descriptions and suggestive examples.
+
+Besides specifying the syntax of a language, a context-free grammar can be used to help guide the translation of programs. In Section 2.3, we introduce a grammar-oriented compiling technique known as syntax-directed translation. Parsing or syntax analysis is introduced in Section 2.4.
+
+The rest of this chapter is a quick tour through the model of a compiler front end in Fig. 2.3. We begin with the parser. For simplicity, we consider the syntax-directed translation of infix expressions to postfix form, a notation in which operators appear after their operands. For example, the postfix form of the expression 9 - 5 + 2 is 95 - 2+. Translation into postfix form is rich enough to illustrate syntax analysis, yet simple enough that the translator is shown in full in Section 2.5. The simple translator handles expressions like 9 - 5 + 2, consisting of digits separated by plus and minus signs. One reason for starting with such simple expressions is that the syntax analyzer can work directly withthe individual characters for operators and operands.
+#+end_quote
+
+
+*** Um modelo para o [[id:compilers--analysis-and-synthesis--def][/front-end/]] de um [[id:def--compiler][compilador]]
+#+ATTR_ORG: :width 600
+[[file:compilers--a-model-of-a-compiler-front-end.png]]
+
+O *analisador léxico* permite ao *tradutor* lidar com construções de múltiplos caracteres, como *identificadores*, enquanto sequências de caracteres; durante a *análise sintática*, os caracteres não são gerenciados individualmente, mas sim tratados como *unitários*, em um *token*.
+
+A *geração de código intermediário* tem, até o momento, duas opções de *representação*:
+- *árvores de sintaxe abstrata* (~ASTs~), que representam a estrutura hierárquica do programa-fonte; e
+- *three-address code*
+
+#+ATTR_ORG: :width 600
+[[file:compilers--intermediate-code-example.png]]
+
+O /three-address code/ considera a forma
+
+\((
+
+x = y \mathbf{op} z
+
+\))
+
+
+onde
+
+
+- \( \mathbf{op} \) é um [[id:definition--algebra--binary-operation-2][operador binário]].
+- \( y \) e \( z \) são *endereços* para os *operandos*; e
+- \( x \) é o *endereço* para o *resultado da operação*.
+
+Além disso, também devemos considerar instruções para outras fomras de computação, comparação, /branch/, ~etc.~
+
+*** Definindo uma Sintaxe
+=conceito/Gramática Livre de Contexto=.
+
+- =gramáticas livres de contexto= são capazes de descrever a quase totalidade da estrutura hierárquica de programas.
+
+
+**** /produções/, elementos léxicos /terminais/ e /não-terminais/
+Exemplo de /produção/.
+
+~if ( expression ) statement else statement~
+
+usando as variáveis ~expr~ para representar uma /expressão/; e ~stmt~, um /statement/, então podemos definir uma /regra que estrutura/ construções dessa natureza:
+
+~stmt \to if ( expr ) stmt else stmt~
+
+lemos a seta \to na regra acima como "pode ter a forma", isto é, ~stmt~ /pode der a forma de/ ~if ( expr ) stmt else stmt~.
+
+Em uma produção, elementos léxicos como a /keyword/ ~if~ e os parêntes ~(~ e ~)~ são chamados /terminais/. Variáveis como ~expr~ e ~stmt~, representam sequências de terminais, e são chamados /não-terminais/.
+
+**** componentes de uma /gramática livre de contexto/
+Uma /gramática livre de contexto/ \( \mathbf{G} \) é uma \( 4- \)upla [[cita:compilers-principles-techniques-and-tools::p. 42, \S 2.2.1]] :
+
+1. Um conjunto \( T \) de /símbolos/ *terminais*, ocasionalmente referidos como *tokens*, pois são os símbolos elementares da linguagem conforme definidos em sua gramática.
+2. Um conjunto \( \mathit{N} \) de /símbolos/ *não-terminais*, ocasionalmente referidos por *variáveis sintáticas*. Cada não-terminal é um conjunto de /strings/ de terminais.
+3. Um conjunto \( \mathit{P} \) de *produções*. Cada produção possui um *não-terminal* ao /lado esquerdo/ (~left side~) ou /cabeça/ (~head~). Ligado ao lado esquerdo, há uma *seta* \to ao *lado direito* (~right side~), ou ~body~, corpo da produção. O ~right hand side~ deve ser *uma sequência de /terminais/ e/ou /não-terminais/.*
+   - a /intuição/ por trás de uma produção é *especificar* uma das formas possíveis de se escrever um *constructo*.
+   - /if the *head* nonterminal represents a construct, then the *body* represents a *written form* of the construct/.
+4. Um *símbolo inicial*, *não-terminal*.     
+
+*Especificam-se gramáticas enquanto /listas de produções/. O /símbolo inicial/ é o /primeiro símbolo a aparecer na gramática/.* [[cita:compilers-principles-techniques-and-tools::p. 43]]
+
+**** (~Example 2.1~) exemplo de uma /gramática livre de contexto/
+#+ATTR_CITA: :ref compilers-principles-techniques-and-tools :pag p. 41
+#+begin_quote
+Several examples in this chapter use expressions consisting of digits and plus and minus signs; e.g., strings such as 9-5+2, 3-1, or 7. Since a plus or minus sign must appear between two digits, we refer to such expressions as "/lists of digits separated by plus or minus signs/." The following grammar describes the syntax of these expressions. The productions are:
+#+end_quote
+
+
+#+begin_example
+list \to list + digit
+list \to list - digit
+list \to digit
+digit \to 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9
+#+end_example 
 
 * Notas de estudo
 #+BEGIN: notas-por-tag :tag "computer-science/compilers" :tipo "estudo" :resumo t

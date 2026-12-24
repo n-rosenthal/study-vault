@@ -1,0 +1,17 @@
+:PROPERTIES:
+:ID:       compilers--examples--keyword-register-in-C
+:END:
+#+TITLE: keyword register em C
+#+DATE: [2026-12-23 qua]
+#+DESCRIPTION: 
+#+STATUS: semente
+#+NOTE_TYPE: conceito
+#+FILETAGS: :computer-science/compilers:study/example:conceito:publish:
+
+#+ATTR_CITA: :ref compilers-principles-techniques-and-tools :pag p. 18, Example 1.2
+#+begin_quote
+Example 1.2 : The ~register~ keyword in the C programming language is an early example of the interaction between compiler technology and language evolution. When the C language was created in the mid 1970s, it was considered necessary to let a programmer control which program variables reside in registers. This control became unnecessary as effective register-allocation techniques were developed, and most modern programs no longer use this language feature.
+
+
+In fact, programs that use the register keyword may lose efficiency, because programmers often are not the best judge of very low-level matters like register allocation. The optimal choice of register allocation depends greatly on the specifics of a machine architecture. Hardwiring low-level resource-management decisions like register allocation may in fact hurt performance, especially if the program is run on machines other than the one for which it was written.
+#+end_quote

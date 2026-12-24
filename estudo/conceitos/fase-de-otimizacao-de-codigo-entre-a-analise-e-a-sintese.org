@@ -1,0 +1,20 @@
+:PROPERTIES:
+:ID:       compilers--machine-independent-code-optimization
+:END:
+#+TITLE: Fase de Otimização de Código, entre a Análise e a Síntese
+#+DATE: [2026-12-23 qua]
+#+DESCRIPTION: 
+#+STATUS: semente
+#+NOTE_TYPE: conceito
+#+FILETAGS: :computer-science/compilers:conceito:publish:
+
+* Definição
+
+#+ATTR_CITA: :ref compilers-principles-techniques-and-tools :pag p. 10, \S 1.2.5
+#+begin_quote
+The machine-independent code-optimization phase attempts to improve the intermediate code so that better target code will result. Usually better means faster, but other objectives may be desired, such as shorter code, or target code that consumes less power. For example, a straightforward algorithm generates the intermediate code (1.3), using an instruction for each operator in the tree representation that comes from the semantic analyzer. (...)
+
+
+There is a great variation in the amount of code optimization different compilers perform. In those that do the most, the so-called "optimizing compilers," a significant amount of time is spent on this phase. There are simple optimizations that significantly improve the running time of the target program without slowing down compilation too much. The chapters from 8 on discuss machine-independent and machine-dependent optimizations in detail.
+#+end_quote
+

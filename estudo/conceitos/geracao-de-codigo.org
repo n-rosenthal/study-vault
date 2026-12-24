@@ -1,0 +1,17 @@
+:PROPERTIES:
+:ID:       4a56c424-8d75-4ada-a687-a2c23ec6de40
+:END:
+#+TITLE: Geração de Código
+#+DATE: [2026-12-23 qua]
+#+DESCRIPTION: 
+#+STATUS: semente
+#+NOTE_TYPE: conceito
+#+FILETAGS: :computer-science/compilers:conceito:publish:
+
+* Definição
+
+#+ATTR_CITA: :ref compilers-principles-techniques-and-tools :pag p. 10, \S 1.2.6
+#+begin_quote
+The code generator takes as input an intermediate representation of the source program and maps it into the target language. If the target language is machine code, registers or memory locations are selected for each of the variables used by the program. Then, the intermediate instructions are translated into sequences of machine instructions that perform the same task. A crucial aspect of code generation is the judicious assignment of registers to hold variables
+#+end_quote
+

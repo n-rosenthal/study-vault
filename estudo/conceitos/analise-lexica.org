@@ -1,5 +1,5 @@
 :PROPERTIES:
-:ID:       fba32ae9-358a-406d-950c-70dbc41418e6
+:ID:       compilers--lexical-analysis
 :END:
 #+TITLE: Análise Léxica
 #+DATE: [2026-12-22 ter]

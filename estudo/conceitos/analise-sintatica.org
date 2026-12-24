@@ -1,0 +1,17 @@
+:PROPERTIES:
+:ID:       compilers--syntax-analysis
+:END:
+#+TITLE: Análise Sintática
+#+DATE: [2026-12-23 qua]
+#+DESCRIPTION: 
+#+STATUS: semente
+#+NOTE_TYPE: conceito
+#+FILETAGS: :computer-science/compilers:conceito:publish:
+
+* Definição
+
+Após a [[id:compilers--lexical-analysis][análise léxica]], o programa-fonte, agora representado por uma *lista* de /tokens/ é passado para o *analisador de sintaxe*.
+A análise sintática, ou /parsing/, constrói um tipo de /representação intermediária/ chamado *árvore de sintaxe*.
+
+Esta fase incorpora *estrutura* ao programa-fonte. As fases subsequentes lançam mão da estrutura /gramática/ do programa atual para gerar o programa-alvo.
+=v.>=  =estudo/Construindo analisadores sintáticos= e =conceito/Definições orientadas à sintaxe=. [[cita:compilers-principles-techniques-and-tools::p. 8]]
