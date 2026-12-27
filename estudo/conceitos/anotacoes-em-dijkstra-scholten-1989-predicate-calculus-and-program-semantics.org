@@ -59,4 +59,97 @@ Our notion of a "structure" is an abstraction of expressions in program variable
 #+begin_quote
 Yes, Boole too did the right thing, but we should not be amazed that his invention, being less than 150 years old, has not sunk in yet and that, by and large, the boolean values are still treated as second-class citizens. (We should not be amazed at all, for the rate at which mankind can absorb progress is strictly limited. Remember that Europe's conversion from Roman numerals to the decimal notation of Hindu arithmetic took at least six centuries.)
 #+end_quote
+*** O problema da sobrecarga de operadores
+Há um /dilema/ no uso dos mesmos operadores ( \( = \), \( < \) etc.) para diferentes tipos de dados.
+
+**** /O problema/
+#+ATTR_CITA: :ref predicate-calculus-and-program-semantics :pag p. 8
+#+begin_quote
+One could try to find a way out by introducing two different equality signs, one to express that two structures are "the same" and the other to denote the boolean structure formed by the analogue of point-wise comparison. This, however, would lead to an explosion of symbols because the same dilemma presents itself in the interpretation of expressions like \( A < B \) \( A \leq B \), etc.
+#+end_quote
+
+**** /A resolução/
+***** /Preliminares/
+****** Escalares booleanos e inteiros
+#+ATTR_CITA: :ref predicate-calculus-and-program-semantics :pag p. 8
+#+begin_quote
+For the description of our way out of the dilemma we first introduce a little
+ it of terminology.
+
+For integers \( x \) and \( y \) we all recognize \( x + y \) and  \( x - y \) as *integer expressions* and \( x<y \) and \( x = y \) as *boolean expressions*; they are expressions in \( x \) and \( y \). Note that \( 7 \) and \( 5 \) are also integer expressions and that ~true~ and ~false~ are boolean ones. The latter ones distinguish themselves from the former ones by the circumstance that they are expressions in no variables at all. We distinguish the integer constants from the general integer structures by calling them *"integer scalars"*.
+
+Similarly, we distinguish the boolean constants ~true~ and ~false~ from the general boolean structures by calling them *"boolean scalars"*.
+#+end_quote
+
+****** Espaço trivial 
+#+ATTR_CITA: :ref predicate-calculus-and-program-semantics :pag p. 8
+#+begin_quote
+A space of zero dimensions is called "the trivial space". (It is not called "the empty space" because, just as the empty product -i.e., the product of zero factors- is most conveniently defined to be equal to 1, the space of zero dimensions is most conveniently considered to consist of a single anonymous point. Since there is nothing to distinguish two anonymous points from each other, the trivial space is unique.) When convenient, we describe our "scalars" also as "structures on the trivial pace".
+#+end_quote
+
+***** /Resolução/
+
+#+ATTR_CITA: :ref predicate-calculus-and-program-semantics :pag p. 8
+#+begin_quote
+After these preliminaries, we can describe our way out of the dilemma.
+#+end_quote
+
+
+****** Aplicação de /operadores relacionais/ à estruturas
+#+ATTR_CITA: :ref predicate-calculus-and-program-semantics :pag p. 8
+#+begin_quote
+Firstly, two structures connected by a *relational operator* that can be applied /element-wise/, such as \( A = B \) or \( X \geq Y \), is, /in deviation from tradition/, *not interpreted as statement of fact* but *denotes a boolean structure*, in principle as general as the connected operands.
+#+end_quote
+
+****** Operador /toda-parte/ ("/Everywhere Operator/")
+#+ATTR_CITA: :ref predicate-calculus-and-program-semantics :pag p. 8
+#+begin_quote
+Secondly, we introduce one /function from boolean structures to boolean
+scalars/.
+
+It is called the *"everywhere" operator* and its application is denoted by placing a pair of square brackets around the boolean structure to which it is applied.
+
+Applied to a boolean scalar, the "everywhere" operator acts as the identity function; because true and false are the only boolean scalars, this can be summarized by
+#+end_quote
+
+\((
+[\text{true}] = \text{true} \quad [\text{false}] = \text{false}
+\))
+
+******* Aplicações?
+
+#+ATTR_CITA: :ref predicate-calculus-and-program-semantics :pag pp. 8, 9
+#+begin_quote
+Treating potentials as structures, we would replace the physicist's defini-
+tion of \( G \) by
+
+\((
+[G = GO + G1]
+\))
+
+
+Similarly, treating matrices as structures, we would replace the mathemati cian's definition of \( C \) by
+
+\((
+[C = A + B]
+\))
+#+end_quote
+***** Regra de Leibniz
+#+ATTR_CITA: :ref predicate-calculus-and-program-semantics :pag p. 9
+#+begin_quote
+The main price we have to pay for our convention is a pair of additional square brackets whenever *we have to express "complete" equality between two operands that might be structures*.
+
+In passing, we remark that we shall use essentially only a single property of *equality*, viz., *that it is preserved under function application*. This principle is known as the *Rule of Leibniz*, and is traditionally written as
+
+\( x = y \implies f(x) = f(y) \)
+
+We shall write the Rule of Leibniz in the following fashion:
+
+\( [x = y] \implies [f.x = f.y] \)
+
+The first pair of square brackets is needed because the arguments \( x \) and \( y \) could be structures; the second pair of square brackets is needed because \( f \) might be structure valued. Finally, we have adopted in our rewrite /the convention of indicating functional application by an infix full stop/ (a period).
+#+end_quote
+
+A *Regra de Leibniz* é "/equality up to function application/", isto é, \( x \) e \( y \) são iguais, então, para qualquer função \( f \), as aplicações \( f(x) \) e \( f(y) \) também são iguais. Se \( x = y \), então \( f(x) = f(y) \).
+
 
