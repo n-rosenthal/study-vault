@@ -9,3 +9,5 @@ DEPLOY_KEY*
 *.pdf
 
 diario/*
+*.lock
+target/

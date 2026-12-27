@@ -1,6 +1,7 @@
 //! src/vault.rs
-//! Importação de um vault Org-mode para um grafo de conhecimento.
+//! Importação de documentos Org-mode para um grafo de conhecimento.
 
+use std::collections::HashMap;
 use std::error::Error;
 use std::fmt;
 use std::fs;
@@ -12,18 +13,31 @@ use crate::error::GraphError;
 use crate::graph::Graph;
 use crate::id::NodeId;
 use crate::node::Node;
-use crate::org::{OrgDocument, parse_org_document};
+use crate::org::{OrgEntry, extract_id_links, parse_org_document};
 use crate::presets::study_vault_schema;
-use crate::schema::NodeKind;
+use crate::schema::{NodeKind, RelationKind};
 
-/// Erros durante a importação de um vault.
+/// Erros que podem ocorrer durante a importação.
 #[derive(Debug)]
 pub enum VaultError {
     RootNotDirectory(PathBuf),
 
-    Io { path: PathBuf, source: io::Error },
+    Io {
+        path: PathBuf,
+        source: io::Error,
+    },
 
     Graph(GraphError),
+
+    DuplicateEntryId {
+        id: String,
+        first_path: PathBuf,
+        first_title: Option<String>,
+        first_kind: NodeKind,
+        duplicate_path: PathBuf,
+        duplicate_title: Option<String>,
+        duplicate_kind: NodeKind,
+    },
 }
 
 impl fmt::Display for VaultError {
@@ -40,6 +54,34 @@ impl fmt::Display for VaultError {
             Self::Graph(error) => {
                 write!(f, "graph error: {error}")
             }
+
+            Self::DuplicateEntryId {
+                id,
+                first_path,
+                first_title,
+                first_kind,
+                duplicate_path,
+                duplicate_title,
+                duplicate_kind,
+            } => {
+                writeln!(f, "duplicate Org ID: {id}")?;
+
+                writeln!(
+                    f,
+                    "  first: {} [{:?}] {}",
+                    first_path.display(),
+                    first_kind,
+                    first_title.as_deref().unwrap_or("(untitled)"),
+                )?;
+
+                write!(
+                    f,
+                    "  again: {} [{:?}] {}",
+                    duplicate_path.display(),
+                    duplicate_kind,
+                    duplicate_title.as_deref().unwrap_or("(untitled)"),
+                )
+            }
         }
     }
 }
@@ -49,7 +91,7 @@ impl Error for VaultError {
         match self {
             Self::Io { source, .. } => Some(source),
             Self::Graph(error) => Some(error),
-            Self::RootNotDirectory(_) => None,
+            Self::RootNotDirectory(_) | Self::DuplicateEntryId { .. } => None,
         }
     }
 }
@@ -60,11 +102,54 @@ impl From<GraphError> for VaultError {
     }
 }
 
-/// Determina a categoria semântica de um documento
-/// a partir de seu caminho relativo ao vault.
-///
-/// Apenas os diretórios explicitamente conhecidos são
-/// reconhecidos nesta primeira versão.
+/// Referência que não pôde ser resolvida durante a importação.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct UnresolvedLink {
+    source_id: String,
+    target_id: String,
+    relation: RelationKind,
+    source_path: PathBuf,
+}
+
+impl UnresolvedLink {
+    pub fn source_id(&self) -> &str {
+        &self.source_id
+    }
+
+    pub fn target_id(&self) -> &str {
+        &self.target_id
+    }
+
+    pub fn relation(&self) -> RelationKind {
+        self.relation
+    }
+
+    pub fn source_path(&self) -> &Path {
+        &self.source_path
+    }
+}
+
+/// Resultado da importação de um vault.
+pub struct VaultImport {
+    graph: Graph<OrgEntry, String>,
+    unresolved_links: Vec<UnresolvedLink>,
+}
+
+impl VaultImport {
+    pub fn graph(&self) -> &Graph<OrgEntry, String> {
+        &self.graph
+    }
+
+    pub fn unresolved_links(&self) -> &[UnresolvedLink] {
+        &self.unresolved_links
+    }
+
+    pub fn into_graph(self) -> Graph<OrgEntry, String> {
+        self.graph
+    }
+}
+
+/// Classifica um arquivo a partir de seu caminho relativo ao vault.
 pub fn classify_vault_path(path: &Path) -> Option<NodeKind> {
     let mut components = path.components();
 
@@ -95,17 +180,55 @@ pub fn classify_vault_path(path: &Path) -> Option<NodeKind> {
     }
 }
 
-/// Importa os documentos Org-mode reconhecidos pelo esquema
-/// do vault.
+/// Interpreta os valores de NOTE_TYPE.
+fn note_type_to_kind(note_type: &str) -> Option<NodeKind> {
+    match note_type.trim().to_lowercase().as_str() {
+        "autor" | "author" => Some(NodeKind::Author),
+
+        "referencia" | "referência" | "reference" => Some(NodeKind::Reference),
+
+        "conceito" | "concept" => Some(NodeKind::Concept),
+
+        "definicao" | "definição" | "definition" => Some(NodeKind::Definition),
+
+        "formalizacao" | "formalização" | "formalization" => Some(NodeKind::Formalization),
+
+        "realizacao" | "realização" | "realization" => Some(NodeKind::Realization),
+
+        "implementacao" | "implementação" | "implementation" => Some(NodeKind::Implementation),
+
+        "estudo" | "study" | "study-note" => Some(NodeKind::StudyNote),
+
+        "documento" | "document" => Some(NodeKind::Document),
+
+        _ => None,
+    }
+}
+
+/// Determina uma relação entre uma entidade e sua seção ancestral.
+fn hierarchy_relation(child: NodeKind, parent: NodeKind) -> Option<RelationKind> {
+    use NodeKind::*;
+    use RelationKind::*;
+
+    match (child, parent) {
+        (Definition, Concept) => Some(Defines),
+
+        (Formalization, Concept) => Some(Formalizes),
+
+        (Formalization, Definition) => Some(DerivedFrom),
+
+        (Realization, Concept | Formalization) => Some(Realizes),
+
+        (Implementation, Concept | Formalization) => Some(Implements),
+
+        _ => None,
+    }
+}
+
+/// Importa o vault e retorna o grafo acompanhado de um relatório.
 ///
-/// Identificadores:
-///
-/// - utiliza `:ID:` quando disponível;
-/// - caso contrário, utiliza `file:<caminho-relativo>`.
-///
-/// Arquivos que não sejam `.org` ou que estejam fora dos
-/// diretórios reconhecidos são ignorados.
-pub fn import_vault(root: impl AsRef<Path>) -> Result<Graph<OrgDocument, String>, VaultError> {
+/// São percorridos somente `estudo/` e `fontes/`.
+pub fn import_vault_with_report(root: impl AsRef<Path>) -> Result<VaultImport, VaultError> {
     let root = root.as_ref();
 
     if !root.is_dir() {
@@ -119,21 +242,31 @@ pub fn import_vault(root: impl AsRef<Path>) -> Result<Graph<OrgDocument, String>
 
     let mut files = Vec::new();
 
-    collect_org_files(&root, &root, &mut files)?;
+    // Percorremos somente os domínios conhecidos.
+    for directory in ["estudo", "fontes"] {
+        let path = root.join(directory);
 
-    // A ordenação torna a importação previsível.
+        if path.is_dir() {
+            collect_org_files(&root, &path, &mut files)?;
+        }
+    }
+
     files.sort();
 
-    let mut graph: Graph<OrgDocument, String> = Graph::new(study_vault_schema());
+    // ---------------------------------------------------------
+    // Primeira etapa: extrair entidades dos documentos.
+    // ---------------------------------------------------------
+
+    let mut entries: Vec<OrgEntry> = Vec::new();
+
+    // ID documental -> (conteúdo normalizado, caminho original, categoria).
+    let mut seen_documents: HashMap<String, (String, PathBuf, NodeKind)> = HashMap::new();
 
     for file_path in files {
         let relative_path = file_path
             .strip_prefix(&root)
-            .expect("collected file must belong to vault")
+            .expect("file must belong to vault")
             .to_path_buf();
-
-        let kind = classify_vault_path(&relative_path)
-            .expect("collected file must belong to a recognized directory");
 
         let source = fs::read_to_string(&file_path).map_err(|source| VaultError::Io {
             path: file_path.clone(),
@@ -142,11 +275,19 @@ pub fn import_vault(root: impl AsRef<Path>) -> Result<Graph<OrgDocument, String>
 
         let document = parse_org_document(relative_path.clone(), &source);
 
-        // Identidade primária: propriedade Org :ID:.
-        //
-        // Identidade alternativa: caminho relativo.
-        let id = match document.org_id() {
-            Some(org_id) => org_id.to_string(),
+        // NOTE_TYPE tem precedência sobre a classificação
+        // baseada no caminho.
+        let kind = document
+            .keyword("NOTE_TYPE")
+            .and_then(|values| values.first())
+            .and_then(|value| note_type_to_kind(value))
+            .or_else(|| classify_vault_path(&relative_path))
+            .expect("document must belong to a recognized category");
+
+        // Usa :ID: quando disponível.
+        // Caso contrário, identifica pelo caminho relativo.
+        let root_id = match document.org_id() {
+            Some(id) => id.to_string(),
 
             None => {
                 let path = relative_path.to_string_lossy().replace('\\', "/");
@@ -155,44 +296,292 @@ pub fn import_vault(root: impl AsRef<Path>) -> Result<Graph<OrgDocument, String>
             }
         };
 
-        // Atributos pesquisáveis do documento.
-        let mut attributes: Attributes<String> = Attributes::new();
+        // ---------------------------------------------------------
+        // Reconhecimento de documentos espelhados.
+        // ---------------------------------------------------------
 
-        attributes.insert("format".into(), "org".into());
+        // Normalizamos finais de linha para que CRLF e LF sejam
+        // considerados equivalentes.
+        let normalized_source = source.replace("\r\n", "\n").replace('\r', "\n");
 
-        attributes.insert(
-            "path".into(),
-            relative_path.to_string_lossy().replace('\\', "/"),
-        );
+        if let Some((previous_source, _, previous_kind)) = seen_documents.get(&root_id) {
+            if previous_source == &normalized_source && *previous_kind == kind {
+                // O documento já foi importado e é idêntico.
+                // Incorporamos apenas sua localização alternativa.
 
-        if let Some(title) = document.title() {
-            attributes.insert("title".into(), title.to_string());
-        }
+                let duplicate_entries = document.entries(root_id, kind);
 
-        if let Some(org_id) = document.org_id() {
-            attributes.insert("org_id".into(), org_id.to_string());
-        }
+                for duplicate in duplicate_entries {
+                    if let Some(existing) = entries
+                        .iter_mut()
+                        .find(|entry| entry.id() == duplicate.id())
+                    {
+                        for location in duplicate.source_locations() {
+                            existing.add_source_location(location.clone());
+                        }
+                    } else {
+                        entries.push(duplicate);
+                    }
+                }
 
-        // Preserva alguns metadados Org-mode importantes
-        // como atributos indexáveis.
-        for key in ["DESCRIPTION", "DATE", "STATUS", "NOTE_TYPE", "FILETAGS"] {
-            if let Some(values) = document.keyword(key) {
-                attributes.insert(key.to_ascii_lowercase(), values.join("\n"));
+                continue;
             }
+        } else {
+            seen_documents.insert(
+                root_id.clone(),
+                (normalized_source, relative_path.clone(), kind),
+            );
         }
 
-        let node = Node::with_attributes(NodeId::new(id), kind, document, attributes);
+        let mut document_entries = document.entries(root_id, kind);
 
-        graph.insert_node(node)?;
+        entries.append(&mut document_entries);
     }
 
-    // Verifica as invariantes do grafo resultante.
-    graph.validate().map_err(VaultError::Graph)?;
+    // ---------------------------------------------------------
+    // Verificação de unicidade dos identificadores.
+    // ---------------------------------------------------------
 
-    Ok(graph)
+    let mut seen_ids: HashMap<String, (PathBuf, Option<String>, NodeKind)> = HashMap::new();
+
+    for entry in &entries {
+        let id = entry.id().to_string();
+
+        if let Some((first_path, first_title, first_kind)) = seen_ids.get(&id) {
+            return Err(VaultError::DuplicateEntryId {
+                id,
+
+                first_path: first_path.clone(),
+                first_title: first_title.clone(),
+                first_kind: *first_kind,
+
+                duplicate_path: entry.relative_path().to_path_buf(),
+                duplicate_title: entry.title().map(str::to_string),
+                duplicate_kind: entry.kind(),
+            });
+        }
+
+        seen_ids.insert(
+            id,
+            (
+                entry.relative_path().to_path_buf(),
+                entry.title().map(str::to_string),
+                entry.kind(),
+            ),
+        );
+    }
+
+    // ---------------------------------------------------------
+    // Segunda etapa: construir os nós.
+    // ---------------------------------------------------------
+
+    let mut graph: Graph<OrgEntry, String> = Graph::new(study_vault_schema());
+
+    let mut kinds: HashMap<String, NodeKind> = HashMap::new();
+
+    for entry in &entries {
+        let id = entry.id().to_string();
+
+        let node = Node::with_attributes(
+            NodeId::new(id.clone()),
+            entry.kind(),
+            entry.clone(),
+            entry_attributes(entry),
+        );
+
+        // IDs duplicados produzem GraphError.
+        graph.insert_node(node)?;
+
+        kinds.insert(id, entry.kind());
+    }
+
+    let mut unresolved_links = Vec::new();
+
+    // ---------------------------------------------------------
+    // Terceira etapa: relações hierárquicas.
+    // ---------------------------------------------------------
+
+    for entry in &entries {
+        let Some(parent_id) = entry.parent_id() else {
+            continue;
+        };
+
+        let Some(parent_kind) = kinds.get(parent_id) else {
+            continue;
+        };
+
+        let Some(relation) = hierarchy_relation(entry.kind(), *parent_kind) else {
+            continue;
+        };
+
+        graph.insert_edge(NodeId::new(entry.id()), relation, NodeId::new(parent_id))?;
+    }
+
+    // ---------------------------------------------------------
+    // Quarta etapa: links presentes no conteúdo.
+    //
+    // Um link Org comum produz LinksTo, sem atribuir
+    // indevidamente uma semântica mais específica.
+    // ---------------------------------------------------------
+
+    for entry in &entries {
+        for link in entry.links() {
+            connect_or_record(
+                &mut graph,
+                &kinds,
+                &mut unresolved_links,
+                entry,
+                link.target_id(),
+                RelationKind::LinksTo,
+            )?;
+        }
+    }
+
+    // ---------------------------------------------------------
+    // Quinta etapa: relações declaradas explicitamente
+    // em keywords Org-mode.
+    // ---------------------------------------------------------
+
+    let directives = [
+        ("REF_AUTOR", RelationKind::AuthoredBy),
+        ("AUTHOR_ID", RelationKind::AuthoredBy),
+        ("REFERENCE", RelationKind::Cites),
+        ("REF_ID", RelationKind::Cites),
+        ("CONCEPT", RelationKind::Discusses),
+        ("DEFINES", RelationKind::Defines),
+        ("FORMALIZES", RelationKind::Formalizes),
+        ("REALIZES", RelationKind::Realizes),
+        ("IMPLEMENTS", RelationKind::Implements),
+        ("DERIVED_FROM", RelationKind::DerivedFrom),
+        ("DEPENDS_ON", RelationKind::DependsOn),
+        ("RELATED_TO", RelationKind::RelatedTo),
+    ];
+
+    for entry in &entries {
+        // Keywords do arquivo pertencem à entidade raiz.
+        // As entidades das seções não devem duplicar essas relações.
+        if entry.parent_id().is_some() {
+            continue;
+        }
+
+        for (keyword, relation) in directives {
+            let Some(values) = entry.keyword(keyword) else {
+                continue;
+            };
+
+            for value in values {
+                for link in extract_id_links(value) {
+                    connect_or_record(
+                        &mut graph,
+                        &kinds,
+                        &mut unresolved_links,
+                        entry,
+                        link.target_id(),
+                        relation,
+                    )?;
+                }
+            }
+        }
+    }
+
+    // ---------------------------------------------------------
+    // Sexta etapa: validar o grafo.
+    // ---------------------------------------------------------
+
+    graph.validate()?;
+
+    Ok(VaultImport {
+        graph,
+        unresolved_links,
+    })
 }
 
-/// Percorre recursivamente o vault e identifica arquivos Org-mode.
+/// Importa um vault e retorna somente o grafo.
+///
+/// Para obter informações sobre referências não resolvidas,
+/// utilize `import_vault_with_report`.
+pub fn import_vault(root: impl AsRef<Path>) -> Result<Graph<OrgEntry, String>, VaultError> {
+    Ok(import_vault_with_report(root)?.into_graph())
+}
+
+/// Insere uma relação ou registra a referência como não resolvida.
+fn connect_or_record(
+    graph: &mut Graph<OrgEntry, String>,
+    kinds: &HashMap<String, NodeKind>,
+    unresolved: &mut Vec<UnresolvedLink>,
+    source: &OrgEntry,
+    target_id: &str,
+    relation: RelationKind,
+) -> Result<(), VaultError> {
+    if !kinds.contains_key(target_id) {
+        unresolved.push(UnresolvedLink {
+            source_id: source.id().to_string(),
+            target_id: target_id.to_string(),
+            relation,
+            source_path: source.relative_path().to_path_buf(),
+        });
+
+        return Ok(());
+    }
+
+    graph.insert_edge(NodeId::new(source.id()), relation, NodeId::new(target_id))?;
+
+    Ok(())
+}
+
+/// Constrói os atributos indexáveis de uma entidade Org.
+fn entry_attributes(entry: &OrgEntry) -> Attributes<String> {
+    let mut attributes = Attributes::new();
+
+    attributes.insert("format".into(), "org".into());
+
+    attributes.insert(
+        "path".into(),
+        entry.relative_path().to_string_lossy().replace('\\', "/"),
+    );
+
+    attributes.insert("kind".into(), format!("{:?}", entry.kind()));
+
+    if let Some(title) = entry.title() {
+        attributes.insert("title".into(), title.to_string());
+    }
+
+    let source_paths = entry
+        .source_paths()
+        .iter()
+        .map(|path| path.to_string_lossy().replace('\\', "/"))
+        .collect::<Vec<_>>()
+        .join("\n");
+
+    attributes.insert("source_paths".into(), source_paths);
+
+    // Preserva todas as propriedades do drawer.
+    for (key, value) in entry.properties() {
+        if key == "ID" {
+            attributes.insert("org_id".into(), value.clone());
+        }
+
+        attributes.insert(
+            format!("property:{}", key.to_ascii_lowercase()),
+            value.clone(),
+        );
+    }
+
+    // Preserva todas as keywords, inclusive REF_TIPO,
+    // REF_ANO, REF_EDITORA, REF_LOCAL, FILETAGS etc.
+    for (key, values) in entry.keywords() {
+        let value = values.join("\n");
+        let normalized = key.to_ascii_lowercase();
+
+        attributes.insert(normalized.clone(), value.clone());
+
+        attributes.insert(format!("keyword:{normalized}"), value);
+    }
+
+    attributes
+}
+
+/// Percorre recursivamente um diretório e coleta arquivos Org.
 fn collect_org_files(
     root: &Path,
     directory: &Path,
@@ -216,7 +605,7 @@ fn collect_org_files(
             source,
         })?;
 
-        // Não seguimos links simbólicos nesta implementação.
+        // Links simbólicos não são seguidos.
         if file_type.is_dir() {
             collect_org_files(root, &path, files)?;
             continue;

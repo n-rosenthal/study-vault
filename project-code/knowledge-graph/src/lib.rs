@@ -27,9 +27,13 @@ pub use id::{EdgeId, NodeId};
 pub use node::Node;
 pub use schema::{GraphSchema, NodeKind, RelationConstraint, RelationKind};
 
-pub use org::{OrgDocument, OrgLink, parse_org_document};
 pub use query::{TripleMatch, TriplePattern};
+
+pub use org::{OrgDocument, OrgEntry, OrgLink, OrgSection, parse_org_document};
 
 pub use presets::{org_knowledge_schema, study_vault_schema};
 
-pub use vault::{VaultError, classify_vault_path, import_vault};
+pub use vault::{
+    UnresolvedLink, VaultError, VaultImport, classify_vault_path, import_vault,
+    import_vault_with_report,
+};

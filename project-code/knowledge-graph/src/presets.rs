@@ -3,15 +3,14 @@
 
 use crate::schema::{GraphSchema, NodeKind, RelationKind};
 
-/// Cria um esquema para o vault acadêmico e técnico.
+/// Esquema para representação do conhecimento no study-vault.
 pub fn study_vault_schema() -> GraphSchema {
     use NodeKind::*;
     use RelationKind::*;
 
     let mut schema = GraphSchema::new();
 
-    // Categorias permitidas.
-    for kind in [
+    let kinds = [
         Person,
         Organization,
         Author,
@@ -23,22 +22,34 @@ pub fn study_vault_schema() -> GraphSchema {
         Formalization,
         Realization,
         Implementation,
-    ] {
+    ];
+
+    for kind in kinds {
         schema.allow_node_kind(kind);
     }
 
     // ---------------------------------------------------------
-    // Autoria
+    // Navegação: qualquer categoria pode apontar para outra.
+    // ---------------------------------------------------------
+
+    for from in kinds {
+        for to in kinds {
+            schema.allow_relation(from, LinksTo, to);
+        }
+    }
+
+    // ---------------------------------------------------------
+    // Autoria.
     // ---------------------------------------------------------
 
     let authored_resources = [
         Document,
         StudyNote,
+        Reference,
         Concept,
         Definition,
         Formalization,
         Realization,
-        Reference,
         Implementation,
     ];
 
@@ -51,10 +62,10 @@ pub fn study_vault_schema() -> GraphSchema {
     }
 
     // ---------------------------------------------------------
-    // Referências bibliográficas
+    // Citações e referências.
     // ---------------------------------------------------------
 
-    let citable_resources = [
+    for resource in [
         Document,
         StudyNote,
         Concept,
@@ -62,14 +73,12 @@ pub fn study_vault_schema() -> GraphSchema {
         Formalization,
         Realization,
         Implementation,
-    ];
-
-    for resource in citable_resources {
+    ] {
         schema.allow_relation(resource, Cites, Reference);
     }
 
     // ---------------------------------------------------------
-    // Conceitos e definições
+    // Conceitos e definições.
     // ---------------------------------------------------------
 
     schema.allow_relation(Definition, Defines, Concept);
@@ -77,6 +86,7 @@ pub fn study_vault_schema() -> GraphSchema {
     for resource in [
         Document,
         StudyNote,
+        Definition,
         Formalization,
         Realization,
         Implementation,
@@ -84,64 +94,66 @@ pub fn study_vault_schema() -> GraphSchema {
         schema.allow_relation(resource, Discusses, Concept);
     }
 
+    schema.allow_relation(Concept, RelatedTo, Concept);
+
     // ---------------------------------------------------------
-    // Formalizações
+    // Formalizações.
     // ---------------------------------------------------------
 
     schema.allow_relation(Formalization, Formalizes, Concept);
 
     schema.allow_relation(Formalization, Extends, Formalization);
 
-    // ---------------------------------------------------------
-    // Realizações
-    // ---------------------------------------------------------
+    schema.allow_relation(Formalization, DerivedFrom, Definition);
 
-    schema.allow_relation(Realization, Realizes, Formalization);
+    // ---------------------------------------------------------
+    // Realizações.
+    // ---------------------------------------------------------
 
     schema.allow_relation(Realization, Realizes, Concept);
 
-    // Compatibilidade com implementações tradicionais.
-    schema.allow_relation(Implementation, Implements, Formalization);
-
-    // ---------------------------------------------------------
-    // Dependências
-    // ---------------------------------------------------------
-
-    for target in [Realization, Formalization] {
-        schema.allow_relation(Realization, DependsOn, target);
-    }
-
-    for target in [Implementation, Formalization] {
-        schema.allow_relation(Implementation, DependsOn, target);
-    }
-
-    // ---------------------------------------------------------
-    // Relações conceituais
-    // ---------------------------------------------------------
-
-    schema.allow_relation(Concept, RelatedTo, Concept);
-
-    // ---------------------------------------------------------
-    // Proveniência
-    // ---------------------------------------------------------
-
-    schema.allow_relation(Definition, DerivedFrom, Reference);
-
-    schema.allow_relation(Formalization, DerivedFrom, Definition);
-
-    schema.allow_relation(Formalization, DerivedFrom, Reference);
+    schema.allow_relation(Realization, Realizes, Formalization);
 
     schema.allow_relation(Realization, DerivedFrom, Formalization);
 
-    schema.allow_relation(Realization, DerivedFrom, Reference);
+    schema.allow_relation(Realization, DependsOn, Realization);
 
+    schema.allow_relation(Realization, DependsOn, Formalization);
+
+    // ---------------------------------------------------------
+    // Implementações.
+    // ---------------------------------------------------------
+
+    for target in [Concept, Formalization] {
+        schema.allow_relation(Implementation, Implements, target);
+
+        schema.allow_relation(Implementation, DependsOn, target);
+    }
+
+    schema.allow_relation(Implementation, DependsOn, Implementation);
+
+    // ---------------------------------------------------------
+    // Proveniência.
+    // ---------------------------------------------------------
+
+    for resource in [Definition, Formalization, Realization] {
+        schema.allow_relation(resource, DerivedFrom, Reference);
+    }
+
+    schema.allow_relation(StudyNote, DerivedFrom, Document);
+
+    schema.allow_relation(StudyNote, DerivedFrom, StudyNote);
+
+    // ---------------------------------------------------------
     // Relações institucionais.
+    // ---------------------------------------------------------
+
     schema.allow_relation(Person, MemberOf, Organization);
 
     schema
 }
 
-/// Alias para compatibilidade com o nome anterior.
+/// Nome anterior do esquema, mantido por compatibilidade.
 pub fn org_knowledge_schema() -> GraphSchema {
     study_vault_schema()
 }

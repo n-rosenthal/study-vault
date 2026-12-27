@@ -6,52 +6,43 @@ use std::collections::HashSet;
 /// Categoria de um nó de grafo.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum NodeKind {
-    // Entidades.
     Person,
     Organization,
     Author,
 
-    // Recursos documentais.
     Document,
     StudyNote,
     Reference,
 
-    // Conhecimento.
     Concept,
     Definition,
 
-    // Desenvolvimento do conhecimento.
     Formalization,
     Realization,
-
-    // Compatibilidade com o modelo anterior.
     Implementation,
 }
 
 /// Categoria semântica de uma relação.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum RelationKind {
-    // Relações gerais.
     RelatedTo,
-    MemberOf,
-    DerivedFrom,
-    DependsOn,
+    LinksTo,
 
-    // Relações bibliográficas.
+    MemberOf,
     AuthoredBy,
     Cites,
 
-    // Relações conceituais.
     Discusses,
     Defines,
 
-    // Relações formais.
     Formalizes,
     Extends,
 
-    // Relações de realização e implementação.
     Realizes,
     Implements,
+
+    DependsOn,
+    DerivedFrom,
 }
 
 /// Restrição que determina quais categorias de nós
