@@ -321,11 +321,10 @@
          (dia (string-to-number (substring data 8 10))))
     (float-time
      (encode-time
-      (decoded-time-set-defaults
-       (list :year ano :month mes :day dia
-             :hour (if fim-do-dia 23 0)
-             :minute (if fim-do-dia 59 0)
-             :second (if fim-do-dia 59 0)))))))
+      (if fim-do-dia 59 0)
+      (if fim-do-dia 59 0)
+      (if fim-do-dia 23 0)
+      dia mes ano nil))))
 
 (defun nr/diario-coletar (de ate)
   (let ((ini (nr/--data-para-tempo de nil))
