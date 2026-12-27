@@ -2,8 +2,8 @@
 #+AUTHOR:       n-rosenthal
 #+LANGUAGE:     pt
 #+PROPERTY:     header-args:emacs-lisp :mkdirp yes :comments no
-#+VERSION:      1.0.4
-#+VERSION-NAME: ontology-and-references 
+#+VERSION:      1.0.5
+#+VERSION-NAME: ontology-and-references
 #+STARTUP:      overview
 
 * Visão geral
@@ -18,7 +18,7 @@ Este arquivo define as duas peças de que todo o resto depende.
 ** Decisão central: sem org-roam, sem SQLite
 
 O build *não* consulta o banco do org-roam. O índice lê os =.org= diretamente
-(=` :ID: `=, =[[id:...]]=, =#+FILETAGS:= etc.). Consequências:
+(=`:ID:`=, =[[id:...]]=, =#+FILETAGS:= etc.). Consequências:
 
 - elimina a dependência do org-roam e do SQLite no CI;
 - torna o resultado determinístico;
@@ -65,10 +65,6 @@ contenha essas palavras.
 
 *** Cabeçalho, dependências e grupo de customização
 
-Bloco inicial: declara o pacote, carrega as dependências mínimas (=cl-lib=,
-=seq=, =subr-x=) e cria o grupo de customização =nr= para que todas as
-=defcustom= apareçam sob =M-x customize-group RET nr=.
-
 #+begin_src emacs-lisp :tangle ../lisp/nr-core.el
 ;;; nr-core.el --- Configuração, caminhos e utilidades -*- lexical-binding: t; -*-
 
@@ -88,10 +84,6 @@ Bloco inicial: declara o pacote, carrega as dependências mínimas (=cl-lib=,
 
 *** Diretórios do projeto (código × dados)
 
-`nr/projeto-dir` é calculado a partir do caminho do arquivo carregado: sobe um
-nível a partir de =lisp/= para obter a raiz. É constante porque não deve
-depender de configuração — é onde vivem =assets/= e o próprio =lisp/=.
-
 #+begin_src emacs-lisp :tangle ../lisp/nr-core.el
 (defconst nr/projeto-dir
   (file-name-directory
@@ -105,10 +97,6 @@ depender de configuração — é onde vivem =assets/= e o próprio =lisp/=.
 
 *** Helper: ler diretório de variável de ambiente
 
-Função usada por todos os =defcustom= de caminho. Sempre normaliza com barra
-final (via =file-name-as-directory=), evitando concatenações ambíguas a
-jusante (=nr/vault= + =rel=).
-
 #+begin_src emacs-lisp :tangle ../lisp/nr-core.el
 (defun nr/--diretorio-env (variavel padrao)
   "Diretório de VARIAVEL de ambiente, ou PADRAO, sempre com barra final."
@@ -116,13 +104,6 @@ jusante (=nr/vault= + =rel=).
 #+end_src
 
 *** Customizações: caminhos do vault e da saída
-
-| Custom         | Variável de ambiente | Papel                                  |
-|----------------+----------------------+----------------------------------------|
-| =nr/vault=     | =NR_VAULT=           | leitura das notas                      |
-| =nr/saida=     | =NR_SAIDA=           | raiz do site gerado                    |
-| =nr/exports=   | =NR_EXPORTS=         | PDFs avulsos (fora do vault)           |
-| =nr/cache=     | =NR_CACHE=           | cache do =ox-publish=                  |
 
 #+begin_src emacs-lisp :tangle ../lisp/nr-core.el
 (defcustom nr/vault (nr/--diretorio-env "NR_VAULT" "~/org/roam/")
@@ -144,10 +125,6 @@ jusante (=nr/vault= + =rel=).
 
 *** Customizações: identidade do site
 
-`nr/site-url` é guardado *sem* barra final para que concatenações do tipo
-=concat nr/site-url "/x.html"= funcionem. =nr/autor= serve aos PDFs;
-=nr/titulo-do-site= aparece no índice e no feed.
-
 #+begin_src emacs-lisp :tangle ../lisp/nr-core.el
 (defcustom nr/site-url
   (string-remove-suffix "/" (or (getenv "NR_SITE_URL") "https://n-rosenthal.github.io"))
@@ -165,13 +142,6 @@ jusante (=nr/vault= + =rel=).
 
 *** Modo do pipeline
 
-Duas políticas de publicação, selecionadas por =NR_MODO=:
-
-- =publico= (padrão): só sai a nota com a tag de publicar e fora de
-  diretórios proibidos.
-- =privado= (vault local, nunca na Internet): inclui tudo, inclusive o
-  diário, *exceto* notas marcadas com a tag de privada.
-
 #+begin_src emacs-lisp :tangle ../lisp/nr-core.el
 (defcustom nr/modo
   (if (equal (getenv "NR_MODO") "privado") 'privado 'publico)
@@ -183,10 +153,6 @@ tudo, inclusive o diário, exceto notas com a tag de privada."
 #+end_src
 
 *** Listas de diretórios proibidos por modo
-
-Duas listas constantes por modo. O padrão de =nr/diretorios-proibidos= é
-derivado de `nr/modo` *no momento do carregamento* — ou seja, muda se você
-alterar =NR_MODO= antes do =require=.
 
 #+begin_src emacs-lisp :tangle ../lisp/nr-core.el
 (defconst nr/--proibidos-publico
@@ -207,12 +173,6 @@ alterar =NR_MODO= antes do =require=.
 
 *** Tags semânticas e QR
 
-- =nr/tag-publicar= (=publish=): promove uma nota a publicável.
-- =nr/tag-privada= (=private=): veta mesmo com a tag de publicar.
-- =nr/qr-codigo=: ativa QR code no PDF de notas publicáveis (desligado
-  automaticamente no modo privado, porque o PDF privado não tem URL pública
-  útil).
-
 #+begin_src emacs-lisp :tangle ../lisp/nr-core.el
 (defcustom nr/tag-publicar "publish"
   "Tag em #+FILETAGS: que torna uma nota publicável."
@@ -229,18 +189,13 @@ alterar =NR_MODO= antes do =require=.
 
 *** Predicado de privacidade: =nr/diretorio-proibido-p=
 
-Decide se um arquivo cai em diretório proibido ou oculto. Estratégia:
-
-1. calcula o caminho *relativo* ao vault;
-2. descarta caminhos que saem do vault (começam por =..=);
-3. percorre os diretórios componentes (=butlast=, ignorando o nome do
-   arquivo) verificando se estão na lista de proibidos ou começam por =.=.
-
 #+begin_src emacs-lisp :tangle ../lisp/nr-core.el
 ;;;; Caminhos e privacidade
 (defun nr/diretorio-proibido-p (arquivo)
   "Non-nil se ARQUIVO está em diretório proibido ou oculto do vault."
-  (let ((rel (file-relative-name arquivo nr/vault)))
+  (let* ((vault-real (file-truename nr/vault))
+         (arq-real (file-truename arquivo))
+         (rel (file-relative-name arq-real vault-real)))
     (and (not (string-prefix-p ".." rel))
          (seq-some (lambda (d)
                      (or (member d nr/diretorios-proibidos)
@@ -249,14 +204,6 @@ Decide se um arquivo cai em diretório proibido ou oculto. Estratégia:
 #+end_src
 
 *** Regexp para =:exclude= do =ox-publish=
-
-O =ox-publish= compara o =:exclude= com o caminho *relativo à raiz do
-projeto* (ex.: ="private/x.org"=), não com o caminho absoluto do vault. Por
-isso a regexp não inclui =nr/vault=. Ela casa:
-
-- qualquer prefixo de diretório (=\`\(?:.*/\)?=);
-- um dos diretórios proibidos, *ou* um diretório oculto (=\.[^/]+=);
-- seguido de barra (fim de diretório).
 
 #+begin_src emacs-lisp :tangle ../lisp/nr-core.el
 (defun nr/regexp-diretorios-proibidos ()
@@ -270,18 +217,10 @@ O ox-publish compara o :exclude com o caminho *relativo* à raiz do projeto
 
 *** Enumeração de arquivos =.org=
 
-`directory-files-recursively` com:
-
-- regexp de nome: =\`[^.#][^/]*\\.org\\'= — exclui ocultos (=.=) e backups
-  (=#=);
-- *predicado de descida*: não desce em diretórios ocultos. Sem isso, o
-  regexp casaria só o *nome* do arquivo e o walk entraria em =.git/=,
-  =.cache/= etc.
-
 #+begin_src emacs-lisp :tangle ../lisp/nr-core.el
 (defun nr/arquivos-org ()
   "Todos os .org do vault, sem descer em diretórios ocultos nem pegar backups."
-  (mapcar #'expand-file-name   ; nr/vault pode ser "~/...": o índice usa caminhos absolutos
+  (mapcar #'expand-file-name
           (directory-files-recursively
            nr/vault "\\`[^.#][^/]*\\.org\\'" nil
            (lambda (dir)
@@ -289,22 +228,6 @@ O ox-publish compara o :exclude com o caminho *relativo* à raiz do projeto
 #+end_src
 
 *** Ontologia dos tipos de nota
-
-Os tipos de nota formam *três famílias*, ligadas por relações *explícitas* (não
-por uma hierarquia numérica):
-
-| Família        | Tipos                                  | Relação com o resto                                   |
-|----------------+----------------------------------------+-------------------------------------------------------|
-| =fonte=        | =autor=, =referencia=                  | =referencia= tem autor(es); =autor= lista suas obras  |
-| =fundamento=   | =definicao=, =formalizacao=, =realizacao= | /facetas/ de um =conceito= (=#+CONCEITO:=); a definição cita sua fonte (=#+FONTE:=) |
-| =conhecimento= | =conceito=, =estudo=, =sintese=        | estudo /usa/ conceitos; síntese /reúne/ estudos       |
-| (=diario=)     | =diario=                               | fora da ontologia (não é verificado)                  |
-
-=nr/ontologia= é a *única* tabela dos tipos: rótulo, cor, diretório de criação
-(só uma sugestão: o que vale é =#+NOTE_TYPE:=) e ordem no índice do site. Os
-outros módulos (índice, galeria, cartões =og:image=, modelos de nota) derivam
-dela. Um tipo novo é uma linha aqui, mais uma linha em =nr/tipos-de-nota=
-(=02-export.org=) e em =nr/modelos= (=05-extras.org=).
 
 #+begin_src emacs-lisp :tangle ../lisp/nr-core.el
 ;;;; Ontologia dos tipos de nota
@@ -338,45 +261,22 @@ dela. Um tipo novo é uma linha aqui, mais uma linha em =nr/tipos-de-nota=
   "Tipos da família =fonte=.")
 #+end_src
 
-*** Normalização de metadados (tipo e status)
-
-Dois vocabulários controlados, com sinônimos em inglês/português e
-normalização para o nome canônico (PT). São listas associativas
-=("alias" . "canônico")=.
+*** Normalização de metadados e utilitários
 
 #+begin_src emacs-lisp :tangle ../lisp/nr-core.el
 ;;;; Texto
 (defconst nr/sinonimos-tipo
-  '(("definition" . "definicao")
-    ("concept" . "conceito")
-    ("study" . "estudo")
-    ("synthesis" . "sintese")
-    ("formalization" . "formalizacao")
-    ("realization"   . "realizacao")
-    ("reference" . "referencia")
-    ("author" . "autor")
-    ("journal" . "diario")
-    ("síntese" . "sintese")
-    ("diário" . "diario")
-    ("definição" . "definicao")
-    ("formalização" . "formalizacao")
-    ("realização" . "realizacao")
-    ("referência" . "referencia"))
+  '(("definition" . "definicao") ("concept" . "conceito") ("study" . "estudo")
+    ("synthesis" . "sintese") ("formalization" . "formalizacao") ("realization" . "realizacao")
+    ("reference" . "referencia") ("author" . "autor") ("journal" . "diario")
+    ("síntese" . "sintese") ("diário" . "diario") ("definição" . "definicao")
+    ("formalização" . "formalizacao") ("realização" . "realizacao") ("referência" . "referencia"))
   "Nomes alternativos de #+NOTE_TYPE: e seu nome canônico.")
 
 (defconst nr/sinonimos-status
-  '(("seed" . "semente") ("growing" . "crescendo") ("mature" . "madura")
-    ("evergreen" . "madura"))
+  '(("seed" . "semente") ("growing" . "crescendo") ("mature" . "madura") ("evergreen" . "madura"))
   "Nomes alternativos de #+STATUS: e seu nome canônico.")
-#+end_src
 
-As duas funções de normalização diferem num detalhe importante:
-
-- =nr/normalizar-tipo= *nunca devolve nil*: default =estudo=.
-- =nr/normalizar-status= devolve nil quando vazio — porque nem toda nota tem
-  status.
-
-#+begin_src emacs-lisp :tangle ../lisp/nr-core.el
 (defun nr/normalizar-tipo (tipo)
   "TIPO em minúsculas, com sinônimos (study, journal...) trocados pelo canônico."
   (let ((tipo (downcase (string-trim (or tipo "estudo")))))
@@ -387,17 +287,7 @@ As duas funções de normalização diferem num detalhe importante:
   (when (and status (not (string-empty-p (string-trim status))))
     (let ((s (downcase (string-trim status))))
       (or (cdr (assoc s nr/sinonimos-status)) s))))
-#+end_src
 
-*** Utilitários de texto
-
-- =nr/escapar-html=: escapa os 4 caracteres clássicos. *Importante:* inclui
-  aspas (=&quot;=) para ser seguro em atributos. O =dolist= percorre os pares
-  reescrevendo =s= a cada passo, e devolve =s= como valor final.
-- =nr/data-curta=: extrai =AAAA-MM-DD= de um texto (=#+DATE:= costuma vir
-  com mais coisas, ex. =<2024-01-15 qua>=).
-
-#+begin_src emacs-lisp :tangle ../lisp/nr-core.el
 (defun nr/escapar-html (texto)
   "Escapa TEXTO para uso em HTML/XML, inclusive em atributos."
   (let ((s (or texto "")))
@@ -408,121 +298,39 @@ As duas funções de normalização diferem num detalhe importante:
   "AAAA-MM-DD contido em TEXTO, ou nil."
   (when (and texto (string-match "[0-9]\\{4\\}-[0-9]\\{2\\}-[0-9]\\{2\\}" texto))
     (match-string 0 texto)))
-#+end_src
 
-*** Compatibilidade de hook de pré-export
-
-Org ≥ 9.7 renomeou o hook =org-export-before-processing-hook= para
-=org-export-before-processing-functions=. A função testa =(boundp ...)= e
-usa o nome novo quando existe. Assim funciona nos dois mundos sem
-=if-let=.
-
-#+begin_src emacs-lisp :tangle ../lisp/nr-core.el
 (defun nr/adicionar-hook-pre-export (funcao)
-  "Registra FUNCAO (recebe BACKEND) antes do processamento de export.
-Org >= 9.7 usa `org-export-before-processing-functions'; antes, `-hook'."
+  "Registra FUNCAO (recebe BACKEND) antes do processamento de export."
   (require 'ox)
   (add-hook (if (boundp 'org-export-before-processing-functions)
                 'org-export-before-processing-functions
               'org-export-before-processing-hook)
             funcao))
-#+end_src
 
-*** Encerramento do módulo
-
-#+begin_src emacs-lisp :tangle ../lisp/nr-core.el
 (provide 'nr-core)
 ;;; nr-core.el ends here
 #+end_src
 
--------------------------------------------------------------------------------
 * =nr-index.el=
-
-** Modelo de dados: struct =nr/nota=
-
-Cada nota vira uma struct =nr/nota=:
-
-| Campo          | Origem                                                        |
-|----------------+---------------------------------------------------------------|
-| =titulo=       | =#+TITLE:= (ou o nome do arquivo)                              |
-| =id= / =ids=   | =:ID:= no cabeçalho do arquivo / todos os =:ID:= do arquivo    |
-| =tipo=         | =#+NOTE_TYPE:= (=estudo=, =sintese=, =diario=; padrão =estudo=) |
-| =tags=         | =#+FILETAGS:=                                                  |
-| =data=         | =#+DATE:= (ou a data de modificação)                           |
-| =status=       | =#+STATUS:= (=semente=, =crescendo=, =madura=)                 |
-| =desc=         | =#+DESCRIPTION:=                                               |
-| =publicavel=   | tag =publish=, sem =private=, fora de diretório proibido       |
-| =palavras=     | contagem (tempo de leitura)                                    |
-| =links-id=     | ids alvo de =[[id:...]]=                                       |
-| =links-arq=    | alvos de =[[file:...]]= e =[[./...]]=                          |
-| =ref=          | plist dos =#+REF_*:= (só em =referencia=): =:autor :ano :tipo ...= |
-| =links-ref=    | chaves citadas: =[[cita:CHAVE]]=, =#+ATTR_CITA: :ref CHAVE=, =#+FONTE:= |
-| =conceitos=    | ids de =#+CONCEITO:= (facetas apontam para o seu conceito)     |
-| =fontes=       | chaves de =#+FONTE:= (definições citam a sua referência)       |
-
-Um link para o =:ID:= de um /heading/ conta como link para a nota inteira.
-Arquivos com =#+NOTE_TYPE: indice= (o índice gerado pelo próprio build) ficam
-fora do índice.
-
-** Código-fonte
-
-*** Cabeçalho e struct
-
-`cl-defstruct` com construtor explícito =nr/nota--novo= (o duplo hífen é
-convenção para "construtor interno"). Todos os campos são opcionais por
-padrão; a leitura preenche o que conseguir.
 
 #+begin_src emacs-lisp :tangle ../lisp/nr-index.el
 ;;; nr-index.el --- Índice do vault: notas, ids, links, backlinks -*- lexical-binding: t; -*-
-
-;; Gerado por tangle de org/01-nucleo.org. Edite o .org, não este arquivo.
-
 ;;; Code:
 
 (require 'nr-core)
-(require 'url-util)  ; url-hexify-string (nr/url)
+(require 'url-util)
 
 (cl-defstruct (nr/nota (:constructor nr/nota--novo))
   arquivo rel titulo id ids tipo tags data status desc publicavel
   palavras links-id links-arq ref links-ref conceitos fontes)
-#+end_src
 
-*** Estado global do índice
-
-Três hashes mantidos em sincronia por `nr/indice-construir`:
-
-| Variável              | Chave        | Valor                          |
-|-----------------------+--------------+--------------------------------|
-| =nr/indice=           | caminho      | =nr/nota=                      |
-| =nr/indice--por-id=   | =:ID:=       | =nr/nota=                      |
-| =nr/indice--backlinks=| caminho alvo | lista de =nr/nota= que linkam  |
-| =nr/indice--por-chave=| nome do arquivo (sem =.org=) | =nr/nota= de =referencia= ou =autor= |
-
-#+begin_src emacs-lisp :tangle ../lisp/nr-index.el
-(defvar nr/indice nil "Hash arquivo → `nr/nota', ou nil se ainda não construído.")
-(defvar nr/indice--por-id nil "Hash id → `nr/nota'.")
-(defvar nr/indice--backlinks nil "Hash arquivo → lista de `nr/nota' que linkam para ele.")
-(defvar nr/indice--por-chave nil
-  "Hash chave → `nr/nota' (referencia ou autor); a chave é o nome do arquivo.")
-(defvar nr/indice--chaves-duplicadas nil
-  "Lista de (CHAVE . ARQUIVOS) em que duas notas de fonte têm a mesma chave.")
-#+end_src
-
-*** Leitura de uma nota: remoção de blocos
-
-Antes de extrair metadados, apaga o conteúdo de blocos =src=, =example=,
-=export=, =comment= e =verse=. Sem isso, links e =:ID:= dentro de exemplos
-de documentação seriam tratados como reais.
-
-Detalhe importante: =delete-region= é feito *linha a linha* (da
-=line-beginning-position= até o início da linha de =end=), preservando a
-estrutura do restante do arquivo. Se o bloco não tem =end=, apaga até o fim.
-
-#+begin_src emacs-lisp :tangle ../lisp/nr-index.el
-;;;; Leitura de uma nota
+(defvar nr/indice nil)
+(defvar nr/indice--por-id nil)
+(defvar nr/indice--backlinks nil)
+(defvar nr/indice--por-chave nil)
+(defvar nr/indice--chaves-duplicadas nil)
 
 (defun nr/--remover-blocos ()
-  "Apaga do buffer atual blocos src/example/export/comment/verse."
   (goto-char (point-min))
   (let ((case-fold-search t))
     (while (re-search-forward
@@ -532,17 +340,8 @@ estrutura do restante do arquivo. Se o bloco não tem =end=, apaga até o fim.
         (if (re-search-forward (format "^[ \t]*#\\+end_%s\\b.*$" tipo) nil t)
             (delete-region ini (min (1+ (point)) (point-max)))
           (delete-region ini (point-max)))))))
-#+end_src
 
-*** Leitura de uma nota: extração de palavra-chave
-
-`nr/--palavra-chave` lê =#+CHAVE: valor= apenas *antes de LIMITE*. O limite é
-o primeiro cabeçalho (=*+=), para que =:ID:= e =#+...:= dentro do corpo da
-nota não virem metadados.
-
-#+begin_src emacs-lisp :tangle ../lisp/nr-index.el
 (defun nr/--palavra-chave (chave limite)
-  "Valor de #+CHAVE: antes de LIMITE no buffer atual, ou nil."
   (save-excursion
     (goto-char (point-min))
     (let ((case-fold-search t))
@@ -550,46 +349,18 @@ nota não virem metadados.
              (format "^#\\+%s:[ \t]*\\(.*\\)$" (regexp-quote chave)) limite t)
         (let ((v (string-trim (match-string 1))))
           (unless (string-empty-p v) v))))))
-#+end_src
 
-*** Leitura de uma nota: parsing de tags e coleta de regexp
-
-- =nr/--tags= divide por espaços e dois-pontos (=:tag1:tag2:= e
-  =tag1 tag2= produzem o mesmo resultado).
-- =nr/--coletar= percorre o buffer *inteiro* acumulando capturas do grupo
-  indicado; a ordem do arquivo é preservada via =nreverse=.
-
-#+begin_src emacs-lisp :tangle ../lisp/nr-index.el
 (defun nr/--tags (valor)
   (split-string (or valor "") "[: \t]+" t))
 
 (defun nr/--coletar (regexp grupo)
-  "Lista (na ordem do arquivo) das capturas GRUPO de REGEXP no buffer."
   (goto-char (point-min))
   (let (res)
     (while (re-search-forward regexp nil t)
       (push (match-string grupo) res))
     (nreverse res)))
-#+end_src
 
-*** Leitura de uma nota: campos de ontologia e referência
-
-Cabeçalhos que ligam notas entre si (todos antes do primeiro /heading/):
-
-| Cabeçalho            | Em que tipo          | Valor                                            |
-|----------------------+----------------------+--------------------------------------------------|
-| =#+CONCEITO:=        | faceta               | =[[id:...]]= (ou o id puro) do conceito           |
-| =#+FONTE:=           | definição            | chave da referência (=peirce2002=), ou =[[cita:chave]]= |
-| =#+REF_TIPO:= ...    | referencia           | =livro=, =artigo=, =capitulo=, =web=             |
-| =#+REF_AUTOR:=       | referencia           | =Sobrenome, Nome; ...= e/ou =[[id:nota-do-autor]]= |
-| =#+REF_ANO:= =_EDITORA:= =_LOCAL:= =_EDICAO:= =_PERIODICO:= =_VOLUME:= =_PAGINAS:= =_OBRA:= =_DOI:= =_ARXIV:= =_URL:= =_ACESSO:= | referencia | texto livre |
-
-Os links =[[id:...]]= desses cabeçalhos já entram em =links-id= (portanto no grafo
-e nos backlinks): =conceitos= e =fontes= são só a leitura /semântica/ deles.
-
-#+begin_src emacs-lisp :tangle ../lisp/nr-index.el
 (defun nr/--palavras-chave (chave limite)
-  "Valores de todas as linhas #+CHAVE: antes de LIMITE (não vazios), em ordem."
   (save-excursion
     (goto-char (point-min))
     (let ((case-fold-search t) res)
@@ -600,7 +371,6 @@ e nos backlinks): =conceitos= e =fontes= são só a leitura /semântica/ deles.
       (nreverse res))))
 
 (defun nr/--tokens-de-chaves (valores)
-  "Chaves em VALORES: aceita \"a b\", \"a, b\", \"a; b\" e \"[[cita:a::p. 1]]\"."
   (let (res)
     (dolist (v valores)
       (if (string-match-p "\\[\\[cita:" v)
@@ -611,8 +381,15 @@ e nos backlinks): =conceitos= e =fontes= são só a leitura /semântica/ deles.
         (dolist (tk (split-string v "[ \t,;]+" t)) (push tk res))))
     (nreverse res)))
 
+(defun nr/--limpar-id (id)
+  (let ((s (string-trim id)))
+    (when (and (> (length s) 1)
+               (or (and (string-prefix-p "\"" s) (string-suffix-p "\"" s))
+                   (and (string-prefix-p "'" s) (string-suffix-p "'" s))))
+      (setq s (substring s 1 -1)))
+    (string-trim s)))
+
 (defun nr/--ids-de-valores (valores)
-  "Ids em VALORES: links =[[id:X]]= ou, sem links, ids puros separados por espaço."
   (let (res)
     (dolist (v valores)
       (if (string-match-p "\\[\\[id:" v)
@@ -624,7 +401,6 @@ e nos backlinks): =conceitos= e =fontes= são só a leitura /semântica/ deles.
     (nreverse res)))
 
 (defun nr/--campos-ref (limite)
-  "Plist (:autor ... :ano ...) dos #+REF_*: antes de LIMITE."
   (save-excursion
     (goto-char (point-min))
     (let ((case-fold-search t) res)
@@ -635,82 +411,16 @@ e nos backlinks): =conceitos= e =fontes= são só a leitura /semântica/ deles.
       res)))
 
 (defun nr/--chaves-citadas (fontes)
-  "Chaves citadas no buffer: [[cita:K]], #+ATTR_CITA: :ref K, e FONTES (#+FONTE:)."
   (let (res)
     (dolist (k (nr/--coletar "\\[\\[cita:\\([^]:\n]+\\)" 1)) (push (string-trim k) res))
     (dolist (k (nr/--coletar "^[ \t]*#\\+attr_cita:.*:ref[ \t]+\\([^ \t\n\"]+\\)" 1)) (push k res))
     (dolist (k fontes) (push k res))
     (delete-dups (nreverse res))))
-#+end_src
 
-*** Leitura de uma nota: limpeza de âncora
-
-Um link =[[file:foo.org::#anchor]]= tem como alvo =foo.org=; o "resto"
-(=::#anchor=) é descartado. `nr/--sem-ancora` faz isso dividindo em "::".
-
-#+begin_src emacs-lisp :tangle ../lisp/nr-index.el
 (defun nr/--sem-ancora (caminho)
   (car (split-string caminho "::")))
-#+end_src
 
-*** Leitura de uma nota: normalização de ids
-
-`nr/--limpar-id` normaliza ids de links removendo espaços nas pontas e aspas
-envolventes. É necessária porque alguns vaults escrevem =[[id: "foo"]]= (com
-espaço e aspas, por hábito ou copy-paste) enquanto o =:ID:= correspondente
-está sem aspas. Sem esta normalização, um link =[[id: "foo"]]= nunca casaria
-com =:ID: foo=, e o verificador acusaria "id desconhecido".
-
-Aplicada em quatro pontos:
-
-- no parsing do =:ID:= do cabeçalho (=nr/nota-ler=);
-- no parsing dos links =[[id:...]]= (=nr/nota-ler=);
-- ao construir o hash =nr/indice--por-id= (=nr/indice-construir=);
-- ao consultar =nr/nota-por-id=.
-
-#+begin_src emacs-lisp :tangle ../lisp/nr-index.el
-(defun nr/--limpar-id (id)
-  "Normaliza ID de link: sem espaços nas pontas, sem aspas envolventes.
-Aceita `\"foo\"`, `'foo'` e ` foo ` e devolve sempre `foo'.
-Isto é necessário porque alguns vaults escrevem `[[id: \"foo\"]]`
-com aspas, enquanto o :ID: correspondente está sem aspas."
-  (let ((s (string-trim id)))
-    (when (and (> (length s) 1)
-               (or (and (string-prefix-p "\"" s) (string-suffix-p "\"" s))
-                   (and (string-prefix-p "'" s) (string-suffix-p "'" s))))
-      (setq s (substring s 1 -1)))
-    (string-trim s)))
-#+end_src
-
-*** Leitura de uma nota: a função principal
-
-Sequência:
-
-1. Abre o arquivo num buffer temporário (codificação UTF-8 fixa).
-2. Remove blocos (=nr/--remover-blocos=).
-3. Calcula o *limite* (primeiro =*+ =) para restringir palavras-chave.
-4. Define um lambda local =kw= que fecha sobre =limite=.
-5. Lê tags e caminho relativo.
-6. Percorre todos os =:ID:=; o *primeiro antes do limite* é o "id do
-   arquivo"; todos entram em =ids=, normalizados por =nr/--limpar-id=.
-7. Constrói a struct.
-
-Destaques semânticos:
-
-- `:publicavel` é =and= de três condições:
-  - =(or modo-privado tem-tag-publicar)=;
-  - não tem tag privada;
-  - não está em diretório proibido.
-- `:palavras` conta palavras no buffer *após* remoção de blocos — reflete o
-  texto efetivamente publicado.
-- `:links-id` normaliza cada id com =nr/--limpar-id= — sem isso, um link
-  =[[id: "foo"]]= nunca casaria com =:ID: foo=.
-- `:links-arq` normaliza as duas sintaxes de link relativo aceitas pelo Org.
-- `:ref`, `:links-ref`, `:conceitos`, `:fontes`: veja a seção anterior.
-
-#+begin_src emacs-lisp :tangle ../lisp/nr-index.el
 (defun nr/nota-ler (arquivo)
-  "Lê ARQUIVO e devolve uma `nr/nota'."
   (with-temp-buffer
     (let ((coding-system-for-read 'utf-8))
       (insert-file-contents arquivo))
@@ -722,7 +432,7 @@ Destaques semânticos:
                        (point-max))))
            (kw (lambda (k) (nr/--palavra-chave k limite)))
            (tags (nr/--tags (funcall kw "FILETAGS")))
-           (rel (file-relative-name arquivo nr/vault))
+           (rel (file-relative-name (file-truename arquivo) (file-truename nr/vault)))
            (conceitos (nr/--ids-de-valores (nr/--palavras-chave "CONCEITO" limite)))
            (fontes (nr/--tokens-de-chaves (nr/--palavras-chave "FONTE" limite)))
            (ref (nr/--campos-ref limite))
@@ -761,30 +471,15 @@ Destaques semânticos:
        :links-ref links-ref
        :conceitos conceitos
        :fontes fontes))))
-#+end_src
 
-*** Construção do índice
-
-Duas passagens:
-
-1. **Leitura** — para cada =.org= do vault, lê a struct e popula
-   =notas= e =por-id=. Notas com =tipo = "indice"= são descartadas
-   (evita que o próprio índice publicado se autoindexe). Os ids são
-   normalizados com =nr/--limpar-id= antes de entrar no hash, para
-   casar com o que =nr/nota-ler= já devolve nos links.
-2. **Backlinks** — para cada nota, para cada =:ID:= que ela referencia,
-   encontra o alvo e empilha a nota de origem na lista de backlinks do alvo.
-   `delete-dups` evita contar duas vezes o mesmo ID na mesma nota;
-   `cl-pushnew … :test #'eq` evita duplicar a mesma nota em backlinks.
-
-Depois, `nr/--sincronizar-org-id` garante que o =ox= consegue resolver
-=[[id:...]]= durante o export.
-
-#+begin_src emacs-lisp :tangle ../lisp/nr-index.el
-;;;; Índice
+(defun nr/--sincronizar-org-id ()
+  (require 'org-id)
+  (unless (hash-table-p org-id-locations)
+    (setq org-id-locations (make-hash-table :test 'equal)))
+  (maphash (lambda (id n) (puthash id (nr/nota-arquivo n) org-id-locations))
+           nr/indice--por-id))
 
 (defun nr/indice-construir ()
-  "Lê todo o vault e (re)constrói o índice. Devolve o hash de notas."
   (interactive)
   (let ((notas (make-hash-table :test 'equal))
         (por-id (make-hash-table :test 'equal))
@@ -809,7 +504,6 @@ Depois, `nr/--sincronizar-org-id` garante que o =ox= consegue resolver
          (when-let* ((alvo (gethash id por-id)))
            (unless (eq alvo n)
              (cl-pushnew n (gethash (nr/nota-arquivo alvo) backlinks) :test #'eq))))
-       ;; citar uma referência também é linkar para ela ("Citada em")
        (dolist (chave (nr/nota-links-ref n))
          (when-let* ((alvo (gethash chave por-chave)))
            (unless (eq alvo n)
@@ -821,54 +515,11 @@ Depois, `nr/--sincronizar-org-id` garante que o =ox= consegue resolver
           nr/indice--chaves-duplicadas (nreverse duplicadas)
           nr/indice--backlinks backlinks)
     (nr/--sincronizar-org-id)
-    (when (called-interactively-p 'interactive)
-      (message "Índice: %d notas, %d publicáveis"
-               (hash-table-count notas) (length (nr/notas t))))
     notas))
-#+end_src
 
-*** Sincronização com =org-id=
-
-O export precisa que `org-id-locations` mapeie =id → arquivo= para resolver
-=[[id:...]]=. Reaproveitamos o hash =nr/indice--por-id=, que já é exatamente
-essa relação. Se =org-id-locations= não for um hash (versões antigas do Org
-usavam alist), inicializamos como hash.
-
-#+begin_src emacs-lisp :tangle ../lisp/nr-index.el
-(defun nr/--sincronizar-org-id ()
-  "Informa ao org-id onde está cada :ID:, para links id: resolverem no export."
-  (require 'org-id)
-  (unless (hash-table-p org-id-locations)
-    (setq org-id-locations (make-hash-table :test 'equal)))
-  (maphash (lambda (id n) (puthash id (nr/nota-arquivo n) org-id-locations))
-           nr/indice--por-id))
-#+end_src
-
-*** API de acesso
-
-Camada fina sobre o índice:
-
-| Função                        | Devolve                                         |
-|-------------------------------+-------------------------------------------------|
-| =nr/indice=                   | hash completo (constrói na 1ª chamada)          |
-| =nr/notas=                    | lista ordenada por caminho; filtra por público  |
-| =nr/nota-por-arquivo=         | nota ou nil                                     |
-| =nr/nota-por-id=              | nota ou nil (força construção)                  |
-| =nr/backlinks=                | notas *publicáveis* que linkam para a dada      |
-| =nr/nota-por-chave=           | referência ou autor pela chave (nome do arquivo) |
-
-`nr/backlinks` filtra por =nr/nota-publicavel= — coerente com a decisão de
-nunca expor referências a notas privadas em páginas públicas.
-`nr/nota-por-id` normaliza o id de entrada com =nr/--limpar-id=, para que
-links com aspas também resolvam.
-
-#+begin_src emacs-lisp :tangle ../lisp/nr-index.el
-(defun nr/indice ()
-  "Hash de notas; constrói na primeira chamada."
-  (or nr/indice (nr/indice-construir)))
+(defun nr/indice () (or nr/indice (nr/indice-construir)))
 
 (defun nr/notas (&optional so-publicaveis)
-  "Lista de notas ordenada por caminho; só as publicáveis se SO-PUBLICAVEIS."
   (let (res)
     (maphash (lambda (_ n)
                (when (or (not so-publicaveis) (nr/nota-publicavel n))
@@ -884,34 +535,20 @@ links com aspas também resolvam.
   (gethash (nr/--limpar-id id) nr/indice--por-id))
 
 (defun nr/nota-por-chave (chave)
-  "Nota de tipo fonte (referencia ou autor) cuja chave é CHAVE, ou nil."
   (nr/indice)
   (gethash chave nr/indice--por-chave))
 
 (defun nr/chave (nota)
-  "Chave de NOTA (nome do arquivo sem extensão)."
   (file-name-base (nr/nota-arquivo nota)))
 
 (defun nr/backlinks (nota)
-  "Notas *publicáveis* que linkam para NOTA, em ordem de título."
   (nr/indice)
   (sort (seq-filter #'nr/nota-publicavel
                     (gethash (nr/nota-arquivo nota) nr/indice--backlinks))
         (lambda (a b) (string< (downcase (nr/nota-titulo a))
                                (downcase (nr/nota-titulo b))))))
-#+end_src
 
-*** URL e tags visíveis
-
-- =nr/url=: converte o caminho relativo da nota em URL pública; cada
-  componente do caminho é passado por =url-hexify-string= (codifica espaços,
-  acentos, etc.).
-- =nr/tags-visiveis=: remove a tag de publicação, que é metadado de
-  pipeline e não interessa ao leitor.
-
-#+begin_src emacs-lisp :tangle ../lisp/nr-index.el
 (defun nr/url (nota)
-  "URL (relativa à raiz do site) da página HTML de NOTA."
   (concat "/"
           (mapconcat #'url-hexify-string
                      (split-string (file-name-sans-extension (nr/nota-rel nota)) "/")
@@ -919,27 +556,8 @@ links com aspas também resolvam.
           ".html"))
 
 (defun nr/tags-visiveis (nota)
-  "Tags de NOTA sem a tag de publicação."
   (remove nr/tag-publicar (nr/nota-tags nota)))
-#+end_src
 
-*** Encerramento do módulo
-
-#+begin_src emacs-lisp :tangle ../lisp/nr-index.el
 (provide 'nr-index)
 ;;; nr-index.el ends here
 #+end_src
-
--------------------------------------------------------------------------------
-* Fluxo de execução
-
-1. =require nr-core= (define customizações e caminhos).
-2. =require nr-index= (define a struct e o motor de índice).
-3. Primeira chamada a qualquer função do índice dispara
-   =nr/indice-construir=:
-   a. `nr/arquivos-org` enumera =.org= (sem ocultos/backups);
-   b. `nr/nota-ler` lê cada um, limpando blocos e restringindo keywords;
-   c. popula os três hashes (notas, por-id, backlinks);
-   d. =nr/--sincronizar-org-id= prepara o =ox=.
-4. Consumidores (feed, grafo, blocos, verificador de links) chamam
-   =nr/notas=, =nr/backlinks=, =nr/url=, etc.

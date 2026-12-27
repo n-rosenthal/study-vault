@@ -1,0 +1,83 @@
+
+:PROPERTIES:
+:ID:       f2d6998d-c068-429a-b905-151676aee3e9
+:END:
+#+TITLE: Knowlegde Graph Node
+#+DATE: [2026-12-26 sáb]
+#+DESCRIPTION: 
+#+STATUS: semente
+#+NOTE_TYPE: conceito
+#+FILETAGS: :project/knowledge-graph:conceito:publish:
+
+* Definição
+
+** ~Node~
+#+begin_src specification
+
+begin specification GRAPHS
+
+ sort  GraphNode<param: T>;
+ sort  GraphEdge<param: T, param: S>;
+ sort  Graph;
+
+ decl  GraphNode
+ :=    Record{
+        value:      T,
+        identifier: String,
+        attributes: List<Mapping<String, V>>
+       }
+        
+decl   GraphEdge
+:=     Record{
+        from:       GraphNode<T>,
+        to:         GraphNode<S>,
+        attributes: List<Mapping<String, V>>
+       }
+
+decl   Graph
+:=     Class{
+        ClassVar{
+         // list of types of nodes
+         t: Type,
+
+         // list of pairs of types of edges
+         e: Pair<Type, Type>
+        },
+        
+        Fields{
+         nodes:      Set<GraphNode<t>>
+         edges:      Set<GraphEdge<e>>
+         attributes: List<Mapping<String, V>>
+        },
+
+        Validator{
+         Fold Class to Record if {
+          can
+           coerce Graph.nodes to NodeSet, and
+           coerce Graph.edges to EdgeSet,
+         } :=
+            NodeSet
+            :=
+               is a Set<GraphNode>
+                    : (vx: List<t>), (id: List<String>)
+               where
+                    length(vx) == length(coerce vx as Set<t>), and
+                    lenght(id) == lenght(coerce id as Set<String>);
+
+            and EdgeSet
+            :=
+                is a Set<GraphEdge>
+                     : (types: e), (from: destruct 1 e), (to: destruct 2 e)
+                where
+                     ...               
+        }
+
+
+end specification GRAPHS 
+#+end_src 
+*** ~Reference~
+#+begin_src specification
+
+
+
+#+end_src 

@@ -1,0 +1,62 @@
+
+:PROPERTIES:
+:ID:       770a445a-adb4-4b50-bfbd-7db24862d99c
+:END:
+#+TITLE: Anotações em Dijkstra & Scholten (1989), /Predicate Calculus and Program Semantics/
+#+DATE: [2026-12-26 sáb]
+#+DESCRIPTION: 
+#+STATUS: semente
+#+NOTE_TYPE: conceito
+#+FILETAGS: :computer-science/formal-semantics:computer-science/programming-languages:conceito:publish:
+
+* Conteúdos
+** \( \text{Chap. 1: } \textit{On Structures} \)
+#+ATTR_CITA: :ref predicate-calculus-and-program-semantics :pag p. 1, Chap. 1: /On Structures/
+#+begin_quote
+The proofs in this book are much more calculational than we were used to only a few years ago. As we shall explain later, the theorems are (or could be) formulated as boolean expressions, for which, in principle, ~true~ and ~false~ are the possible values; the proofs consist in calculations evaluating these boolean expressions to ~true~. We shall return to this later, focussing, for the time being, our attention on some of the notational consequences of this approach.
+#+end_quote
+
+- As provas desenvolvidas na presente obra são /computacionais/, isto é, são /equivalentes à /avaliação/ de *expressões booleanas*. Se verdadeiras, isto é, se /avaliada para/ ~true~, então a prova está feita.
+  
+*** /Nomeando variáveis/
+#+ATTR_CITA: :ref predicate-calculus-and-program-semantics :pag p. 4
+#+begin_quote
+Modern mathematical usage freely introduces names for all sorts of mathematical objects such as sets, points, lines, functions, relations, and alphabets, but is reluctant to introduce a name for an expression in a number of variables. There is a very good reason for that reluctance: because of their hidden dependence on some variables, those names may become quite tricky to manipulate. (An example of how tricky it may become is provided by the names "yesterday", "today", and "tomorrow", which admit sentences such as "Tomorrow, today will be yesterday.".)
+#+end_quote
+
+*** /A metáfora 'espaço de estados'/
+#+ATTR_CITA: :ref predicate-calculus-and-program-semantics :pag p. 4
+#+begin_quote
+=Remark=. \( \quad \)  Once we have chosen a set of Cartesian coordinates for the three-dimensional space, we have introduced a one-to-one correspondence between the points of space and the triples of coordinate values. For programs, this has given rise to the metaphor that is known as "the state space". For a program that operates on \( n \) variables, the corresponding "state space" is visualized as an n-dimensional space with the \( n \) variables of the program as \( n \) Cartesian coordinates. Thus the metaphor introduces a one-to-one correspondence between the points in state space and all combinations of values for the n variables.
+
+
+Since /each combination/ of these values corresponds to /a state of the store consisting of those variables/, there is a one-to-one correspondence between the states of the store and the points in state space; hence the latter's name. *It is a well-established metaphor*, and we shall use it freely. Instead of "for any combination of values of the program variables" we often say "for any point in state space", or "everywhere in state space" or "everywhere" for short. Another benefit of the metaphor is that *we can describe the sequence of states corresponding to a computation as a "path" through state space*, which is traversed by that computation. Furthermore, the metaphor allows us *to view certain program transformations (in which program variables are replaced by others) as coordinate transformations*.
+
+
+In short, the notion of state space has its use. The reader that encounters the term for the first time should realize that this use of the term "space" represents a considerable generalization of normal three-dimensional space: there is in general nothing three-dimensional about a state space, its coordinates are rarely real, and Euclidean distance between two states is not a meaningful concept (not even if the program variables are of type integer and the state space can be viewed as consisting of grid points). (End of Remark.)
+#+end_quote
+
+*** /Contra interpretações do 'espaço de estados'/
+#+ATTR_CITA: :ref predicate-calculus-and-program-semantics :pag p. 5
+#+begin_quote
+In fact we go further and urge the reader to try to read the formulae of our theory without interpreting names as expressions in the coordinates of some state space. Such an interpretation is not only not helpful, because it is confusing, but is even dangerous, because expressions on a state space provide an overspecific model for what our theory is about, and as a result the interpretation might inadvertently import relations that hold for the specific model but do not belong to the theory.
+#+end_quote
+
+*** /O que são estruturas/
+#+ATTR_CITA: :ref predicate-calculus-and-program-semantics :pag p. 5
+#+begin_quote
+Because the theory is to be understood independently of its application to programming language semantics it would not do to call those names in the theory variables of type "expression". We need another, less committing, term. After quite a few experiments and considerable hesitation, we have decided to call them variables of type "structure". So, in our theory we shall use names to stand for "structures".
+
+
+Our notion of a "structure" is an abstraction of expressions in program variables in the sense that the state space with its individually named dimensions has been eliminated from the picture. We do retain, however, that expressions in program variables have types, /i.e./, they are boolean expressions or integer expressions, etc.; similarly our theory will distinguish between "boolean structures", "integer structures", etc.
+#+end_quote
+
+- *Estruturas* são /abstrações de *expressões* em *variáveis de programa*./
+- As estruturas cujas expressões *possuem tipo*.
+
+*** /Sobre a novidade dos valores booleanos/
+#+ATTR_CITA: :ref predicate-calculus-and-program-semantics :pag p. 6, Chap. 1: /On Structures/
+#+begin_quote
+Yes, Boole too did the right thing, but we should not be amazed that his invention, being less than 150 years old, has not sunk in yet and that, by and large, the boolean values are still treated as second-class citizens. (We should not be amazed at all, for the rate at which mankind can absorb progress is strictly limited. Remember that Europe's conversion from Roman numerals to the decimal notation of Hindu arithmetic took at least six centuries.)
+#+end_quote
+

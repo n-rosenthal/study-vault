@@ -1,0 +1,14 @@
+:PROPERTIES:
+:ID:       author--carel-scholten
+:END:
+#+TITLE: Scholten, Carel S.
+#+DATE: [2026-12-26 sáb]
+#+DESCRIPTION: 
+#+NOTE_TYPE: autor
+#+FILETAGS: :person/computer-science:autor:publish:
+
+* Sobre
+
+* Obras
+#+BEGIN: obras-do-autor
+#+END:

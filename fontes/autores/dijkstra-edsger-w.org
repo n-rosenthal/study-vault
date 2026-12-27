@@ -1,0 +1,14 @@
+:PROPERTIES:
+:ID:       author--dijkstra
+:END:
+#+TITLE: Dijkstra, Edsger W.
+#+DATE: [2026-12-25 sex]
+#+DESCRIPTION: 
+#+NOTE_TYPE: autor
+#+FILETAGS: :person/computer-science:person/dutch:autor:publish:
+
+* Sobre
+
+* Obras
+#+BEGIN: obras-do-autor
+#+END:

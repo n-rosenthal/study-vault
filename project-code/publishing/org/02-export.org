@@ -3,113 +3,35 @@
 #+LANGUAGE:     pt
 #+PROPERTY:     header-args:emacs-lisp :mkdirp yes :comments no
 #+PROPERTY:     header-args:latex :mkdirp yes :comments no
-#+VERSION:      1.0.3
+#+VERSION:      1.0.4
 #+VERSION-NAME: private-vaults
 #+STARTUP:      overview
 
-* Visão geral
-
-| Módulo          | Função                                                                      |
-|-----------------+-----------------------------------------------------------------------------|
-| =nr-export.el=  | configura ox-latex/ox-html e aplica, *num único gancho*, tudo que depende do tipo da nota |
-| =nr-diario.el=  | junta entradas do diário de um intervalo de datas num PDF                   |
-| =estudo.sty=, =sintese.sty=, =diario.sty= | estilos LaTeX                                  |
-
-** O gancho único =nr/pre-export=
-
-Antes eram quatro ganchos separados (tipo, backlinks, Pagefind, cabeçalho),
-cuja ordem dependia da ordem de carga dos arquivos. Agora há um só, com ordem
-fixa, que roda numa cópia temporária do buffer (o arquivo original nunca é
-alterado):
-
-0. *Citações em bloco* (=#+ATTR_CITA:= + =quote=) viram um bloco =citacao= com a
-   linha de fonte (autor, obra, ano, localizador); as citações inline
-   =[[cita:chave]]= têm o seu próprio exportador (veja =07-referencias-e-ontologia.org=).
-1. *Reescreve links =[[id:...]]=* para outras notas:
-   - HTML: viram links para a página da nota (se for publicável); se não for,
-     viram texto simples, para nunca apontar para uma página inexistente;
-   - LaTeX: viram =\href= para a versão web (se publicável) ou texto simples.
-   Links para o próprio arquivo ficam como estão (o Org os resolve).
-2. *No topo* (depois do drawer de propriedades, antes do resto — então o que
-   estiver escrito na nota prevalece): =#+LATEX_CLASS:=, =#+OPTIONS:=,
-   =#+HTML_HEAD:= (CSS do tipo, feed, script do grafo local, Open Graph).
-3. *No fim*: secção "Referências" (HTML e PDF: as obras citadas) e, só no HTML,
-   "Citada em" (backlinks) e os filtros ocultos do Pagefind (tipo, tags, status).
-   Numa nota de =referencia=, a ficha bibliográfica entra no topo do corpo.
-4. Normaliza =#+DATE:= para =AAAA-MM-DD= (sem colchetes nem dia da semana).
-
-** Tipos de nota
-
-Defina com =#+NOTE_TYPE:=. Padrão: =estudo=.
-
-| Tipo      | Classe LaTeX   | CSS extra     | Opções                  |
-|-----------+----------------+---------------+-------------------------|
-| =estudo=  | =notas-estudo= | =estudo.css=  | —                       |
-| =conceito=, =definicao=, =formalizacao=, =realizacao= | =notas-estudo= | =estudo.css= | — |
-| =referencia=, =autor= | =notas-estudo= | =estudo.css= | — (a referência ganha uma ficha bibliográfica no topo) |
-| =sintese= | =sintese=      | =sintese.css= | =toc:3=                 |
-| =diario=  | =diario=       | —             | =toc:nil num:nil=       |
-| =indice=  | —              | —             | (reservado: índice gerado) |
-
-Um tipo novo é uma linha em =nr/tipos-de-nota= mais uma classe em
-=nr/classes-latex=.
-
 * =nr-export.el=
-
-** Observações de configuração
-
-- *LaTeX:* LuaLaTeX via =latexmk=. Trechos de código usam =listings= (sem
-  =-shell-escape= e sem Pygments); basta trocar =org-latex-src-block-backend=
-  para =minted= se preferir, e carregar =minted= em =estudo.sty=.
-- Os =.sty= ficam em =assets/latex/=; o módulo acrescenta esse diretório ao
-  =TEXINPUTS= automaticamente.
-- Esta configuração é *global*: ao carregar o módulo, os exports =C-c C-e= de
-  *qualquer* arquivo passam a usá-la (idioma =pt=, links quebrados marcados
-  em vez de abortar, classes LaTeX novas).
-
-** Código-fonte
-
-*** Cabeçalho, dependências e tabelas de tipo
-
-Duas tabelas centrais:
-
-- `nr/tipos-de-nota`: =tipo → (:latex classe :css ficheiro :opcoes string)=.
-  O tipo "conceito" usa o *mesmo* estilo que "estudo", mas a normalização
-  (`nr/normalizar-tipo` em `nr-core`) já o promove para "estudo" antes de
-  chegar aqui — então a entrada "conceito" é um cinto-e-suspensórios para
-  exports manuais que pulem a normalização.
-- `nr/classes-latex`: =classe → pacote .sty=.
 
 #+begin_src emacs-lisp :tangle ../lisp/nr-export.el
 ;;; nr-export.el --- Export por tipo de nota (PDF e HTML) -*- lexical-binding: t; -*-
-
-;; Gerado por tangle de org/02-export.org. Edite o .org, não este arquivo.
-
 ;;; Code:
 
 (require 'nr-core)
 (require 'nr-index)
-(require 'nr-og)                    ; fornece nr/og-imagens, nr/og-caminho, nr/gerar-og
-(require 'nr-refs)                  ; citações e seção Referências
+(require 'nr-og)
+(require 'nr-refs)
 (require 'ox)
 (require 'ox-latex)
 (require 'ox-html)
 
-;;;; Tipos de nota
-
 (defconst nr/tipos-de-nota
-  '(
-    ("conceito"  :latex "notas-estudo" :css "estudo.css"  :opcoes nil)
-    ("definicao"    :latex "notas-estudo" :css "estudo.css" :opcoes nil)
-    ("formalizacao" :latex "notas-estudo" :css "estudo.css" :opcoes nil)
-    ("realizacao"   :latex "notas-estudo" :css "estudo.css" :opcoes nil)
-    ("referencia" :latex "notas-estudo" :css "estudo.css" :opcoes nil)
-    ("autor"      :latex "notas-estudo" :css "estudo.css" :opcoes nil)
-    ("estudo"    :latex "notas-estudo" :css "estudo.css"  :opcoes nil)
-    ("sintese"   :latex "sintese"      :css "sintese.css" :opcoes "toc:3")
-    ("diario"    :latex "diario"       :css nil           :opcoes "toc:nil num:nil")
-    ("indice"    :latex nil            :css nil           :opcoes nil)
-    )
+  '(("conceito"     :latex "notas-estudo" :css "estudo.css"  :opcoes nil)
+    ("definicao"    :latex "notas-estudo" :css "estudo.css"  :opcoes nil)
+    ("formalizacao" :latex "notas-estudo" :css "estudo.css"  :opcoes nil)
+    ("realizacao"   :latex "notas-estudo" :css "estudo.css"  :opcoes nil)
+    ("referencia"   :latex "notas-estudo" :css "estudo.css"  :opcoes nil)
+    ("autor"        :latex "notas-estudo" :css "estudo.css"  :opcoes nil)
+    ("estudo"       :latex "notas-estudo" :css "estudo.css"  :opcoes nil)
+    ("sintese"      :latex "sintese"      :css "sintese.css" :opcoes "toc:3")
+    ("diario"       :latex "diario"       :css nil           :opcoes "toc:nil num:nil")
+    ("indice"       :latex nil            :css nil           :opcoes nil))
   "Configuração de export por valor de #+NOTE_TYPE:.")
 
 (defconst nr/classes-latex
@@ -117,46 +39,16 @@ Duas tabelas centrais:
     ("sintese"      . "sintese")
     ("diario"       . "diario"))
   "Classe do org-latex-classes → pacote (.sty) que a define.")
-#+end_src
-
-*** Configuração global: idioma, links quebrados, filtro de =lang=
-
-- `org-export-default-language "pt_BR"`: é o único valor que o dicionário
-  do Org conhece.
-- `org-export-with-broken-links 'mark`: em vez de abortar, marca links
-  quebrados no output.
-- Filtro `nr/--lang-html`: corrige o atributo `lang` para o padrão BCP 47
-  (=pt-BR=) na saída final, sem tocar nos dicionários internos do Org.
-
-#+begin_src emacs-lisp :tangle ../lisp/nr-export.el
-;;;; Configuração global
 
 (setq org-export-default-language "pt_BR"
       org-export-with-broken-links 'mark)
 
 (defun nr/--lang-html (saida backend _info)
-  "Filtro final: <html lang=\"pt_BR\"> → <html lang=\"pt-BR\"> (BCP 47)."
   (if (org-export-derived-backend-p backend 'html)
       (replace-regexp-in-string "<html lang=\"pt_BR\"" "<html lang=\"pt-BR\"" saida t t)
     saida))
 
 (add-to-list 'org-export-filter-final-output-functions #'nr/--lang-html)
-#+end_src
-
-*** Configuração LaTeX
-
-- `org-latex-pdf-process` chama =latexmk= com `-output-directory=%o`, para
-  que os auxiliares fiquem no diretório de export (e não sujem o vault).
-- `org-latex-hyperref-template nil`: o `hyperref` vem de `estudo.sty` para
-  controlar as cores dos links.
-- `org-latex-default-packages-alist` é *substituído* (não acrescentado), o
-  que evita surpresas do `preview`/`hyperref` injetados pelo default.
-- O `let`-com-`boundp` cobre Org < 9.6 (variável antiga `org-latex-listings`).
-- Os `.sty` vivem em `assets/latex/`; `TEXINPUTS` é estendido para incluí-lo,
-  preservando o valor padrão à direita (`//` procura recursivamente).
-
-#+begin_src emacs-lisp :tangle ../lisp/nr-export.el
-;; LaTeX ----------------------------------------------------------------
 
 (setq org-latex-compiler "lualatex"
       org-latex-pdf-process
@@ -189,23 +81,12 @@ Duas tabelas centrais:
               nr/secoes-latex)))
 
 (defun nr/--configurar-texinputs ()
-  "Faz o LaTeX achar os .sty de assets/latex/, mantendo os caminhos padrão."
   (let ((dir (expand-file-name "latex" nr/assets-dir))
         (atual (or (getenv "TEXINPUTS") "")))
     (unless (string-search dir atual)
       (setenv "TEXINPUTS" (concat dir "//:" atual)))))
 
 (nr/--configurar-texinputs)
-#+end_src
-
-*** Configuração HTML
-
-As opções abaixo *desligam* a injeção automática de =style= e =script= do
-Org, porque o CSS e o JS próprios entram por =#+HTML_HEAD:= no gancho.
-`org-html-mathjax-options` é reescrito com o CDN do MathJax 3.
-
-#+begin_src emacs-lisp :tangle ../lisp/nr-export.el
-;; HTML -----------------------------------------------------------------
 
 (setq org-html-doctype "html5"
       org-html-html5-fancy t
@@ -216,33 +97,13 @@ Org, porque o CSS e o JS próprios entram por =#+HTML_HEAD:= no gancho.
       org-html-mathjax-options
       (cons '(path "https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js")
             (assq-delete-all 'path (copy-sequence org-html-mathjax-options))))
-#+end_src
-
-*** Utilidades do gancho
-
-Quatro helpers pequenos e independentes:
-
-- `nr/--limite-do-cabecalho`: posição do primeiro heading (limite do
-  "cabeçalho" para efeitos de `#+KEYWORD:` e `:ID:`).
-- `nr/--id-do-buffer`: primeiro `:ID:` *antes* desse limite — o "id da
-  nota" no sentido do índice.
-- `nr/--id-no-buffer-p`: procura um `:ID:` específico *em qualquer ponto*
-  do buffer, para detectar links para o próprio ficheiro (incluindo
-  headings).
-- `nr/--inserir-no-topo`: insere depois do drawer de propriedades (se
-  existir), ou em `point-min`.
-
-#+begin_src emacs-lisp :tangle ../lisp/nr-export.el
-;;;; Utilidades do gancho
 
 (defun nr/--limite-do-cabecalho ()
-  "Posição do primeiro heading (ou fim do buffer)."
   (save-excursion
     (goto-char (point-min))
     (if (re-search-forward "^\\*+ " nil t) (match-beginning 0) (point-max))))
 
 (defun nr/--id-do-buffer ()
-  "Primeiro :ID: do cabeçalho do buffer, ou nil."
   (save-excursion
     (let ((limite (nr/--limite-do-cabecalho)))
       (goto-char (point-min))
@@ -250,52 +111,23 @@ Quatro helpers pequenos e independentes:
         (match-string 1)))))
 
 (defun nr/--id-no-buffer-p (id)
-  "Non-nil se o buffer atual define o :ID: ID (em qualquer heading)."
   (save-excursion
     (goto-char (point-min))
     (re-search-forward (concat "^[ \t]*:ID:[ \t]+" (regexp-quote id) "[ \t]*$") nil t)))
 
 (defun nr/--inserir-no-topo (linhas)
-  "Insere LINHAS no topo do buffer, depois do drawer de propriedades."
   (when linhas
     (save-excursion
       (goto-char (point-min))
       (when (looking-at-p "[ \t]*:PROPERTIES:")
         (re-search-forward "^[ \t]*:END:[ \t]*\n" nil t))
       (insert (mapconcat #'identity linhas "\n") "\n"))))
-#+end_src
 
-*** Passo 1: reescrever links =[[id:...]]=
-
-A regexp cobre as quatro sintaxes:
-
-- =[[id:X]]=
-- =[[id:X::anchor]]=
-- =[[id:X][desc]]=
-- =[[id:X::anchor][desc]]=
-
-Condições para *não* reescrever:
-
-1. `alvo` nulo (id desconhecido no índice);
-2. id definido no próprio buffer;
-3. link dentro de um bloco =src=/=example=/=export=/=comment=/=verse=.
-
-O destino depende do backend e da publicabilidade do alvo:
-
-| Alvo          | HTML                                | LaTeX                          |
-|---------------+-------------------------------------+--------------------------------|
-| publicável    | `<a href="URL">TEXTO</a>`           | `[[site-url/URL][TEXTO]]`      |
-| não-publicável| texto simples                       | texto simples                  |
-
-;; CORRIGIDO: desc vazio (`[[id:X][]]`) não cai mais no fallback para
-;; o título. `(or "" titulo)` devolvia "" em Emacs Lisp (string vazia é
-;; truthy); agora verificamos `string-empty-p` explicitamente.
-
-#+begin_src emacs-lisp :tangle ../lisp/nr-export.el
-;;;; Passo 1: links id: para outras notas
+(defun nr/--escapar-desc-org (texto)
+  (replace-regexp-in-string "\\[\\|\\]" (lambda (m) (if (equal m "[") "(" ")"))
+                          (or texto "") t t))
 
 (defun nr/--reescrever-links-id (html)
-  "Reescreve [[id:...]] para notas de outros arquivos. HTML: t ou nil (LaTeX)."
   (save-excursion
     (goto-char (point-min))
     (while (re-search-forward
@@ -311,42 +143,24 @@ O destino depende do backend e da publicabilidade do alvo:
                     (save-excursion
                       (goto-char ini)
                       (org-in-block-p '("src" "example" "export" "comment" "verse"))))
-          ;; CORRIGIDO: desc vazio cai no título do alvo.
-          (let* ((texto (or (and desc (not (string-empty-p desc)) desc)
-                            (nr/nota-titulo alvo)))
+          (let* ((texto-bruto (or (and desc (not (string-empty-p desc)) desc)
+                                  (nr/nota-titulo alvo)))
                  (publicavel (nr/nota-publicavel alvo))
                  (novo
                   (cond
-                   ((not publicavel) texto)
+                   ((not publicavel) (nr/escapar-html texto-bruto))
                    (html (format "@@html:<a href=\"%s\">@@%s@@html:</a>@@"
-                                 (nr/escapar-html (nr/url alvo)) texto))
-                   (t (format "[[%s%s][%s]]" nr/site-url (nr/url alvo) texto)))))
+                                 (nr/escapar-html (nr/url alvo))
+                                 (nr/escapar-html texto-bruto)))
+                   (t (format "[[%s%s][%s]]"
+                              nr/site-url
+                              (nr/url alvo)
+                              (nr/--escapar-desc-org texto-bruto))))))
             (goto-char ini)
             (delete-region ini fim)
             (insert novo)))))))
-#+end_src
-
-*** Passo 2: linhas do topo
-
-Monta uma lista de linhas `#+KEYWORD:` e insere-as no topo. Detalhes:
-
-- LaTeX: `#+LATEX_CLASS:` + (se publicável e com QR) um `#+LATEX_HEADER:`
-  que define `\nrurl` com catcodes relaxados para `%`, `_`, `#` passarem
-  sem escape.
-- HTML: CSS base + CSS do tipo + feed alternado + script do grafo local
-  + Open Graph (só para artigos, nunca para o índice).
-- `#+OPTIONS:` do tipo (ex.: `toc:3` em sínteses).
-- `#+AUTHOR:` só se o ficheiro não declara um.
-
-A ordem após `nreverse` é: CSS base → CSS do tipo → feed → JS → OG →
-OPTIONS → AUTHOR (a nota pode sobrescrever qualquer um no seu próprio
-cabeçalho, já que o Org dá precedência à última ocorrência).
-
-#+begin_src emacs-lisp :tangle ../lisp/nr-export.el
-;;;; Passo 2: topo
 
 (defun nr/--linhas-do-topo (backend kw tipo cfg nota)
-  "Linhas #+KEYWORD: do topo. NOTA é a `nr/nota' do arquivo (ou nil)."
   (let ((val (lambda (k) (cadr (assoc k kw))))
         (publica (and nota (nr/nota-publicavel nota)))
         linhas)
@@ -393,30 +207,8 @@ cabeçalho, já que o Org dá precedência à última ocorrência).
     (unless (funcall val "AUTHOR")
       (push (concat "#+AUTHOR: " nr/autor) linhas))
     (nreverse linhas)))
-#+end_src
-
-*** Passo 3: rodapé (backlinks + Pagefind)
-
-Dois blocos HTML independentes:
-
-- *"Citada em"*: só aparece quando há backlinks publicáveis. Não aparece
-  no índice (não tem `:ID:`).
-- *Filtros do Pagefind*: `span`s vazios com `data-pagefind-filter` e
-  `data-v` — o valor fica no atributo, não no texto, então não polui o
-  índice de busca. O tipo "indice" é omitido (não deve ser filtrável como
-  um artigo).
-
-;; CORRIGIDO: o filtro `status` passou a usar `nr/normalizar-status`,
-;; alinhando-o com o resto do pipeline (antes, `#+STATUS: mature` e
-;; `#+STATUS: evergreen` apareciam como valores *distintos* no Pagefind,
-;; embora ambos sejam "madura" no índice). Spans com valor vazio também
-;; deixaram de ser emitidos.
-
-#+begin_src emacs-lisp :tangle ../lisp/nr-export.el
-;;;; Passo 3: fim (só HTML)
 
 (defun nr/--bloco-backlinks ()
-  "Org com a seção \"Citada em\" (links para as notas que citam esta), ou nil."
   (when-let* ((id (nr/--id-do-buffer))
               (nota (nr/nota-por-id id))
               (bl (nr/backlinks nota)))
@@ -429,14 +221,11 @@ Dois blocos HTML independentes:
             "\n</ul>\n#+end_export\n")))
 
 (defun nr/--filtros-pagefind (kw tipo)
-  "Spans ocultos lidos pelo Pagefind como filtros (tipo, tag, status)."
   (let* ((val (lambda (k) (cadr (assoc k kw))))
          (tags (remove nr/tag-publicar
                        (apply #'append
                               (mapcar #'nr/--tags (cdr (assoc "FILETAGS" kw))))))
-         ;; CORRIGIDO: normaliza o status para casar com o índice.
          (status (nr/normalizar-status (funcall val "STATUS")))
-         ;; Span *vazio* com o valor num atributo: o texto não entra no índice.
          (span (lambda (filtro valor)
                  (format "<span class=\"pf-meta\" data-pagefind-filter=\"%s[data-v]\" data-v=\"%s\"></span>"
                          filtro (nr/escapar-html valor)))))
@@ -449,39 +238,14 @@ Dois blocos HTML independentes:
                                    (list (funcall span "status" status))))
                          "\n")
               "\n#+end_export\n"))))
-#+end_src
-
-*** Ficha bibliográfica
-
-Numa nota de =referencia=, insere a ficha formatada (a mesma que vai para a
-lista "Referências" das notas que a citam) no começo do corpo.
-
-#+begin_src emacs-lisp :tangle ../lisp/nr-export.el
-;;;; Ficha bibliográfica (só em notas de referência)
 
 (defun nr/--inserir-ficha (nota)
-  "Em uma nota de referência, insere a ficha bibliográfica antes do 1º heading."
   (when (and nota (equal (nr/nota-tipo nota) "referencia"))
     (save-excursion
       (goto-char (nr/--limite-do-cabecalho))
       (insert "\n#+begin_nota\n" (nr/formatar-referencia nota) "\n#+end_nota\n\n"))))
-#+end_src
-
-*** Passo 4: normalização de =#+DATE:=
-
-O Org aceita `#+DATE: [2026-11-12 Thu 10:00]` ou `#+DATE: <2026-11-12 qua>`.
-A normalização deixa só `2026-11-12`, para o índice e a ordenação ficarem
-consistentes.
-
-Detalhe: `nr/data-curta` chama `string-match`, o que apagaria o *match-data*
-do `re-search-forward` externo. Por isso guardamos `ini`/`fim`/`curta` *antes*
-de apagar a região.
-
-#+begin_src emacs-lisp :tangle ../lisp/nr-export.el
-;;;; Passo 4: data
 
 (defun nr/--normalizar-data ()
-  "Troca #+DATE: [2026-11-12 Thu 10:00] por #+DATE: 2026-11-12."
   (save-excursion
     (goto-char (point-min))
     (let ((limite (nr/--limite-do-cabecalho)) (case-fold-search t))
@@ -493,32 +257,10 @@ de apagar a região.
             (delete-region ini fim)
             (goto-char ini)
             (insert curta)))))))
-#+end_src
 
-*** O gancho =nr/pre-export=
-
-Sequência exata:
-
-1. lê `#+KEYWORD:` (tipo, título, descrição, status, FILETAGS, AUTHOR);
-2. resolve tipo/cfg/nota;
-3. normaliza data;
-4. reescreve citações em bloco e links;
-5. insere o topo (e a ficha, em notas de referência);
-6. acrescenta a seção "Referências" (HTML e LaTeX);
-7. em HTML, insere o rodapé ("Citada em" e filtros).
-
-O `when` externo evita qualquer processamento em backends que não sejam
-HTML nem LaTeX, e quando `nr/--sem-pre-export` está ligada (usada pelas
-prévias de =06-previas-e-galeria.org=, que exportam só um trecho).
-
-#+begin_src emacs-lisp :tangle ../lisp/nr-export.el
-;;;; O gancho
-
-(defvar nr/--sem-pre-export nil
-  "Non-nil desliga `nr/pre-export' (exports internos, como as prévias).")
+(defvar nr/--sem-pre-export nil)
 
 (defun nr/pre-export (backend)
-  "Gancho único de pré-processamento; veja org/02-export.org."
   (let ((html (org-export-derived-backend-p backend 'html))
         (latex (org-export-derived-backend-p backend 'latex)))
     (when (and (or html latex) (not nr/--sem-pre-export))
@@ -544,169 +286,16 @@ prévias de =06-previas-e-galeria.org=, que exportam só um trecho).
 (nr/adicionar-hook-pre-export #'nr/pre-export)
 
 (defun nr/tipo-da-nota ()
-  "Valor de #+NOTE_TYPE: do buffer atual (padrão \"estudo\")."
   (nr/normalizar-tipo (cadr (assoc "NOTE_TYPE" (org-collect-keywords '("NOTE_TYPE"))))))
 
 (provide 'nr-export)
 ;;; nr-export.el ends here
 #+end_src
 
-* Estilos LaTeX
-
-** Convenções
-
-- *Uma* base (=estudo.sty=); =sintese.sty= e =diario.sty= só ajustam.
-- Caixas via blocos especiais: =#+begin_definicao= … =#+end_definicao= (também
-  =teorema=, =exemplo=, =nota=). Para trocar o título da caixa:
-  =#+ATTR_LATEX: :options [title={Outro título}]= (o argumento opcional é uma
-  lista de chaves do =tcolorbox=, não um texto).
-- Fontes: Libertinus (texto) e DejaVu Sans Mono (código). Instale-as, ou troque
-  as três linhas =\set...font=.
-
-** =estudo.sty=
-
-Carrega =hyperref= *por último* (depois de todas as outras dependências),
-o que evita a maior parte dos conflitos típicos. As fontes têm fallback
-em cascata, para funcionar mesmo sem Libertinus instalada.
-
-#+begin_src latex :tangle ../assets/latex/estudo.sty
-\NeedsTeXFormat{LaTeX2e}
-\ProvidesPackage{estudo}[2026/11/13 Estilo base para notas de estudo]
-
-\RequirePackage{fontspec}
-\RequirePackage[brazilian]{babel}
-\RequirePackage{csquotes}
-\RequirePackage{microtype}
-\RequirePackage{xcolor}
-\RequirePackage{booktabs}
-\RequirePackage{enumitem}
-\RequirePackage[a4paper,top=2.6cm,bottom=2.6cm,left=2.4cm,right=5.6cm,
-  marginparwidth=3.6cm,marginparsep=0.5cm]{geometry}
-\RequirePackage[most]{tcolorbox}
-\RequirePackage{listings}
-\RequirePackage{marginnote}
-\RequirePackage{environ}
-\IfFileExists{qrcode.sty}{\RequirePackage{qrcode}}{}
-\RequirePackage[headsepline]{scrlayer-scrpage}
-\RequirePackage[colorlinks=true,linkcolor=azulnota,urlcolor=azulnota,citecolor=azulnota]{hyperref}
-
-\IfFontExistsTF{Libertinus Serif}{\setmainfont{Libertinus Serif}}%
-  {\IfFontExistsTF{Linux Libertine O}{\setmainfont{Linux Libertine O}}%
-    {\setmainfont{Latin Modern Roman}}}
-\IfFontExistsTF{Libertinus Sans}{\setsansfont{Libertinus Sans}}%
-  {\IfFontExistsTF{Linux Biolinum O}{\setsansfont{Linux Biolinum O}}%
-    {\setsansfont{Latin Modern Sans}}}
-\IfFontExistsTF{DejaVu Sans Mono}{\setmonofont{DejaVu Sans Mono}[Scale=MatchLowercase]}%
-  {\setmonofont{Latin Modern Mono}}
-
-\definecolor{azulnota}{HTML}{1F4E8C}
-\definecolor{verdenota}{HTML}{2E7D4F}
-\definecolor{ambarnota}{HTML}{B7791F}
-\definecolor{cinzanota}{HTML}{555555}
-
-\KOMAoptions{parskip=half-,DIV=calc}
-\addtokomafont{disposition}{\sffamily\color{azulnota}}
-\setkomafont{title}{\sffamily\bfseries\color{azulnota}}
-
-\lstset{
-  basicstyle=\ttfamily\small,
-  breaklines=true,
-  columns=fullflexible,
-  keepspaces=true,
-  frame=single,
-  rulecolor=\color{black!20},
-  backgroundcolor=\color{black!3},
-  framesep=3mm,
-  keywordstyle=\color{azulnota}\bfseries,
-  commentstyle=\color{cinzanota}\itshape,
-  stringstyle=\color{verdenota},
-  showstringspaces=false
-}
-
-\pagestyle{scrheadings}
-\clearpairofpagestyles
-\ihead{\sffamily\small\@title}
-\ohead{\sffamily\small\thepage}
-
-\NewEnviron{margem}{\marginnote{\footnotesize\color{cinzanota}\BODY}}
-
-\newcommand{\nr@rodape}{%
-  \par\bigskip\noindent
-  \begin{minipage}[c]{2.6cm}%
-    \ifdefined\qrcode\qrcode[height=2.2cm]{\nrurl}\fi
-  \end{minipage}\hfill
-  \begin{minipage}[c]{\dimexpr\linewidth-3cm\relax}%
-    \sffamily\small Versão web desta nota:\\
-    \expandafter\url\expandafter{\nrurl}%
-  \end{minipage}\par}
-\AtEndDocument{\ifdefined\nrurl\nr@rodape\fi}
-
-\newtcolorbox{definicao}[1][]{breakable,colback=azulnota!5,colframe=azulnota,
-  fonttitle=\sffamily\bfseries,title=Definição,#1}
-\newtcolorbox{teorema}[1][]{breakable,colback=verdenota!5,colframe=verdenota,
-  fonttitle=\sffamily\bfseries,title=Teorema,#1}
-\newtcolorbox{exemplo}[1][]{breakable,colback=ambarnota!5,colframe=ambarnota,
-  fonttitle=\sffamily\bfseries,title=Exemplo,#1}
-\newtcolorbox{nota}[1][]{breakable,colback=black!3,colframe=cinzanota,
-  fonttitle=\sffamily\bfseries,title=Nota,#1}
-
-% Blocos src em Org (o listings não conhece a linguagem "org")
-\lstdefinelanguage{org}{}
-
-% Citação em bloco: #+ATTR_CITA: + quote (a fonte vem em \fonte{...})
-\newcommand{\fonte}[1]{\par\nopagebreak\smallskip\hfill{\footnotesize\sffamily\color{cinzanota}--- #1}\par}
-\newtcolorbox{citacao}{breakable,enhanced,frame hidden,colback=white,
-  borderline west={2pt}{0pt}{azulnota},left=10pt,top=2pt,bottom=2pt}
-
-\endinput
-#+end_src
-
-** =sintese.sty=
-
-#+begin_src latex :tangle ../assets/latex/sintese.sty
-\NeedsTeXFormat{LaTeX2e}
-\ProvidesPackage{sintese}[2026/11/13 Estilo para notas de síntese]
-\RequirePackage{estudo}
-\setcounter{secnumdepth}{3}
-\setcounter{tocdepth}{3}
-\endinput
-#+end_src
-
-** =diario.sty=
-
-#+begin_src latex :tangle ../assets/latex/diario.sty
-\NeedsTeXFormat{LaTeX2e}
-\ProvidesPackage{diario}[2026/11/13 Estilo para diário]
-\RequirePackage{estudo}
-\geometry{left=2.6cm,right=2.6cm}
-\setcounter{secnumdepth}{0}
-\addtokomafont{section}{\Large}
-\ohead{\sffamily\small\thepage}
-\ihead{\sffamily\small Diário}
-\endinput
-#+end_src
-
 * =nr-diario.el=
-
-** Premissas
-
-- as entradas são /headings/ de ficheiros sob =diario/= do vault;
-- a data vem da propriedade =:CREATED:= (=[2026-11-12 Thu 20:44]=) ou,
-  se não houver, do primeiro timestamp do título.
-
-Comandos: =M-x nr/exportar-diario= (pergunta "De" e "Até") e
-=M-x nr/exportar-diario-mes= (pergunta =AAAA-MM=). O PDF vai para
-=nr/exports=, *fora* do vault.
-
-** Código-fonte
-
-*** Cabeçalho e customizações
 
 #+begin_src emacs-lisp :tangle ../lisp/nr-diario.el
 ;;; nr-diario.el --- PDF único do diário por intervalo -*- lexical-binding: t; -*-
-
-;; Gerado por tangle de org/02-export.org. Edite o .org, não este arquivo.
-
 ;;; Code:
 
 (require 'nr-core)
@@ -715,25 +304,10 @@ Comandos: =M-x nr/exportar-diario= (pergunta "De" e "Até") e
 (require 'ox-latex)
 (require 'calendar)
 
-(defcustom nr/diario-dir (expand-file-name "diario/" nr/vault)
-  "Diretório com os arquivos do diário."
-  :type 'directory :group 'nr)
+(defcustom nr/diario-dir (expand-file-name "diario/" nr/vault) "" :type 'directory :group 'nr)
+(defcustom nr/diario-propriedade-data "CREATED" "" :type 'string :group 'nr)
 
-(defcustom nr/diario-propriedade-data "CREATED"
-  "Propriedade com a data de cada entrada."
-  :type 'string :group 'nr)
-#+end_src
-
-*** Extração da data e coleta
-
-`nr/diario-data-da-entrada` tenta primeiro a propriedade, depois o
-timestamp do título. `nr/diario-coletar` percorre os ficheiros com
-`org-map-entries`, mas guarda `ultimo-fim` para não capturar de novo os
-sub-headings já englobados por uma entrada anterior.
-
-#+begin_src emacs-lisp :tangle ../lisp/nr-diario.el
 (defun nr/diario-data-da-entrada ()
-  "Tempo (float) da entrada no heading atual, ou nil."
   (let ((ts (or (org-entry-get (point) nr/diario-propriedade-data nil)
                 (let ((titulo (org-get-heading t t t t)))
                   (when (string-match org-ts-regexp-both titulo)
@@ -741,10 +315,21 @@ sub-headings já englobados por uma entrada anterior.
     (when ts
       (ignore-errors (float-time (org-time-string-to-time ts))))))
 
+(defun nr/--data-para-tempo (data fim-do-dia)
+  (let* ((ano (string-to-number (substring data 0 4)))
+         (mes (string-to-number (substring data 5 7)))
+         (dia (string-to-number (substring data 8 10))))
+    (float-time
+     (encode-time
+      (decoded-time-set-defaults
+       (list :year ano :month mes :day dia
+             :hour (if fim-do-dia 23 0)
+             :minute (if fim-do-dia 59 0)
+             :second (if fim-do-dia 59 0)))))))
+
 (defun nr/diario-coletar (de ate)
-  "Lista de (TEMPO . TEXTO) das entradas entre DE e ATE (AAAA-MM-DD), em ordem."
-  (let ((ini (float-time (org-time-string-to-time de)))
-        (fim (+ (float-time (org-time-string-to-time ate)) 86399))
+  (let ((ini (nr/--data-para-tempo de nil))
+        (fim (nr/--data-para-tempo ate t))
         res)
     (when (file-directory-p nr/diario-dir)
       (dolist (arq (directory-files-recursively nr/diario-dir "\\`[^.#][^/]*\\.org\\'"))
@@ -759,25 +344,12 @@ sub-headings já englobados por uma entrada anterior.
                    (when-let* ((tempo (nr/diario-data-da-entrada)))
                      (when (<= ini tempo fim)
                        (let ((fim-sub (save-excursion (org-end-of-subtree t t) (point))))
-                         (push (cons tempo (buffer-substring-no-properties inicio fim-sub))
-                               res)
+                         (push (cons tempo (buffer-substring-no-properties inicio fim-sub)) res)
                          (setq ultimo-fim fim-sub)))))))
              nil nil)))))
     (sort res (lambda (a b) (< (car a) (car b))))))
-#+end_src
 
-*** Normalização de nível e montagem do documento
-
-O Org só tem um "nível 1"; ao juntar entradas de ficheiros diferentes,
-os níveis podem não coincidir. `nr/diario-normalizar-nivel` rebaptiza os
-asteriscos para que o heading raiz fique em nível 1.
-
-`nr/diario-montar` gera o Org com `#+NOTE_TYPE: diario` (o que ativa o
-estilo LaTeX correspondente).
-
-#+begin_src emacs-lisp :tangle ../lisp/nr-diario.el
 (defun nr/diario-normalizar-nivel (texto)
-  "Rebaixa os asteriscos de TEXTO para que o heading raiz tenha nível 1."
   (if (string-match "\\`\\(\\*+\\) " texto)
       (let ((extra (1- (length (match-string 1 texto)))))
         (if (zerop extra)
@@ -787,25 +359,14 @@ estilo LaTeX correspondente).
     texto))
 
 (defun nr/diario-montar (de ate entradas)
-  "Texto Org do documento com ENTRADAS (lista de (TEMPO . TEXTO))."
   (concat (format "#+TITLE: Diário\n#+SUBTITLE: %s a %s\n#+AUTHOR: %s\n"
                   de ate nr/autor)
           "#+NOTE_TYPE: diario\n#+OPTIONS: broken-links:mark\n\n"
           (mapconcat (lambda (e) (nr/diario-normalizar-nivel (cdr e))) entradas "\n")
           "\n"))
-#+end_src
 
-*** Comandos de exportação
-
-Ambos usam `unwind-protect` para apagar o diretório temporário. O ficheiro
-gerado é copiado para `nr/exports` (fora do vault), de modo que nunca é
-publicado.
-
-#+begin_src emacs-lisp :tangle ../lisp/nr-diario.el
 ;;;###autoload
 (defun nr/exportar-diario (de ate &optional so-tex)
-  "Exporta as entradas do diário entre DE e ATE (AAAA-MM-DD) para um PDF.
-Com SO-TEX, gera apenas o .tex (sem compilar). Devolve o caminho do arquivo."
   (interactive (list (org-read-date nil nil nil "De: ")
                      (org-read-date nil nil nil "Até: ")))
   (let ((entradas (nr/diario-coletar de ate)))
@@ -827,13 +388,11 @@ Com SO-TEX, gera apenas o .tex (sem compilar). Devolve o caminho do arquivo."
                               (kill-buffer)))))
               (make-directory nr/exports t)
               (copy-file (expand-file-name gerado dir) destino t)
-              (message "Diário exportado: %s (%d entradas)" destino (length entradas))
               destino))
         (delete-directory dir t)))))
 
 ;;;###autoload
 (defun nr/exportar-diario-mes (ano-mes)
-  "Exporta o diário do mês ANO-MES (AAAA-MM)."
   (interactive "sMês (AAAA-MM): ")
   (unless (string-match-p "\\`[0-9]\\{4\\}-[0-9]\\{2\\}\\'" ano-mes)
     (user-error "Use o formato AAAA-MM"))

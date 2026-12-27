@@ -1,0 +1,20 @@
+:PROPERTIES:
+:ID:       ref--dijkstra--pred-calc-prog-semantics
+:END:
+#+TITLE: Predicate Calculus and Program Semantics
+#+DATE: [2026-12-26 sáb]
+#+DESCRIPTION: 
+#+NOTE_TYPE: referencia
+#+FILETAGS: :reference/computer-science:reference/computer-science/formal-semantics:reference/computer-science/programming-languages:referencia:publish:
+#+REF_TIPO:    livro
+#+REF_AUTOR:   [[id:author--dijkstra][Dijkstra, Edgser W.]],
+               [[id:author--carel-scholten][Scholten, Carel S.]]
+#+REF_ANO:     1990
+#+REF_EDITORA: Springer-Verlag, New York Inc.
+#+REF_LOCAL:   New York, United States of America 
+
+* Resumo
+
+* Pontos úteis
+
+* Citações
