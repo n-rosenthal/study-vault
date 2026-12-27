@@ -1,0 +1,2 @@
+createSrcSidebar('[["knowledge_graph",["",[],["attributes.rs","edge.rs","error.rs","graph.rs","id.rs","lib.rs","node.rs","query.rs","schema.rs","traversal.rs"]]],["knowledge_graph",["",[],["attributes.rs","edge.rs","error.rs","graph.rs","id.rs","lib.rs","node.rs","schema.rs"]]]]');
+//{"start":19,"fragment_lengths":[142,117]}
