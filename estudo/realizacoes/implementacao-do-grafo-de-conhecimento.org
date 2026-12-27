@@ -1,0 +1,129 @@
+:PROPERTIES:
+:ID:       project--knowledge-graph--main--impl
+:END:
+#+TITLE: Implementação do Grafo de Conhecimento
+#+DATE: [2026-12-27 dom]
+#+DESCRIPTION: 
+#+STATUS: semente
+#+NOTE_TYPE: realizacao
+#+FILETAGS: :computer-science/knowledge-graph:computer-science/graph-theory:project/knowledge-graph:realizacao:publish:
+#+CONCEITO: 
+
+* Implementação
+#+begin_src rust
+use std::collections::{BTreeMap, HashMap, HashSet};
+
+/// Atributos são mapeamentos de um nome ao seu valor V;
+pub type Attributes<V> = BTreeMap<String, V>;
+
+/// Todo nó de grafo é unicamente identificado por um nome 
+#[derive(Clone, Debug, PartialEq, Eq, Hash)]
+pub struct NodeId(String);
+
+/// Toda aresta de grafo é unicamente identificada por um nome 
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+pub struct EdgeId(u64);
+
+
+/// Um =nó de Grafo= de valor T e atributos sobre A
+pub struct Node<T, A> {
+    //  identificador único para o nó
+    id: NodeId,
+
+    //  variedade, espécie de nó
+    kind: NodeKind,
+
+    //  valor armazenado no nó 
+    value: T,
+
+    // atributos do nó 
+    attributes: Attributes<A>,
+}
+
+
+/// Uma =aresta de Grafo= sobre atributos A
+pub struct Edge<A> {
+    // identificador único para a aresta
+    id: EdgeId,
+
+    // nós e relação (= aresta) 
+    from: NodeId,
+    relation: RelationKind,
+    to: NodeId,
+
+    // atributos da aresta 
+    attributes: Attributes<A>,
+}
+
+
+/// Um Grafo
+pub struct Graph<T, A> {
+    nodes: HashMap<NodeId, Node<T, A>>,
+    edges: HashMap<EdgeId, Edge<A>>,
+
+    outgoing: HashMap<NodeId, HashSet<EdgeId>>,
+    incoming: HashMap<NodeId, HashSet<EdgeId>>,
+
+    attributes: Attributes<A>,
+    schema: GraphSchema,
+}
+
+pub enum KnowledgeValue {
+    Person(Person),
+    Document(Document),
+    Organization(Organization),
+    Concept(Concept),
+}
+
+pub enum NodeKind {
+    Person,
+    Document,
+    Organization,
+    Concept,
+}
+
+pub trait NodeType {
+    type Value;
+}
+
+pub trait Relation {
+    type From: NodeType;
+    type To: NodeType;
+}
+
+struct Person;
+struct Document;
+
+struct AuthoredBy;
+
+impl NodeType for Person {
+    type Value = PersonData;
+}
+
+impl NodeType for Document {
+    type Value = DocumentData;
+}
+
+impl Relation for AuthoredBy {
+    type From = Person;
+    type To = Document;
+}
+
+pub enum GraphError {
+    DuplicateNodeId(NodeId),
+
+    UnknownSource(NodeId),
+    UnknownTarget(NodeId),
+
+    DuplicateEdge,
+
+    InvalidRelation {
+        from: NodeKind,
+        relation: RelationKind,
+        to: NodeKind,
+    },
+}
+#+end_src
+* Como executar
+
+* Correspondência com a definição

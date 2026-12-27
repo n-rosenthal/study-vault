@@ -10,7 +10,7 @@
 #+REF_AUTOR:   [[id:ref--aho]]
 #+REF_ANO:     1986
 #+REF_EDITORA: Pearson Education, Inc
-#+REF_LOCAL:   
+#+REF_LOCAL:   New York
 
 * Resumo
 

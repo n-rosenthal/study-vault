@@ -1,0 +1,11 @@
+[package]
+name = "knowledge-graph"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.85"
+description = "A generic library for representing and manipulating knowledge graphs."
+readme = "README.org"
+
+[lib]
+name = "knowledge_graph"
+path = "src/lib.rs"

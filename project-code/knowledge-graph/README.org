@@ -1,0 +1,146 @@
+* /arquitetura do projeto/
+#+begin_example
+knowledge-graph/
+├── Cargo.toml
+├── README.org
+├── docs/
+│   └── specification.org
+│
+├── src/
+│   ├── lib.rs
+│   │
+│   ├── id.rs          # identificadores para nós e arestas
+│   ├── node.rs        # nós de grafos
+│   ├── edge.rs        # arestas de grafos
+│   ├── graph.rs       # grafos
+│   │
+│   ├── attributes.rs  # atributos em nós, arestas e grafos
+│   ├── schema.rs      # esquemas
+│   ├── error.rs       # recuperação de erros
+│   │
+│   └── validation.rs  # validação de estruturas
+│
+└── tests/
+    ├── node_tests.rs
+    ├── edge_tests.rs
+    ├── graph_tests.rs
+    └── validation_tests.rs
+#+end_example 
+
+** Esquemas
+*** Exemplo de Utilização
+#+begin_src rust
+use crate::schema::{
+    GraphSchema,
+    NodeKind,
+    RelationKind,
+};
+
+fn main() {
+    let mut schema = GraphSchema::new();
+
+    schema
+        .allow_relation(
+            NodeKind::Person,
+            RelationKind::AuthoredBy,
+            NodeKind::Document,
+        )
+        .allow_relation(
+            NodeKind::Person,
+            RelationKind::MemberOf,
+            NodeKind::Organization,
+        )
+        .allow_relation(
+            NodeKind::Document,
+            RelationKind::Discusses,
+            NodeKind::Concept,
+        )
+        .allow_relation(
+            NodeKind::Concept,
+            RelationKind::RelatedTo,
+            NodeKind::Concept,
+        );
+
+    assert!(schema.allows_node_kind(NodeKind::Person));
+
+    assert!(
+        schema.allows_relation(
+            NodeKind::Person,
+            RelationKind::AuthoredBy,
+            NodeKind::Document,
+        )
+    );
+
+    assert!(
+        !schema.allows_relation(
+            NodeKind::Document,
+            RelationKind::AuthoredBy,
+            NodeKind::Person,
+        )
+    );
+}
+#+end_src 
+
+** /Queries/
+*** Exemplo de Utilização
+
+#+begin_src rust
+use knowledge_graph::{
+    Graph,
+    TriplePattern,
+    NodeKind,
+    RelationKind,
+};
+
+fn find_authored_documents<T, A>(
+    graph: &Graph<T, A>,
+) {
+    let pattern = TriplePattern::new()
+        .with_from_kind(NodeKind::Person)
+        .with_relation(RelationKind::AuthoredBy)
+        .with_to_kind(NodeKind::Document);
+
+    let results = graph.query(pattern);
+
+    for triple in results {
+        println!(
+            "{:?} --{:?}--> {:?}",
+            triple.from().value(),
+            triple.edge().relation(),
+            triple.to().value(),
+        );
+    }
+}
+#+end_src
+
+** Representação de documentos =Org-mode=
+#+begin_src rust
+use knowledge_graph::{
+    Node,
+    NodeId,
+    NodeKind,
+};
+
+let mut note = Node::new(
+    NodeId::new("note--simply-typed-lambda-calculus"),
+    NodeKind::StudyNote,
+    String::from("Notas sobre o cálculo lambda simplesmente tipado"),
+);
+
+note.insert_attribute("format", "org".into());
+
+note.insert_attribute(
+    "path",
+    "studies/programming-languages/stlc.org".into(),
+);
+
+note.insert_attribute(
+    "org_id",
+    "study--stlc".into(),
+);
+
+note.insert_attribute(
+    "language",
+    "pt-br".into(),
+);
+#+end_src
