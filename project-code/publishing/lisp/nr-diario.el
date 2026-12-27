@@ -27,10 +27,21 @@
     (when ts
       (ignore-errors (float-time (org-time-string-to-time ts))))))
 
+(defun nr/--data-para-tempo (data fim-do-dia)
+  (let* ((ano (string-to-number (substring data 0 4)))
+         (mes (string-to-number (substring data 5 7)))
+         (dia (string-to-number (substring data 8 10))))
+    (float-time
+     (encode-time
+      (if fim-do-dia 59 0)
+      (if fim-do-dia 59 0)
+      (if fim-do-dia 23 0)
+      dia mes ano nil))))
+
 (defun nr/diario-coletar (de ate)
   "Lista de (TEMPO . TEXTO) das entradas entre DE e ATE (AAAA-MM-DD), em ordem."
-  (let ((ini (float-time (org-time-string-to-time de)))
-        (fim (+ (float-time (org-time-string-to-time ate)) 86399))
+  (let ((ini (nr/--data-para-tempo de nil))
+        (fim (nr/--data-para-tempo ate t))
         res)
     (when (file-directory-p nr/diario-dir)
       (dolist (arq (directory-files-recursively nr/diario-dir "\\`[^.#][^/]*\\.org\\'"))
