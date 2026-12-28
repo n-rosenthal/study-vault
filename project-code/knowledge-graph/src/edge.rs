@@ -1,14 +1,17 @@
-//! src/edge.rs
 //! Implementação de arestas para grafos.
 
 use crate::attributes::Attributes;
 use crate::id::{EdgeId, NodeId};
+use crate::provenance::EdgeProvenance;
 use crate::schema::RelationKind;
 
 /// Uma aresta de grafo que conecta dois nós por meio
 /// de uma relação identificada por `RelationKind`.
 ///
 /// Seus atributos são valores de tipo `A`.
+///
+/// Uma aresta também pode registrar múltiplas proveniências,
+/// identificando as fontes que justificam sua existência.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Edge<A> {
     /// Identificador único da aresta.
@@ -25,6 +28,9 @@ pub struct Edge<A> {
 
     /// Atributos adicionais da aresta.
     attributes: Attributes<A>,
+
+    /// Fontes que justificam a existência da aresta.
+    provenance: Vec<EdgeProvenance>,
 }
 
 impl<A> Edge<A> {
@@ -42,6 +48,7 @@ impl<A> Edge<A> {
             relation,
             to,
             attributes,
+            provenance: Vec::new(),
         }
     }
 
@@ -87,5 +94,22 @@ impl<A> Edge<A> {
     /// Retorna o valor removido, caso exista.
     pub fn remove_attribute(&mut self, key: &str) -> Option<A> {
         self.attributes.remove(key)
+    }
+
+    /// Retorna as proveniências da aresta.
+    pub fn provenance(&self) -> &[EdgeProvenance] {
+        &self.provenance
+    }
+
+    /// Acrescenta uma proveniência, evitando duplicatas.
+    ///
+    /// Retorna `true` se a proveniência foi acrescentada.
+    pub(crate) fn add_provenance(&mut self, provenance: EdgeProvenance) -> bool {
+        if self.provenance.contains(&provenance) {
+            return false;
+        }
+
+        self.provenance.push(provenance);
+        true
     }
 }

@@ -144,3 +144,36 @@ note.insert_attribute(
     "pt-br".into(),
 );
 #+end_src
+
+* Fluxo
+#+begin_example
+OrgDocument
+    |
+    v
+OrgLink
+    |
+    | target_id
+    | line
+    | column
+    v
+VaultImporter
+    |
+    v
+Graph
+    |
+    v
+Edge
+    |
+    +-- from
+    +-- relation
+    +-- to
+    +-- attributes
+    |
+    +-- provenance
+          |
+          +-- source_path
+          +-- line
+          +-- column
+#+end_example 
+
+1. a biblioteca de grafos deve continuar independente de Org-mode. A proveniência será um conceito genérico do grafo, e o importador será responsável por preenchê-la.

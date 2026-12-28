@@ -11,3 +11,4 @@ DEPLOY_KEY*
 diario/*
 *.lock
 target/
+debug/

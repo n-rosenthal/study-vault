@@ -176,6 +176,57 @@ impl<T, A> Graph<T, A> {
         self.insert_edge_with_attributes(from, relation, to, Attributes::new())
     }
 
+    /// Insere uma aresta associada à sua proveniência.
+    ///
+    /// Ao contrário de [`insert_edge`], este método reutiliza uma
+    /// aresta existente quando encontra outra com a mesma origem,
+    /// relação e destino.
+    ///
+    /// Nesse caso, acrescenta a proveniência à aresta existente,
+    /// evitando duplicatas de proveniência.
+    ///
+    /// Se não existir uma aresta correspondente, cria uma nova.
+    ///
+    /// A possibilidade de inserir arestas paralelas continua
+    /// disponível por meio de [`insert_edge`].
+    ///
+    /// Retorna o identificador da aresta criada ou reutilizada.
+    pub fn insert_edge_with_provenance(
+        &mut self,
+        from: NodeId,
+        relation: RelationKind,
+        to: NodeId,
+        provenance: crate::provenance::EdgeProvenance,
+    ) -> Result<EdgeId, GraphError> {
+        // Procura uma aresta com a mesma tripla.
+        let existing_id = self.outgoing.get(&from).and_then(|edge_ids| {
+            edge_ids.iter().find_map(|edge_id| {
+                self.edges.get(edge_id).and_then(|edge| {
+                    (edge.relation() == relation && edge.to() == &to).then_some(*edge_id)
+                })
+            })
+        });
+
+        if let Some(edge_id) = existing_id {
+            // Reutiliza a aresta e acrescenta a proveniência.
+            if let Some(edge) = self.edges.get_mut(&edge_id) {
+                edge.add_provenance(provenance);
+            }
+
+            return Ok(edge_id);
+        }
+
+        // Não há aresta equivalente: cria uma nova.
+        let edge_id = self.insert_edge(from, relation, to)?;
+
+        // Registra a proveniência inicial.
+        if let Some(edge) = self.edges.get_mut(&edge_id) {
+            edge.add_provenance(provenance);
+        }
+
+        Ok(edge_id)
+    }
+
     /// Insere uma aresta com atributos.
     ///
     /// A geração do identificador e a atualização dos índices

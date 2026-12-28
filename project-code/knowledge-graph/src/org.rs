@@ -72,10 +72,15 @@ impl SourceLocation {
 // =============================================================
 
 /// Link Org-mode para outro identificador.
+///
+/// A localização é opcional porque nem toda origem de link
+/// fornece informações suficientes para determinar sua posição.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct OrgLink {
     target_id: String,
     description: Option<String>,
+    line: Option<usize>,
+    column: Option<usize>,
 }
 
 impl OrgLink {
@@ -87,6 +92,23 @@ impl OrgLink {
     /// Retorna a descrição do link, quando existente.
     pub fn description(&self) -> Option<&str> {
         self.description.as_deref()
+    }
+
+    /// Retorna a linha de origem, numerada a partir de 1.
+    pub fn line(&self) -> Option<usize> {
+        self.line
+    }
+
+    /// Retorna a coluna de origem, numerada a partir de 1.
+    ///
+    /// A coluna é contada em caracteres Unicode.
+    pub fn column(&self) -> Option<usize> {
+        self.column
+    }
+
+    /// Retorna a localização do link, quando disponível.
+    pub fn location(&self) -> Option<(usize, usize)> {
+        Some((self.line?, self.column?))
     }
 }
 
@@ -662,7 +684,8 @@ pub fn parse_org_document(relative_path: PathBuf, source: &str) -> OrgDocument {
     let mut index = 0;
 
     while index < lines.len() {
-        let line = lines[index].trim();
+        let raw_line = lines[index];
+        let line = raw_line.trim();
 
         // -----------------------------------------------------
         // Blocos opacos: não interpretamos seu conteúdo.
@@ -790,7 +813,7 @@ pub fn parse_org_document(relative_path: PathBuf, source: &str) -> OrgDocument {
         // Links no conteúdo.
         // -----------------------------------------------------
 
-        let links = extract_id_links(line);
+        let links = extract_id_links_at(raw_line, index + 1);
 
         if let Some(section_index) = current_section {
             sections[section_index].links.extend(links);
@@ -852,11 +875,19 @@ pub fn parse_org_document(relative_path: PathBuf, source: &str) -> OrgDocument {
 /// [[id:identifier]]
 /// [[id:identifier][description]]
 ///
-/// Utilizado também pelo importador para interpretar
-/// keywords como #+REF_AUTOR: e #+REFERENCE:.
+/// A localização não é informada nesta função.
 pub(crate) fn extract_id_links(source: &str) -> Vec<OrgLink> {
-    let mut links = Vec::new();
+    extract_id_links_internal(source, None)
+}
 
+/// Extrai links Org-mode registrando sua linha de origem.
+fn extract_id_links_at(source: &str, line: usize) -> Vec<OrgLink> {
+    extract_id_links_internal(source, Some(line))
+}
+
+/// Implementação compartilhada da extração de links.
+fn extract_id_links_internal(source: &str, line: Option<usize>) -> Vec<OrgLink> {
+    let mut links = Vec::new();
     let mut cursor = 0;
 
     while cursor < source.len() {
@@ -864,23 +895,21 @@ pub(crate) fn extract_id_links(source: &str) -> Vec<OrgLink> {
             break;
         };
 
-        let target_start = cursor + relative_start + 5;
+        let link_start = cursor + relative_start;
+        let target_start = link_start + 5;
 
         let remaining = &source[target_start..];
 
         let close_plain = remaining.find("]]");
-
         let close_description = remaining.find("][");
 
         let description_first = match (close_plain, close_description) {
             (Some(plain), Some(description)) => description < plain,
-
             (None, Some(_)) => true,
-
             _ => false,
         };
 
-        if description_first {
+        let (target_id, description, next_cursor) = if description_first {
             let separator = close_description.expect("description separator must exist");
 
             let target_id = remaining[..separator].trim().to_string();
@@ -894,28 +923,35 @@ pub(crate) fn extract_id_links(source: &str) -> Vec<OrgLink> {
             let description =
                 source[description_start..description_start + description_end].to_string();
 
-            cursor = description_start + description_end + 2;
-
-            if !target_id.is_empty() {
-                links.push(OrgLink {
-                    target_id,
-                    description: Some(description),
-                });
-            }
+            (
+                target_id,
+                Some(description),
+                description_start + description_end + 2,
+            )
         } else if let Some(end) = close_plain {
-            let target_id = remaining[..end].trim().to_string();
-
-            cursor = target_start + end + 2;
-
-            if !target_id.is_empty() {
-                links.push(OrgLink {
-                    target_id,
-                    description: None,
-                });
-            }
+            (
+                remaining[..end].trim().to_string(),
+                None,
+                target_start + end + 2,
+            )
         } else {
             break;
+        };
+
+        if !target_id.is_empty() {
+            // A coluna é baseada em caracteres Unicode,
+            // não em bytes.
+            let column = source[..link_start].chars().count() + 1;
+
+            links.push(OrgLink {
+                target_id,
+                description,
+                line,
+                column: line.map(|_| column),
+            });
         }
+
+        cursor = next_cursor;
     }
 
     links
