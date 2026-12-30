@@ -10,7 +10,7 @@
 #+CONCEITO: 
 
 * Enunciado formal
-Dada uma =conceito/gramática livre de contexto=, uma *árvore de parsing* de acordo com a gramática dada, é uma árvore com as seguintes propriedades:
+Dada uma =conceito/gramática livre de contexto=, uma *árvore de parsing* de acordo com a gramática dada, é uma árvore com as seguintes propriedades[[cita:compilers-principles-techniques-and-tools::p. 45]]:
 
 1. a *raiz* é associada ao *símbolo inicial*;
 2. toda *folha* é associada /ou/ a um *terminal*, /ou/ à \epsilon;
