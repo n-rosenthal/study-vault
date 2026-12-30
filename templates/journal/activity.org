@@ -1,0 +1,17 @@
+* [activity] {activity-category} | {activity-name}
+:PROPERTIES:
+:type:        ActivityEntry
+:category:    {activity-category}
+:name:        {activity-name}
+:description: {activity-description}
+:t-begin:     {activity-begin-t}
+:t-end:       {activity-end-t}
+:parent:      {activity-parent-id} 
+
+:CREATED:     {timestamp-c}
+:MODIFIED:    {timestamp-m}
+:END:
+
+ | activity            | name            | t-begin            | t-end            | description            | parent                                                                          |
+ |---------------------+-----------------+--------------------+------------------+------------------------+---------------------------------------------------------------------------------|
+ | {activity-category} | {activity-name} | {activity-begin-t} | {activity-end-t} | {activity-description} | [[id:{activity-parent-id}][{activity-parent-category? \lor property(:doctype:)? \lor property(:type:)? \lor Nothing]] |
