@@ -1,0 +1,30 @@
+:PROPERTIES:
+:ID:       8942cbcc-bbf7-470a-8248-9fdd6ae93d5c
+:END:
+#+TITLE: Servidores Web locais com ~http.server~ (Python)
+#+DATE: [2026-12-30 qua]
+#+DESCRIPTION: 
+#+STATUS: semente
+#+NOTE_TYPE: estudo
+#+FILETAGS: :computer-science/web:computer-science/networking:estudo:publish:
+
+* Definição
+#+begin_definicao 
+É possível iniciar um *servidor Web local* com a /built-in/ ~python -m http.server~ em um terminal qualquer. Por padrão, este comando /serve/ os arquivos do diretório atual (i.e., diretório onde foi executado o comando) pela porta padrão ~8000~. Os arquivos servidos podem ser encontrados em ~http://localhost:8000~.
+#+end_definicao
+
+** Comando ~http.server~
+- *Restringir acesso ao computador atual* (/bind/ ~-b~): ~python -m http.server -b 127.0.0.1~
+- *Especificar o diretório* (/dir/ ~-d~, ~--directory~) onde encontram-se os arquivos a serem servidos: ~python -m http.server -d /path/to/folder~
+- *Mudar a porta* é feito passando um /número/ ao final do comando: ~python -m http.server 8001~
+- *Habilitar HTTPS*. Em Python3.14+, as /flags/ ~--tls-cert~ e ~--tls-key~ são possíveis.
+
+* ~http.server~ não deve ser utilizado em produção
+** ~http.server~ é inseguro
+~http.server~ implementa métodos de segurança muito básicos e não implementa autenticação;
+
+** ~http.server~ não escala 
+também não implementa /multi-threaded scaling/.
+
+** ~http.server~ expõe arquivos privados através de /symlinks/ 
+*Symlinks* percorridos pelo sistema de arquivos podem expôr documentos fora do diretório do servidor, permitindo acesso

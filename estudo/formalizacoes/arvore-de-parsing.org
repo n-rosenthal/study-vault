@@ -1,0 +1,23 @@
+:PROPERTIES:
+:ID:       compilers--formalization--parse-tree
+:END:
+#+TITLE: Árvore de Parsing
+#+DATE: [2026-12-29 ter]
+#+DESCRIPTION: 
+#+STATUS: semente
+#+NOTE_TYPE: formalizacao
+#+FILETAGS: :computer-science/compilers:formalizacao:publish:
+#+CONCEITO: 
+
+* Enunciado formal
+Dada uma =conceito/gramática livre de contexto=, uma *árvore de parsing* de acordo com a gramática dada, é uma árvore com as seguintes propriedades[[cita:compilers-principles-techniques-and-tools::p. 45]]:
+
+1. a *raiz* é associada ao *símbolo inicial*;
+2. toda *folha* é associada /ou/ a um *terminal*, /ou/ à \epsilon;
+3. todo *nó interior* é associado a um *não-terminal*; e
+4. se \( A \) é um *não-terminal* associado a um *nó interior* e \( X_1, X_2, ..., X_n \) são as associações dos *filhos* deste nó, da esquerda para a direita, então deve existir uma produção \( A  \to X_1 X_2 ... X_n \).
+   1. aqui, \( X_1 X_2 ... X_n \) são símbolos que podem ser terminais ou não-terminais;
+   2. como um caso especial, se \( A \to \epsilon \) é uma produção, então o nó associado ao símbolo \( A \) pode ter um único filho =(pelo menos um filho...)= etiquetado \epsilon.
+* Construção ou prova
+
+* Correspondência com a definição

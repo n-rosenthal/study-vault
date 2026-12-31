@@ -1,0 +1,1397 @@
+#+TITLE: Ontologia e Modelo Semântico do Grafo de Conhecimento
+#+SUBTITLE: Fundamentos conceituais, relações e representação computacional
+#+LANGUAGE: pt-br
+#+OPTIONS: toc:3 num:t ^:nil
+#+STARTUP: overview
+
+* Introdução
+
+Um grafo de conhecimento é uma estrutura de representação de informações
+na qual entidades são representadas por nós e relações entre entidades
+são representadas por arestas.
+
+Entretanto, o objetivo deste projeto não é simplesmente armazenar um
+conjunto de nós conectados.
+
+Pretendemos construir uma representação explícita de conhecimento, na
+qual seja possível:
+
+- identificar entidades;
+- representar conceitos e termos;
+- estabelecer relações semânticas;
+- registrar proveniência;
+- expressar dependências e fundamentações;
+- realizar consultas sobre a estrutura;
+- percorrer relações e descobrir conexões;
+- preservar a identidade das entidades independentemente de suas
+  representações textuais.
+
+A estrutura fundamental é um grafo direcionado e tipado:
+
+\[
+G = (V, E)
+\]
+
+onde:
+
+- \(V\) é o conjunto de nós;
+- \(E\) é o conjunto de arestas direcionadas.
+
+Cada nó possui uma identidade independente de seu conteúdo.
+Cada aresta possui uma identidade independente dos nós que conecta.
+
+**Princípio fundamental:** o grafo representa entidades e relações,
+não apenas documentos, palavras ou referências textuais.
+
+* Fundamentos ontológicos
+
+** Entidades
+
+Uma entidade é qualquer elemento que possua identidade própria dentro
+do domínio representado pelo grafo.
+
+Formalmente, podemos considerar:
+
+\[
+e \in \mathcal{E}
+\]
+
+onde \(\mathcal{E}\) representa o universo de entidades.
+
+As entidades são representadas computacionalmente por nós.
+
+Uma entidade pode representar, por exemplo:
+
+- um conceito;
+- um termo;
+- um documento;
+- uma pessoa;
+- uma organização;
+- uma implementação;
+- uma teoria;
+- uma definição;
+- uma proposição.
+
+É importante distinguir a entidade de sua representação.
+
+Por exemplo, as expressões:
+
+- "Grafo de Conhecimento";
+- "Knowledge Graph";
+- "KG";
+
+podem designar o mesmo conceito.
+
+Não devemos, portanto, assumir que duas representações textuais
+diferentes necessariamente correspondem a entidades diferentes.
+
+** Identidade
+
+A identidade de uma entidade não deve depender de seu nome,
+descrição ou representação textual.
+
+Cada nó possui um identificador único:
+
+\[
+\operatorname{id}: V \rightarrow \operatorname{NodeId}
+\]
+
+Analogamente, cada aresta possui um identificador:
+
+\[
+\operatorname{id}: E \rightarrow \operatorname{EdgeId}
+\]
+
+Os identificadores são estáveis durante a existência da entidade
+no grafo.
+
+** Tipos de entidades
+
+O tipo de uma entidade determina sua categoria ontológica.
+
+Exemplos:
+
+- TermNode;
+- ConceptNode;
+- DocumentNode;
+- PersonNode;
+- OrganizationNode;
+- PropositionNode.
+
+A tipagem permite estabelecer restrições semânticas sobre as
+relações admissíveis.
+
+Por exemplo, uma relação AuthoredBy pode conectar um documento
+a uma pessoa, enquanto Conceptualizes pode conectar um conceito
+a um termo.
+
+* Nós
+
+** Definição
+
+Um nó \(v\) representa uma entidade identificável no grafo.
+
+\[
+v \in V
+\]
+
+Um nó possui, no mínimo:
+
+- identificador único;
+- tipo semântico;
+- valor ou conteúdo;
+- conjunto de atributos.
+
+Uma representação abstrata:
+
+\[
+v = (id, kind, value, attributes)
+\]
+
+Na implementação Rust:
+
+#+begin_src rust
+pub struct Node<T, A> {
+    pub id: NodeId,
+    pub kind: T,
+    pub value: String,
+    pub attributes: A,
+}
+#+end_src
+
+Os parâmetros genéricos permitem separar a classificação semântica
+do nó de seus atributos.
+
+** Identificadores
+
+#+begin_src rust
+pub struct NodeId(/* ... */);
+#+end_src
+
+Um NodeId identifica uma entidade no grafo.
+
+Não deve ser confundido com:
+
+- o nome da entidade;
+- sua posição em uma coleção;
+- seu conteúdo;
+- seu identificador em um documento de origem.
+
+** Atributos
+
+Atributos são informações associadas a uma entidade que não
+necessariamente precisam ser representadas por relações explícitas.
+
+Exemplos:
+
+- descrição;
+- idioma;
+- data de criação;
+- estado;
+- identificadores externos;
+- metadados específicos do domínio.
+
+Entretanto, existe uma distinção importante:
+
+Se uma informação precisa participar de consultas relacionais,
+possui identidade própria ou estabelece uma conexão entre entidades,
+talvez deva ser representada por um nó ou uma aresta, em vez de
+simplesmente ser armazenada como atributo.
+
+* Termos
+
+** Definição
+
+Um termo \(t\) é uma palavra ou concatenação de palavras que possui
+significado relevante dentro de determinado domínio.
+
+Exemplos:
+
+- compilador;
+- grafo de conhecimento;
+- cálculo lambda;
+- inferência de tipos;
+- estrutura de dados.
+
+Os termos representam unidades terminológicas e lexicais.
+
+Não são necessariamente conceitos.
+
+Um termo é uma representação linguística utilizada para identificar,
+designar ou descrever alguma coisa.
+
+** Representação
+
+Os termos vivem em:
+
+\[
+\texttt{dados/termos/}
+\]
+
+Cada termo possui:
+
+- identificador único;
+- chave (\texttt{key});
+- valor textual (\texttt{value}).
+
+Uma representação conceitual:
+
+\[
+t = (id, key, value)
+\]
+
+Todo termo é representado por um nó do tipo TermNode.
+
+#+begin_src rust
+pub struct TermNode {
+    pub id: NodeId,
+    pub key: String,
+    pub value: String,
+}
+#+end_src
+
+A implementação concreta pode incorporar esses campos ao modelo
+genérico Node, sem necessariamente introduzir uma estrutura
+independente.
+
+** Chave e valor
+
+A chave identifica a entrada terminológica dentro do repositório
+de termos.
+
+O valor contém a representação textual do termo.
+
+Exemplo:
+
+#+begin_src text
+key: graph
+value: grafo
+#+end_src
+
+Outro exemplo:
+
+#+begin_src text
+key: knowledge_graph
+value: grafo de conhecimento
+#+end_src
+
+A chave não deve ser confundida com o identificador global do nó.
+
+A identidade global pertence ao NodeId.
+
+A chave serve principalmente à identificação e recuperação
+terminológica.
+
+** Termos equivalentes
+
+Dois termos podem representar o mesmo conceito.
+
+Por exemplo:
+
+- cálculo lambda;
+- lambda calculus.
+
+Também podem existir diferentes termos relacionados sem serem
+semanticamente equivalentes.
+
+Consequentemente, igualdade textual não implica identidade conceitual.
+
+* Conceitos
+
+** Definição
+
+Um conceito \(c\) representa uma entidade abstrata ou unidade de
+conhecimento pertencente ao domínio.
+
+Diferentemente de um termo, um conceito não é uma palavra.
+
+Um conceito pode possuir múltiplas representações linguísticas.
+
+Por exemplo:
+
+O conceito de grafo direcionado pode ser designado por:
+
+- grafo direcionado;
+- directed graph;
+- digraph.
+
+As expressões são termos.
+
+O objeto abstrato ao qual elas se referem é o conceito.
+
+** Representação
+
+Todo conceito é representado por um nó do tipo ConceptNode.
+
+#+begin_src rust
+pub struct ConceptNode {
+    pub id: NodeId,
+    pub attributes: ConceptAttributes,
+}
+#+end_src
+
+ConceptAttributes pode conter informações como:
+
+- descrição;
+- definição;
+- domínio;
+- escopo;
+- referências;
+- estado de formalização.
+
+O conteúdo concreto deve evoluir conforme as necessidades
+da ontologia.
+
+** Conceitos e termos
+
+A associação entre conceitos e termos é uma relação explícita.
+
+Um conceito pode possuir vários termos associados.
+
+Um termo também pode ser ambíguo e designar diferentes conceitos,
+dependendo do contexto.
+
+Portanto, não devemos impor uma correspondência necessariamente
+bijetiva entre termos e conceitos.
+
+Formalmente:
+
+\[
+C \not\leftrightarrow T
+\]
+
+onde:
+
+- \(C\) é o conjunto de conceitos;
+- \(T\) é o conjunto de termos.
+
+A associação entre ambos é potencialmente muitos-para-muitos.
+
+* Arestas e relações
+
+** Definição
+
+Uma aresta \(e\) representa uma relação direcionada entre dois nós.
+
+\[
+e = (id, v, r, u, A)
+\]
+
+onde:
+
+- \(id\) é o identificador único da aresta;
+- \(v\) é o nó de origem;
+- \(r\) é a relação semântica;
+- \(u\) é o nó de destino;
+- \(A\) é o conjunto de atributos.
+
+A relação é direcionada:
+
+\[
+R(v,u)
+\]
+
+Isso significa que:
+
+\[
+R(v,u) \not\equiv R(u,v)
+\]
+
+em geral.
+
+Por exemplo:
+
+Se um documento cita outro documento, não podemos concluir
+automaticamente que o segundo cita o primeiro.
+
+** Representação Rust
+
+A implementação atual utiliza:
+
+#+begin_src rust
+pub struct Edge<A> {
+    pub id: EdgeId,
+    pub from: NodeId,
+    pub relation: RelationKind,
+    pub to: NodeId,
+    pub attributes: A,
+}
+#+end_src
+
+A classificação semântica da aresta é determinada por RelationKind.
+
+Não é necessário introduzir um campo Tag independente enquanto
+não houver uma necessidade concreta de distinguir uma classificação
+semântica de um rótulo textual.
+
+Caso futuramente sejam necessários rótulos personalizados,
+estes poderão ser atributos da aresta.
+
+** Relações semânticas
+
+Uma relação descreve como duas entidades estão conectadas.
+
+Atualmente, temos:
+
+#+begin_src rust
+/// Categoria semântica de uma relação.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+pub enum RelationKind {
+    // Relações gerais.
+    RelatedTo,
+    LinksTo,
+
+    // Organização e autoria.
+    MemberOf,
+    AuthoredBy,
+    Cites,
+
+    // Conteúdo e significado.
+    Discusses,
+    Defines,
+    Conceptualizes,
+
+    // Desenvolvimento teórico.
+    Formalizes,
+    Extends,
+
+    // Implementação e realização.
+    Realizes,
+    Implements,
+
+    // Dependência e proveniência.
+    DependsOn,
+    DerivedFrom,
+}
+#+end_src
+
+A classificação deve ser entendida como um conjunto de predicados
+semânticos.
+
+Exemplos:
+
+\[
+\operatorname{Cites}(d_1,d_2)
+\]
+
+\[
+\operatorname{AuthoredBy}(d,p)
+\]
+
+\[
+\operatorname{DependsOn}(a,b)
+\]
+
+\[
+\operatorname{Extends}(a,b)
+\]
+
+** Semântica das relações
+
+*** RelatedTo
+
+Estabelece uma associação genérica entre duas entidades.
+
+Deve ser utilizada quando existe uma relação relevante, mas ainda
+não existe uma classificação mais específica.
+
+Não deve substituir indiscriminadamente relações semanticamente
+mais precisas.
+
+*** LinksTo
+
+Indica que uma entidade contém ou mantém uma referência explícita
+para outra entidade.
+
+Pode representar hyperlinks e referências navegáveis.
+
+É importante distinguir LinksTo de uma relação conceitual.
+
+Um documento pode conter um link para outro documento sem
+necessariamente discutir seu conteúdo.
+
+*** MemberOf
+
+Indica pertencimento ou participação.
+
+Exemplos:
+
+- uma pessoa pertence a uma organização;
+- um arquivo pertence a uma coleção;
+- um elemento pertence a um conjunto.
+
+A interpretação concreta depende dos tipos envolvidos.
+
+*** AuthoredBy
+
+Indica autoria.
+
+Exemplo:
+
+\[
+\operatorname{AuthoredBy}(document, person)
+\]
+
+*** Cites
+
+Indica uma relação de citação entre documentos ou outras entidades
+que admitam esse tipo de referência.
+
+Exemplo:
+
+\[
+\operatorname{Cites}(d_1,d_2)
+\]
+
+*** Discusses
+
+Indica que uma entidade aborda ou discute determinado assunto.
+
+Exemplo:
+
+\[
+\operatorname{Discusses}(document, concept)
+\]
+
+*** Defines
+
+Indica que uma entidade fornece uma definição para outra.
+
+Exemplo:
+
+\[
+\operatorname{Defines}(document, concept)
+\]
+
+Uma definição não é necessariamente uma formalização matemática.
+
+*** Conceptualizes
+
+Indica que uma entidade conceitualiza um termo.
+
+A direção escolhida é:
+
+\[
+\operatorname{Conceptualizes}(concept, term)
+\]
+
+Portanto:
+
+\[
+\operatorname{Conceptualizes}(c,t)
+\]
+
+significa que o conceito \(c\) é representado, designado ou
+conceitualizado pelo termo \(t\).
+
+É importante observar que esta relação não significa que o
+conceito e o termo sejam idênticos.
+
+A relação inversa pode ser expressa linguisticamente:
+
+\[
+\operatorname{IsATermOf}(t,c)
+\]
+
+Entretanto, não é necessário armazenar ambas as arestas.
+
+A inversa pode ser derivada durante consultas.
+
+*** Formalizes
+
+Indica que uma entidade fornece uma formalização de outra.
+
+Exemplo:
+
+\[
+\operatorname{Formalizes}(formalization, concept)
+\]
+
+Uma formalização pode ser uma especificação matemática,
+um sistema lógico ou uma definição formal.
+
+*** Extends
+
+Indica que uma entidade estende outra.
+
+Exemplo:
+
+\[
+\operatorname{Extends}(theory_2,theory_1)
+\]
+
+A relação expressa uma extensão, não necessariamente uma
+especialização taxonômica.
+
+*** Realizes
+
+Indica que uma entidade realiza ou concretiza outra.
+
+Exemplo:
+
+\[
+\operatorname{Realizes}(implementation, specification)
+\]
+
+*** Implements
+
+Indica que uma entidade implementa outra.
+
+Exemplo:
+
+\[
+\operatorname{Implements}(software, interface)
+\]
+
+A diferença entre Implements e Realizes deve ser preservada:
+
+- Implements enfatiza a implementação de uma especificação,
+  interface ou abstração;
+- Realizes enfatiza a concretização de uma ideia, modelo,
+  comportamento ou especificação.
+
+*** DependsOn
+
+Indica dependência.
+
+Exemplo:
+
+\[
+\operatorname{DependsOn}(a,b)
+\]
+
+significa que \(a\) depende de \(b\).
+
+A direção deve ser preservada nas consultas e percursos.
+
+*** DerivedFrom
+
+Indica derivação ou origem.
+
+Exemplo:
+
+\[
+\operatorname{DerivedFrom}(a,b)
+\]
+
+significa que \(a\) foi derivado de \(b\).
+
+Essa relação pode ser utilizada para representar proveniência
+intelectual, derivação de definições e transformações.
+
+* Proposições
+
+** Relações como proposições
+
+Uma aresta pode ser interpretada como uma proposição sobre
+duas entidades.
+
+Por exemplo:
+
+\[
+\operatorname{AuthoredBy}(d,p)
+\]
+
+expressa que o documento \(d\) foi escrito pela pessoa \(p\).
+
+Assim, uma aresta não é apenas uma conexão estrutural.
+
+Ela possui significado interpretável.
+
+Podemos considerar:
+
+\[
+P = R(v,u)
+\]
+
+onde \(P\) é uma proposição e \(R\) é o predicado que caracteriza
+a relação.
+
+** Identidade da proposição
+
+Uma proposição representada por uma aresta possui identidade própria.
+
+Isso é importante porque duas relações entre os mesmos nós podem
+ter significados distintos.
+
+Por exemplo:
+
+\[
+\operatorname{Discusses}(d,c)
+\]
+
+e:
+
+\[
+\operatorname{Defines}(d,c)
+\]
+
+não são a mesma proposição.
+
+Também pode haver múltiplas arestas do mesmo tipo entre dois nós,
+por exemplo, quando cada uma representa uma ocorrência ou fonte
+diferente.
+
+Por isso, não devemos identificar uma aresta exclusivamente
+pela combinação:
+
+\[
+(from, relation, to)
+\]
+
+Seu identificador próprio é fundamental.
+
+* Propriedades e restrições ontológicas
+
+** Domínio e contradomínio
+
+Cada relação possui um domínio e um contradomínio esperados.
+
+Por exemplo:
+
+\[
+\operatorname{Domain}(\operatorname{AuthoredBy}) = Document
+\]
+
+\[
+\operatorname{Range}(\operatorname{AuthoredBy}) = Person
+\]
+
+Analogamente:
+
+\[
+\operatorname{Domain}(\operatorname{Conceptualizes}) = Concept
+\]
+
+\[
+\operatorname{Range}(\operatorname{Conceptualizes}) = Term
+\]
+
+Essas restrições não precisam necessariamente ser codificadas
+diretamente no enum.
+
+Podem ser definidas em um esquema semântico.
+
+** GraphSchema
+
+O GraphSchema é responsável por descrever as regras semânticas
+do grafo.
+
+Entre suas responsabilidades:
+
+- determinar quais relações são admissíveis;
+- verificar tipos de origem e destino;
+- estabelecer restrições de cardinalidade;
+- definir propriedades das relações;
+- validar consistência estrutural e semântica.
+
+A separação entre Graph e GraphSchema é deliberada.
+
+Graph representa os dados.
+
+GraphSchema descreve as regras que governam esses dados.
+
+** Relações inversas
+
+Algumas relações possuem uma interpretação inversa.
+
+Por exemplo:
+
+\[
+\operatorname{AuthoredBy}(d,p)
+\]
+
+pode ser consultada inversamente como:
+
+\[
+\operatorname{Authored}(p,d)
+\]
+
+Não é necessário armazenar ambas as relações.
+
+Uma relação inversa pode ser definida como uma propriedade
+do esquema.
+
+** Simetria
+
+Algumas relações podem ser simétricas.
+
+Por exemplo, uma relação genérica RelatedTo pode admitir:
+
+\[
+\operatorname{RelatedTo}(a,b)
+\Rightarrow
+\operatorname{RelatedTo}(b,a)
+\]
+
+Entretanto, isso não deve ser presumido para todas as relações.
+
+Cites, AuthoredBy, DependsOn e DerivedFrom são exemplos
+de relações cuja direção possui significado.
+
+** Transitividade
+
+Algumas relações podem admitir transitividade.
+
+Por exemplo, se:
+
+\[
+\operatorname{DependsOn}(a,b)
+\]
+
+e:
+
+\[
+\operatorname{DependsOn}(b,c)
+\]
+
+podemos considerar uma dependência transitiva:
+
+\[
+\operatorname{DependsOn}^{*}(a,c)
+\]
+
+O símbolo \(^*\) representa o fechamento transitivo.
+
+Entretanto, a transitividade não deve ser confundida com a
+existência de uma aresta explícita.
+
+É importante distinguir relações armazenadas de relações
+inferidas.
+
+* Proveniência
+
+** Definição
+
+Proveniência descreve a origem de uma informação.
+
+No contexto do grafo, precisamos saber não apenas o que uma
+entidade representa, mas também de onde ela foi obtida.
+
+Por exemplo:
+
+- arquivo de origem;
+- documento;
+- seção;
+- posição no documento;
+- linha inicial e final;
+- identificador externo;
+- processo responsável pela extração.
+
+** SourceLocation
+
+O projeto já utiliza SourceLocation para representar a localização
+de uma informação em sua origem.
+
+#+begin_src rust
+// Representação conceitual.
+pub struct SourceLocation {
+    // Arquivo e posição de origem.
+}
+#+end_src
+
+A proveniência deve ser preservada tanto para nós quanto para
+relações quando houver informações de origem disponíveis.
+
+** Proveniência das relações
+
+Uma relação também é uma afirmação que pode ter sido extraída
+de determinada fonte.
+
+Por exemplo:
+
+Um documento afirma que uma teoria estende outra.
+
+Nesse caso, precisamos preservar:
+
+- a identidade da relação;
+- os nós envolvidos;
+- a fonte da afirmação;
+- a localização da afirmação na fonte.
+
+Não devemos assumir que a proveniência de uma aresta é igual
+à proveniência de seus nós.
+
+São informações distintas.
+
+** Duplicatas e múltiplas fontes
+
+Quando a mesma entidade é identificada em múltiplas fontes,
+suas localizações podem ser agregadas.
+
+O projeto já contempla a fusão de proveniência por meio de
+add_source_location em vault.rs.
+
+Esse comportamento deve ser preservado.
+
+Para relações, a estratégia precisa ser igualmente explícita:
+duas fontes podem sustentar a mesma relação sem que isso implique
+necessariamente duas proposições semanticamente distintas.
+
+* Estrutura do grafo
+
+** Grafo direcionado
+
+O grafo é direcionado.
+
+Cada aresta possui um nó de origem e um nó de destino.
+
+\[
+e = (v,r,u)
+\]
+
+** Arestas paralelas
+
+Duas arestas podem conectar os mesmos nós.
+
+Por exemplo:
+
+\[
+e_1 = (a,\operatorname{Discusses},b)
+\]
+
+\[
+e_2 = (a,\operatorname{Defines},b)
+\]
+
+As arestas são distintas porque possuem identificadores próprios
+e relações diferentes.
+
+Também podem existir múltiplas arestas com a mesma relação.
+
+** Índices
+
+A estrutura mantém índices para consultar arestas de entrada
+e saída.
+
+Conceitualmente:
+
+#+begin_src rust
+outgoing: HashMap<NodeId, Vec<EdgeId>>,
+incoming: HashMap<NodeId, Vec<EdgeId>>,
+#+end_src
+
+Isso permite consultar eficientemente:
+
+- relações originadas em um nó;
+- relações direcionadas para um nó;
+- vizinhos de determinado nó;
+- relações de determinado tipo.
+
+** Remoção
+
+A remoção de um nó deve preservar a integridade estrutural.
+
+Quando um nó é removido, suas arestas incidentes também devem
+ser removidas dos índices e da coleção principal de arestas.
+
+O comportamento de remoção em cascata já faz parte da arquitetura
+do projeto.
+
+Essa propriedade deve continuar sendo testada.
+
+* Organização semântica dos dados
+
+** Termos
+
+Os termos vivem em:
+
+#+begin_src text
+dados/
+└── termos/
+#+end_src
+
+O armazenamento terminológico deve permitir:
+
+- recuperação por chave;
+- identificação por NodeId;
+- associação com conceitos;
+- consulta por valor textual;
+- identificação de representações equivalentes.
+
+** Documentos
+
+Documentos são entidades que podem conter:
+
+- seções;
+- referências;
+- definições;
+- conceitos discutidos;
+- autoria;
+- metadados;
+- localização de origem.
+
+A representação de documentos não deve ser confundida com
+a representação de conceitos.
+
+Um documento pode descrever muitos conceitos, e um conceito
+pode ser descrito por muitos documentos.
+
+** Organização e coleções
+
+Coleções e organizações podem ser representadas por entidades
+próprias.
+
+O pertencimento deve ser expresso por relações MemberOf,
+respeitando a direção estabelecida pelo esquema.
+
+* Importação de documentos Org
+
+** Objetivo
+
+O módulo org.rs é responsável por interpretar documentos Org
+e extrair entidades e relações relevantes para o grafo.
+
+A importação não deve se limitar à criação de nós.
+
+Também deve preservar informações estruturais e semânticas.
+
+** Elementos relevantes
+
+A estrutura de importação contempla:
+
+- OrgEntry;
+- OrgSection;
+- SourceLocation;
+- identificadores;
+- propriedades;
+- links;
+- intervalos de linhas.
+
+** Identificadores
+
+Os identificadores encontrados nos documentos devem ser
+preservados como informações de referência.
+
+É necessário distinguir:
+
+- NodeId: identidade interna da entidade;
+- EdgeId: identidade interna da relação;
+- CUSTOM_ID: identificador personalizado do Org;
+- ID: identificador Org;
+- identificadores externos: referências provenientes
+  de outros sistemas.
+
+Um identificador encontrado em um documento não deve ser
+automaticamente confundido com a identidade interna de um nó.
+
+** Extração semântica
+
+A importação deve distinguir:
+
+1. estrutura documental;
+2. conteúdo textual;
+3. entidades identificáveis;
+4. referências explícitas;
+5. afirmações relacionais;
+6. proveniência.
+
+Nem todo link é uma relação conceitual.
+
+Nem toda ocorrência textual de um termo representa uma
+associação semântica suficientemente forte para criar
+uma aresta.
+
+A extração deve respeitar essa distinção.
+
+* Consultas e inferência
+
+** Consultas estruturais
+
+O grafo deve permitir consultas como:
+
+- encontrar um nó por identificador;
+- recuperar suas arestas de saída;
+- recuperar suas arestas de entrada;
+- filtrar relações por RelationKind;
+- encontrar vizinhos;
+- percorrer caminhos;
+- localizar entidades relacionadas.
+
+** Consultas semânticas
+
+Também devemos permitir consultas de maior nível.
+
+Exemplos:
+
+- quais documentos definem determinado conceito?
+- quais conceitos são associados a determinado termo?
+- quais documentos citam determinada publicação?
+- quais implementações realizam determinada especificação?
+- quais entidades dependem de determinado componente?
+
+** Inferência
+
+A inferência permite derivar informações a partir das relações
+existentes e das regras do esquema.
+
+Por exemplo:
+
+Se:
+
+\[
+\operatorname{DependsOn}(a,b)
+\]
+
+e:
+
+\[
+\operatorname{DependsOn}(b,c)
+\]
+
+podemos inferir que:
+
+\[
+\operatorname{DependsOn}^{*}(a,c)
+\]
+
+Essas relações inferidas devem ser diferenciadas das relações
+explicitamente armazenadas.
+
+Uma possibilidade futura é representar a origem de cada inferência,
+preservando sua fundamentação.
+
+* Invariantes
+
+O grafo deve preservar os seguintes invariantes:
+
+1. Todo NodeId identifica no máximo um nó.
+2. Todo EdgeId identifica no máximo uma aresta.
+3. Toda aresta possui exatamente um nó de origem.
+4. Toda aresta possui exatamente um nó de destino.
+5. Os nós de origem e destino devem existir no grafo.
+6. Toda aresta possui uma classificação semântica.
+7. Os índices de entrada e saída devem refletir as arestas existentes.
+8. A remoção de nós não pode deixar referências inválidas.
+9. A identidade de uma entidade não depende de seu conteúdo.
+10. A identidade de uma relação não depende exclusivamente
+    dos nós que ela conecta.
+11. Restrições semânticas devem ser verificadas pelo GraphSchema
+    quando aplicáveis.
+12. Relações inferidas devem ser distinguíveis das relações
+    explicitamente armazenadas.
+
+* Exemplos ontológicos
+
+** Conceitualização de um termo
+
+Considere:
+
+- termo: "grafo direcionado";
+- conceito: DirectedGraph.
+
+Temos:
+
+\[
+t = \text{TermNode}(\text{"grafo direcionado"})
+\]
+
+\[
+c = \text{ConceptNode}(\text{DirectedGraph})
+\]
+
+E a relação:
+
+\[
+\operatorname{Conceptualizes}(c,t)
+\]
+
+Isso significa que o termo designa o conceito.
+
+** Definição de um conceito
+
+Considere um documento que define o conceito de grafo direcionado.
+
+\[
+d = \text{DocumentNode}
+\]
+
+\[
+c = \text{ConceptNode}
+\]
+
+A relação é:
+
+\[
+\operatorname{Defines}(d,c)
+\]
+
+** Implementação de uma especificação
+
+Considere uma especificação e uma implementação.
+
+\[
+i = \text{ImplementationNode}
+\]
+
+\[
+s = \text{SpecificationNode}
+\]
+
+A relação é:
+
+\[
+\operatorname{Implements}(i,s)
+\]
+
+** Dependências
+
+Considere três componentes:
+
+\[
+A,\ B,\ C
+\]
+
+Se:
+
+\[
+\operatorname{DependsOn}(A,B)
+\]
+
+e:
+
+\[
+\operatorname{DependsOn}(B,C)
+\]
+
+temos uma cadeia de dependências.
+
+O grafo permite percorrer essa cadeia sem precisar armazenar
+uma relação direta entre A e C.
+
+* Decisões arquiteturais
+
+** Separação entre estrutura e semântica
+
+A estrutura do grafo deve ser independente das categorias
+semânticas específicas do domínio.
+
+Graph não precisa conhecer a ontologia completa.
+
+Sua responsabilidade é manter nós, arestas e índices.
+
+GraphSchema é responsável pelas restrições semânticas.
+
+** Separação entre identidade e conteúdo
+
+Identificadores são independentes dos valores textuais.
+
+Isso permite:
+
+- modificar descrições;
+- atualizar metadados;
+- associar novas fontes;
+- alterar representações;
+- preservar referências existentes.
+
+** Relações explícitas
+
+Devemos preferir relações explícitas quando a conexão entre
+entidades possui significado próprio.
+
+Entretanto, nem todo atributo precisa se transformar em nó.
+
+A decisão depende da necessidade de identidade, consulta,
+proveniência e composição semântica.
+
+** Extensibilidade
+
+A ontologia deve permitir introduzir novos tipos de nós,
+relações e restrições sem exigir uma reestruturação completa
+do grafo.
+
+* Próximos passos
+
+** 1. Consolidar a tipagem dos nós
+
+Formalizar os tipos semânticos:
+
+- TermNode;
+- ConceptNode;
+- DocumentNode;
+- PersonNode;
+- OrganizationNode.
+
+Verificar como esses tipos se integram ao Node genérico
+já implementado.
+
+** 2. Formalizar Conceptualizes
+
+Implementar a relação entre ConceptNode e TermNode.
+
+Definir no GraphSchema:
+
+- domínio: ConceptNode;
+- contradomínio: TermNode;
+- direção: conceito para termo.
+
+Adicionar testes para garantir que a relação seja validada
+corretamente.
+
+** 3. Implementar restrições semânticas
+
+O GraphSchema deve permitir validar combinações de tipos
+e relações.
+
+Exemplos:
+
+- AuthoredBy: Document -> Person;
+- Conceptualizes: Concept -> Term;
+- Defines: Document -> Concept;
+- Implements: Implementation -> Specification.
+
+** 4. Estender proveniência às relações
+
+Preservar SourceLocation também para as arestas.
+
+Permitir que uma relação possua múltiplas fontes de evidência.
+
+** 5. Implementar consultas semânticas
+
+Construir uma camada de consultas que utilize os índices
+existentes e as regras do GraphSchema.
+
+** 6. Diferenciar relações explícitas e inferidas
+
+Introduzir mecanismos de inferência sem confundir resultados
+derivados com dados efetivamente armazenados.
+
+** 7. Construir testes ontológicos
+
+Além dos testes estruturais existentes, adicionar testes
+para:
+
+- identidade conceitual;
+- associação entre termos e conceitos;
+- validade dos domínios e contradomínios;
+- relações inversas;
+- propriedades de simetria;
+- transitividade;
+- proveniência;
+- consistência após remoções.
+
+* Considerações finais
+
+O objetivo deste projeto é construir um grafo capaz de representar
+conhecimento de maneira explícita, estruturada e semanticamente
+consistente.
+
+A distinção entre entidades, termos, conceitos, proposições e
+relações constitui a base dessa representação.
+
+Um termo não é um conceito.
+
+Um conceito não é um documento.
+
+Uma relação não é apenas uma conexão entre identificadores.
+
+Uma aresta representa uma afirmação semântica sobre entidades,
+e sua identidade permite preservar essa afirmação como elemento
+independente do grafo.
+
+A ontologia deve orientar a implementação, mas não deve impor
+complexidade desnecessária à estrutura fundamental.
+
+O grafo precisa permanecer simples, eficiente e extensível,
+enquanto a camada semântica evolui para representar conhecimento
+cada vez mais rico.

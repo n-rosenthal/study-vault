@@ -1,0 +1,18 @@
+
+:PROPERTIES:
+:ID:       2d53ab5c-6cd1-4407-bfb0-eddadefd6d87
+:END:
+#+TITLE: Tradutor direcionado por sintaxe para notação pós-fixial em C
+#+DATE: [2026-12-27 dom]
+#+DESCRIPTION: 
+#+STATUS: semente
+#+NOTE_TYPE: estudo
+#+FILETAGS: :computer-science/compilers:estudo:publish:
+
+* Ideia central
+
+* Detalhes
+
+* Exemplos
+
+* Perguntas em aberto

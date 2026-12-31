@@ -163,13 +163,247 @@ Uma /gramática livre de contexto/ \( \mathbf{G} \) é uma \( 4- \)upla [[cita:c
 Several examples in this chapter use expressions consisting of digits and plus and minus signs; e.g., strings such as 9-5+2, 3-1, or 7. Since a plus or minus sign must appear between two digits, we refer to such expressions as "/lists of digits separated by plus or minus signs/." The following grammar describes the syntax of these expressions. The productions are:
 #+end_quote
 
-
 #+begin_example
 list \to list + digit
 list \to list - digit
 list \to digit
 digit \to 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9
 #+end_example 
+
+Podemos agrupar os corpos das três produções com o símbolo *não-terminal* ~list~:
+
+#+begin_example
+list \to list + digit | list - digit | digit 
+#+end_example 
+
+E, de acordo com nossas convenções, os símbolos *terminais* da nossa gramática são:
+
+~+ - 0 1 2 3 4 5 6 7 8 9~
+
+#+ATTR_CITA: :ref compilers-principles-techniques-and-tools :pag p. 44
+#+begin_quote
+The nonterminals are the italicized names /list/ and /digit/, with list being the *start symbol* /because its productions are given first/.
+
+
+We say a production is /for/ a nonterminal if the nonterminal is the *head* of
+the production.
+
+A /string of terminals/ is a sequence of zero or more terminals.
+
+The string of zero terminals, written as \epsilon , is called the /empty string/. 
+#+end_quote
+
+**** (~Example 2.2~) Derivações para a gramática (~2.1~)
+A linguagem definida pela gramática em ~(2.2)~ consiste de listas de dígitos separadas por sinais \( + \) e \( - \).
+
+#+ATTR_CITA: :ref compilers-principles-techniques-and-tools :pag p. 44, Example 2.2
+#+begin_quote
+The ten productions for the nonterminal digit allow it to stand for any of the terminals ~0, 1, . . . , 9~. From production (2.3), a single digit by itself is a list. Productions (2.1) and (2.2) express the rule that any list followed by a plus or minus sign and then another digit makes up a new list.
+Productions (2.1) to (2.4) are all we need to define the desired language.
+For example, we can deduce that 9-5+2 is a list as follows.
+a) 9 is a list by production (2.3), since 9 is a digit.
+b) 9-5 is a list by production (2.2), since 9 is a list and 5 is a digit.
+c) 9-5+2 is a list by production (2.1), since 9-5 is a list and 2 is a digit.
+#+end_quote
+
+**** (~Example 2.3)~ Gramática para chamadas de função em Java
+#+ATTR_CITA: :ref compilers-principles-techniques-and-tools :pag pp. 44, 45; Example 2.3
+#+begin_quote
+*Example 2.3*: A somewhat different sort of /list/ is the /list of parameters/ in a
+function call. In Java, the parameters are enclosed within parentheses, as in
+the call ~max(x, y)~ of function max with parameters ~x~ and ~y~. One nuance of such
+lists is that an empty list of parameters may be found between the terminals
+~(~ and ~)~ (=isto é, a lista de parâmetros vazia, em uma chamada de função, é escrita '()', 'foo()'=). We may start to develop a grammar for such sequences with the
+productions:
+
+\((
+call \to id ( optparams )
+optparams \to params | \epsilon
+params \to params , param | param
+\))
+
+Note that the second possible body for ~optpamms~ ("optional parameter list") is \epsilon, which stands for the /empty string of symbols/. That is, ~optparams~ *can be replaced by the empty string* , so *a call can consist of a function name followed by the two-terminal string* ~()~.
+
+Notice that the productions for ~params~ are analogous to those for ~digit~ in ~Example 2.1~, with comma in place of the arithmetic operator ~+~ or ~-~, and ~param~ in place of ~digit~. We have not shown the productions for ~param~, since parameters are really arbitrary expressions. Shortly, we shall discuss the appropriate productions for the various language constructs, such as expressions, statements, and so on.
+#+end_quote
+
+*** Uma definição para /parsing/ 
+#+ATTR_CITA: :ref compilers-principles-techniques-and-tools :pag p. 45
+#+begin_quote
+*Parsing* is the problem of taking a /string of terminals/ and figuring out /how to derive it from the start symbol of the grammar/, and if /it cannot/ be derived
+from the start symbol of the grammar, then /reporting syntax errors/ within the
+string.
+#+end_quote
+
+**** Árvores de /Parsing/ (Parse Trees)
+Uma *árvore de parsing* é uma representação pictográfica das derivações a partir do /símbolo inicial/ de uma gramática para as suas /produções/.
+
+Se um /não-terminal/ ~A~ tem uma produção ~A \to XYZ~, então a árvore de parsing terá um nó interior chamado ~A~ com três filhos ~X~, ~Y~, e ~Z~.
+
+#+ATTR_ORG: :width 600
+[[file:compilers--parse-tree.png]]
+
+***** Enunciado formal 
+- [[id:compilers--formalization--parse-tree][Definição formal de uma árvore de parsing de acordo com um gramática livre de contexto]];
+
+**** (~imagem~) /Terminologia de Árvores/
+#+ATTR_CITA: :ref compilers-principles-techniques-and-tools :pag p. 46
+#+begin_quote
+#+ATTR_ORG: :width 600
+[[file:compilers--tree-terminology.png]]
+#+end_quote
+**** (~Example 2.4~): derivações para a gramática em (~2.2~)
+#+ATTR_CITA: :ref compilers-principles-techniques-and-tools :pag pp. 46, 47; Example 2.4
+#+begin_quote
+*Example 2.4*: The derivation of ~9-5+2~ in Example ~2.2~ is illustrated by the tree in Fig. 2.5. *Each node in the tree is labeled by a grammar symbol*. An *interior node* and *its children* correspond to *a production*; the *interior node corresponds to the head of the production*, *the children to the body*.
+
+
+In Fig. 2.5, *the root is labeled list*, the *start symbol* of the grammar in
+Example ~2.1.~ *The children of the root are labeled*, /from left to right/, ~list~, ~+~,
+and ~digit~. Note that
+
+\( list \to list + digit \)
+
+is a production in the grammar of Example ~2.1.~ The left child of the root is similar to the root, with a child labeled ~-~ instead of ~+~. The three nodes labeled digit each have one child that is labeled by a digit.
+
+
+/From left to right/, the *leaves of a parse tree* form the *yield of the tree*, which
+is the *string generated* or *derived* from the *nonterminal at the root* of the parse
+tree. In Fig. 2.5, the *yield* is ~9-5+2~; for convenience, all the leaves are shown at the bottom level. Henceforth, we shall not necessarily line up the leaves in
+this way. Any tree imparts a natural left-to-right order to its leaves, based on
+the idea that if X and Y are two children with the same parent, and X is to
+the left of Y, then all descendants of X are to the left of descendants of Y.
+
+#+ATTR_ORG: :width 600
+[[file:compilers--fig-2-5.png]]
+#+end_quote
+
+**** /Definição para linguagem gerada por uma gramática/
+#+ATTR_CITA: :ref compilers-principles-techniques-and-tools :pag p. 47
+#+begin_quote
+Another definition of the language generated by a grammar is as the set of strings that can be generated by some parse tree. The process of finding a parse
+tree for a given string of terminals is called parsing that string
+#+end_quote
+
+**** Gramáticas livres de contexto podem ser /ambíguas/
+#+ATTR_CITA: :ref compilers-principles-techniques-and-tools :pag p. 47
+#+begin_quote
+We have to be careful in talking about the structure of a string according to a
+grammar. *A grammar can have more than one parse tree generating a given
+string of terminals*. Such a grammar is said to be *ambiguous*. To show that a
+grammar is ambiguous, all we need to do is /find a terminal string that is the
+*yield* of more than one parse tree/. Since a string with more than one parse tree
+usually /has more than one meaning/, we need to design *unambiguous grammars*
+for compiling applications, or *to use ambiguous grammars with additional rules
+to resolve the ambiguities*.
+#+end_quote
+
+**** (~Example 2.5~): uma gramática ambígua
+#+ATTR_CITA: :ref compilers-principles-techniques-and-tools :pag p. 47
+#+begin_quote
+*Example 2.5*: Suppose we used *a single nonterminal* ~string~ and did not distinguish between digits and lists, as in Example ~2.1.~ We could have written the
+grammar
+\(
+string \to string + string | string - string | 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9
+\)
+Merging the notion of ~digit~ and ~list~ into the nonterminal ~string~ makes superficial
+sense, because a single ~digit~ is a special case of a ~list~. However, Fig. 2.6 shows that an expression like ~9-5+2~ has more than one parse tree with this grammar. The two trees for ~9-5+2~ correspond to the two ways of parenthesizing the expression: ~(9-5)+2~ and ~9-(5+2)~. This second parenthesization gives the expression the unexpected value ~2~ rather than the customary value ~6~. The grammar of Example 2.1 does not permit this interpretation.
+
+#+ATTR_ORG: :width 600
+[[file:compilers--fig-2-6.png]]
+#+end_quote
+
+*** Associatividade de Operadores
+Por convenção [[cita:compilers-principles-techniques-and-tools::p. 48, \S 2.2.5]], consideramos que ~9+5+2~ é equivalente à ~(9+5)+2~ e que ~9-5-2~ é equivalente à ~(9-5)-2~. Quando um valor (/operand/) tem operadores à esquerda e à direita, precisamos de alguma convenção para decidir qual operador aplica-se ao operando. Para o operador adição, ~+~ *associa-se* à esquerda, porque um operando com sinais ~+~ aos dois lados (~y+x+z~), /pertence ao operador à *esquerda*:/ ~(y+x)+z~.
+
+#+begin_definicao
+Um operador /associa-se à esquerda/ (*left-associative*) se, e somente se, quando existem dois operadores idênticos à esquera e à direita de um operando apropriado, então o operando pertence ao operando *da esquerda*.
+
+Caso contrário, um [[id:definition--algebra--binary-operation-2][operador binário]] *mixfixado* /associa-se à direita/, isto é, é *right-associative*
+#+end_definicao
+
+#+begin_teorema
+Na maioria das linguagens de programaação, isto é, *por convenção* os operadores aritméticos /adição/, /subtração/, /multiplicação/ e /divisão/ são *associativos à esquerda*.
+
+Também *por convenção*, é *associativo à direita* o operador *exponenciação.*
+#+end_teorema
+
+#+begin_teorema
+Em *C*, o operador *atribuição* ~=~ é *associativo à direita*. A expressão ~a=b=c~ é lida ~a=(b=c)~.
+#+end_teorema
+
+**** uma gramática livre de contexto para /associação à direita/
+Podemos definir a /associatividade à direita/ de um [[id:definition--algebra--binary-operation-2][operador binário]] *mixfixado* (por exemplo, ~=~) para produzir /strings/ como ~a=b=c~ com gramáticas dessa natureza:
+
+\((
+\text{right} \to \text{letter} = \text{right} | \text{letter}
+\text{letter} \to a | b | ... | \
+\))
+
+**** (~imagem~) Comparação de árvores de /parsing/ conforme associatividade
+#+ATTR_ORG: :width 600
+[[file:compilers--parse-trees-for-left-and-right-associative-gramars.png]]
+
+*** Precedência de Operadores
+Considere agora a expressão ~9+5*2~. Duas interpretações são, novamente, possíveis: ~(9+5)*2~ e ~9+(5*2)~; dois resultados distintos são produzidos, também. Aqui as regra de associatividade não nos auxiliam a resolver esta /ambiguidade/.
+
+#+begin_definicao
+Dados dois [[id:definition--algebra--binary-operation-2][operadores binários]] \( \text{op}_1 \) e  \( \text{op}_2 \), dizemos que  \( \text{op}_1 \) tem /maior/ *precedência* do que  \( \text{op}_2 \) se  \( \text{op}_1 \) /toma para si/ um operando ambíguo antes que  \( \text{op}_2 \).
+#+end_definicao
+
+#+begin_definicao
+Sejam [[id:definition--algebra--binary-operation-2][operadores binários]] \( \text{op}_1 \),  \( \text{op}_2 \in \mathbf{OP}^{2}\). Seja \( \text{precedence : \mathbf{OP}^{2} \to \mathbf{N} \) o mapeamento de operadores binários para naturais conforme sua /precedência/, então
+
+\( \text{op}_1 \prec \text{op}_2 \iff \text{precedence}(\text{op}_1) \gt \text{precedence}(\text{op}_2) \)
+#+end_definicao
+
+*Por convenção*, a precedência de ~*~ é maior que ~+~, portant devemos ler ~9+5*2~ como ~9+(5*2)~.
+
+*** (~Example 2.6~) Uma /gramática/ para /expressões aritméticas/
+Podemos construir uma =conceito/gramática livre de contexto= a partir de uma *tabela* mostrando a *precedência* e a *associatividade* dos [[id:definition--algebra--binary-operation-2][operadores binários]]. Na tabela, /operadores na mesma linha tem a mesma associatividade e precedência/:
+
+| associatividade | operador | operador |
+|-----------------+----------+----------|
+| /à esquerda/      | \( + \)  | \( - \)  |
+| /à esquerda/      | \( \times \)  | \( \div \)  |
+
+Quanto *mais à baixo* na tabela, *maior a precedência*: /e.g./, \( \text{precedence}(\times) \gt \text{precedence}(-) \). 
+
+Por enquanto, queremos *dois níveis de precedência*, então precisamos de *dois não-terminais* para expressar os níveis de precedência: \( \textit{expr} \) e \( \textit{term} \). Além disso, precisamos de um /terceiro/ *não-terminal* para expressar as *unidades básicas* das nossas expressões aritméticas: \( \textit{factor} \).
+
+\( \textit{factor} \to \textb{digit} | ( \textit{expr} \)
+
+Na linguagem descrita, as *unidades básicas* são ou /dígitos/, números, ou /expressões envoltas em parênteses/.
+
+*Começamos pelos operadores de maior precedência*, isto é, os mais abaixo na tabela. Considerando os operadores \( \times \) e \( \div \), devemos escrever suas produções conforme sua /associatividade à esquerda/. É semelhante à =conceito/associação à esquerda em listas=, vista anteriormente. *O nível mais alto de precedência* é expresso pelo *não-terminal* \( \textit{term} \).
+
+\((
+\textit{term} \to \textit{term} \times \textb{factor}
+              | \textit{term} \div \textb{factor}
+              | \textb{factor}
+\))
+
+*Os operadores de menor precedência* \( \plus \) e \( \minus \) são expressos pelo *não-terminal* \( \textit{expr} \). De forma análoga, suas produções são listas de termos associados à esquerda:
+
+\((
+\textit{expr} \to \textit{expr} \plus \textb{term}
+              | \textit{expr} \minus \textb{term}
+              | \textb{term}
+\))
+
+
+A =conceito/gramática livre de contexto= resultante é:
+
+\((
+\textit{expr} \to \textit{expr} \plus \textb{term} | \textit{expr} \minus \textb{term} | \textb{term}
+\textit{term} \to \textit{term} \times \textb{factor} | \textit{term} \div \textb{factor} | \textb{factor}
+\textit{factor} \to \textb{digit} | ( \textit{expr}
+\))
+
+
+*** Generalização para \( n \) operadores
+*** (~Example 2.7~)
+*** (~Exercises 2.8~)
 
 * Notas de estudo
 #+BEGIN: notas-por-tag :tag "computer-science/compilers" :tipo "estudo" :resumo t

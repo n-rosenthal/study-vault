@@ -15,6 +15,7 @@ use crate::id::NodeId;
 use crate::node::Node;
 use crate::org::{OrgEntry, extract_id_links, parse_org_document};
 use crate::presets::study_vault_schema;
+use crate::provenance::EdgeProvenance;
 use crate::schema::{NodeKind, RelationKind};
 
 /// Erros que podem ocorrer durante a importação.
@@ -414,7 +415,17 @@ pub fn import_vault_with_report(root: impl AsRef<Path>) -> Result<VaultImport, V
             continue;
         };
 
-        graph.insert_edge(NodeId::new(entry.id()), relation, NodeId::new(parent_id))?;
+        for provenance in entry_provenances(entry, None, None, true) {
+            connect_or_record(
+                &mut graph,
+                &kinds,
+                &mut unresolved_links,
+                entry,
+                parent_id,
+                relation,
+                provenance,
+            )?;
+        }
     }
 
     // ---------------------------------------------------------
@@ -426,14 +437,17 @@ pub fn import_vault_with_report(root: impl AsRef<Path>) -> Result<VaultImport, V
 
     for entry in &entries {
         for link in entry.links() {
-            connect_or_record(
-                &mut graph,
-                &kinds,
-                &mut unresolved_links,
-                entry,
-                link.target_id(),
-                RelationKind::LinksTo,
-            )?;
+            for provenance in entry_provenances(entry, link.line(), link.column(), false) {
+                connect_or_record(
+                    &mut graph,
+                    &kinds,
+                    &mut unresolved_links,
+                    entry,
+                    link.target_id(),
+                    RelationKind::LinksTo,
+                    provenance,
+                )?;
+            }
         }
     }
 
@@ -471,14 +485,17 @@ pub fn import_vault_with_report(root: impl AsRef<Path>) -> Result<VaultImport, V
 
             for value in values {
                 for link in extract_id_links(value) {
-                    connect_or_record(
-                        &mut graph,
-                        &kinds,
-                        &mut unresolved_links,
-                        entry,
-                        link.target_id(),
-                        relation,
-                    )?;
+                    for provenance in entry_provenances(entry, None, None, false) {
+                        connect_or_record(
+                            &mut graph,
+                            &kinds,
+                            &mut unresolved_links,
+                            entry,
+                            link.target_id(),
+                            relation,
+                            provenance,
+                        )?;
+                    }
                 }
             }
         }
@@ -505,6 +522,7 @@ pub fn import_vault(root: impl AsRef<Path>) -> Result<Graph<OrgEntry, String>, V
 }
 
 /// Insere uma relação ou registra a referência como não resolvida.
+/// Insere uma relação ou registra a referência como não resolvida.
 fn connect_or_record(
     graph: &mut Graph<OrgEntry, String>,
     kinds: &HashMap<String, NodeKind>,
@@ -512,6 +530,7 @@ fn connect_or_record(
     source: &OrgEntry,
     target_id: &str,
     relation: RelationKind,
+    provenance: EdgeProvenance,
 ) -> Result<(), VaultError> {
     if !kinds.contains_key(target_id) {
         unresolved.push(UnresolvedLink {
@@ -524,9 +543,54 @@ fn connect_or_record(
         return Ok(());
     }
 
-    graph.insert_edge(NodeId::new(source.id()), relation, NodeId::new(target_id))?;
+    graph.insert_edge_with_provenance(
+        NodeId::new(source.id()),
+        relation,
+        NodeId::new(target_id),
+        provenance,
+    )?;
 
     Ok(())
+}
+
+/// Produz as proveniências correspondentes aos caminhos de origem
+/// de uma entidade.
+///
+/// Quando `section_start` é verdadeiro, tenta recuperar a linha
+/// inicial da seção correspondente a cada caminho.
+///
+/// Links no conteúdo podem fornecer linha e coluna diretamente.
+/// Keywords, por enquanto, fornecem apenas o caminho.
+fn entry_provenances(
+    entry: &OrgEntry,
+    line: Option<usize>,
+    column: Option<usize>,
+    section_start: bool,
+) -> Vec<EdgeProvenance> {
+    let paths: Vec<&Path> = if entry.source_paths().is_empty() {
+        vec![entry.relative_path()]
+    } else {
+        entry.source_paths().iter().map(PathBuf::as_path).collect()
+    };
+
+    paths
+        .into_iter()
+        .map(|path| {
+            let source_line = line.or_else(|| {
+                if section_start {
+                    entry
+                        .source_locations()
+                        .iter()
+                        .find(|location| location.path() == path)
+                        .map(|location| location.start_line())
+                } else {
+                    None
+                }
+            });
+
+            EdgeProvenance::from_path(path, source_line, column)
+        })
+        .collect()
 }
 
 /// Constrói os atributos indexáveis de uma entidade Org.
