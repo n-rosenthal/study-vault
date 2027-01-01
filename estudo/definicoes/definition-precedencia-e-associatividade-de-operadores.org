@@ -1,0 +1,23 @@
+:PROPERTIES:
+:ID:       definition--linguagens--precedencia-associatividade-1
+:END:
+#+TITLE: (definition) Precedência e Associatividade de Operadores
+#+DATE: [2027-01-01 sex]
+#+DESCRIPTION: Regras de desambiguação para agrupamento de operandos entre operadores binários
+#+STATUS: semente
+#+NOTE_TYPE: conceito
+#+FILETAGS: :definition:publish:linguagens:conceito:
+
+- Definição
+:PROPERTIES:
+:ID:       definition--linguagens--precedencia-associatividade-1-ext
+:CUSTOM_ID: def-ext
+:ROLE:     definition
+:END:
+
+#+ATTR_HTML: :id definition--linguagens--precedencia-associatividade-1-ext :class semantic-block definition
+#+begin_definition
+Sejam \( \mathrm{op}_1, \mathrm{op}_2 \) [[id:definition--algebra--binary-operation-2][operações binárias]] em uma expressão. A *precedência* determina qual operador captura um operando disputado entre dois operadores distintos; quando \( \mathrm{op}_1 = \mathrm{op}_2 \) (ou mesmo nível), a *associatividade* determina o agrupamento: à esquerda, \( (a \mathbin{\mathrm{op}} b) \mathbin{\mathrm{op}} c \); à direita, \( a \mathbin{\mathrm{op}} (b \mathbin{\mathrm{op}} c) \).
+#+end_definicao
+
+- [[id:definition--linguagens--gramatica-livre-de-contexto-1][ [gramática livre de contexto] ]]: em GLCs, níveis de precedência e associatividade costumam ser codificados por estratificação de não-terminais (como `expr`, `term`, `factor`) ou por regras de desambiguação sobre gramáticas ambíguas.

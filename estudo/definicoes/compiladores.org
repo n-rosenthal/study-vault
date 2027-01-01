@@ -1,0 +1,24 @@
+:PROPERTIES:
+:ID:       definition--compiladores--compiladores-1
+:END:
+#+TITLE: (definition) Compiladores
+#+DATE: [2027-01-01 sex]
+#+DESCRIPTION: Definição de compilador como tradução entre linguagens formais preservando semântica
+#+STATUS: semente
+#+NOTE_TYPE: conceito
+#+FILETAGS: :definition:publish:compiladores:conceito:
+
+- Definição
+:PROPERTIES:
+:ID:       definition--compiladores--compiladores-1-ext
+:CUSTOM_ID: def-ext
+:ROLE:     definition
+:END:
+
+#+ATTR_HTML: :id definition--compiladores--compiladores-1-ext :class semantic-block definition
+#+begin_definition
+Sejam \( L \) e \( L' \) [[id:definition--linguagens--linguagem-formal-1][linguagens formais]] (fonte e alvo).
+Um *compilador* é um programa que traduz um programa \( P \in L \) em um programa equivalente \( P' \in L' \), tipicamente por meio de análise léxica, sintática (usando uma [[id:definition--linguagens--gramatica-livre-de-contexto-1][gramática livre de contexto]]), semântica, otimização e geração de código.
+#+end_definition
+
+- [[id:definition--computacao--bytecode-1][ [bytecode] ]]: muitos compiladores têm como alvo um bytecode portátil em vez de código de máquina nativo.

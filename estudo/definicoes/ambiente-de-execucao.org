@@ -1,0 +1,23 @@
+:PROPERTIES:
+:ID:       definition--computacao--ambiente-de-execucao-1
+:END:
+#+TITLE: (definition) Ambiente de Execução
+#+DATE: [2027-01-01 sex]
+#+DESCRIPTION: Definição de ambiente de execução (runtime), estado, alocação, pilha e serviços do sistema
+#+STATUS: semente
+#+NOTE_TYPE: conceito
+#+FILETAGS: :definition:publish:computacao:conceito:
+
+- Definição
+:PROPERTIES:
+:ID:       definition--computacao--ambiente-de-execucao-1-ext
+:CUSTOM_ID: def-ext
+:ROLE:     definition
+:END:
+
+#+ATTR_HTML: :id definition--computacao--ambiente-de-execucao-1-ext :class semantic-block definition
+#+begin_definition
+Um *ambiente de execução* (ou *runtime*) é o conjunto de estruturas de dados, serviços e rotinas ativas durante a execução de um programa — incluindo o estado de memória (pilha, heap, ambientes léxicos/dinâmicos), despacho de chamadas, coleta de lixo e interfaces com o sistema operacional.
+#+end_definition
+
+- [[id:definition--compiladores--interpretadores-1][ [interpretadores] ]]: um interpretador opera acoplado a um ambiente de execução para avaliar expressões, manter bindings de variáveis e produzir efeitos colaterais.

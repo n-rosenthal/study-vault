@@ -1,0 +1,23 @@
+:PROPERTIES:
+:ID:       definition--compiladores--three-address-code-1
+:END:
+#+TITLE: (definition) Código de Três Endereços (Three-Address Code)
+#+DATE: [2027-01-01 sex]
+#+DESCRIPTION: Representação intermediária linear com no máximo um operador e até três endereços por instrução
+#+STATUS: semente
+#+NOTE_TYPE: conceito
+#+FILETAGS: :definition:publish:compiladores:conceito:
+
+- Definição
+:PROPERTIES:
+:ID:       definition--compiladores--three-address-code-1-ext
+:CUSTOM_ID: def-ext
+:ROLE:     definition
+:END:
+
+#+ATTR_HTML: :id definition--compiladores--three-address-code-1-ext :class semantic-block definition
+#+begin_definicao
+*Código de três endereços* (*three-address code*, TAC) é uma representação intermediária linear na qual cada instrução contém, no máximo, um operador e até três endereços explícitos — por exemplo \( x = y \mathbin{\mathrm{op}} z \), onde \( \mathrm{op} \) é uma [[id:definition--algebra--binary-operation-2][operação binária]] (ou unária), \( y, z \) são operandos e \( x \) recebe o resultado.
+#+end_definicao
+
+- [[id:definition--compiladores--compiladores-1][ [compiladores] ]]: TAC facilita análises de fluxo de dados, otimizações independentes de máquina e tradução para instruções de [[id:definition--computacao--maquina-abstrata-1][máquina abstrata]] ou hardware.

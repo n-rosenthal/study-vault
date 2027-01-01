@@ -1,0 +1,23 @@
+:PROPERTIES:
+:ID:       definition--computacao--bytecode-1
+:END:
+#+TITLE: (definition) Bytecode
+#+DATE: [2027-01-01 sex]
+#+DESCRIPTION: Definição de bytecode como representação intermediária compacta para máquinas virtuais
+#+STATUS: semente
+#+NOTE_TYPE: conceito
+#+FILETAGS: :definition:publish:computacao:conceito:
+
+- Definição
+:PROPERTIES:
+:ID:       definition--computacao--bytecode-1-ext
+:CUSTOM_ID: def-ext
+:ROLE:     definition
+:END:
+
+#+ATTR_HTML: :id definition--computacao--bytecode-1-ext :class semantic-block definition
+#+begin_definition
+*Bytecode* é uma forma de código intermediário de baixo nível, estruturada em instruções compactas (frequentemente codificadas em bytes e operandos), projetada para ser interpretada ou compilada por uma [[id:definition--computacao--maquina-abstrata-1][máquina abstrata]] (máquina virtual) de maneira portável.
+#+end_definition
+
+- [[id:definition--compiladores--interpretadores-1][ [interpretadores] ]]: máquinas virtuais baseadas em bytecode costumam combinar um loop de interpretação (ou JIT) com um [[id:definition--computacao--ambiente-de-execucao-1][ambiente de execução]].

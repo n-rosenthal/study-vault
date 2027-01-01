@@ -3,17 +3,16 @@
 :END:
 #+TITLE: Índice de Anotações em Teoria dos Compiladores
 #+DATE: [2026-12-22 ter]
-#+DESCRIPTION: 
+#+DESCRIPTION: Índice e síntese introdutória de Teoria dos Compiladores (análise, GLC, parsing e tradução orientada à sintaxe)
 #+STATUS: semente
 #+NOTE_TYPE: sintese
 #+FILETAGS: :computer-science/compilers:computer-science/programming-languages:computer-science/formal-languages:sintese:publish:
 
-* Conceitos
+- Conceitos
 ** Introdução & Conceitos Iniciais
 - o que torna um programa /executável/? o que é /executar/ um programa?
 - linguagem de montagem (/mnemônica/) e linguagem de máquina;
-- compilação e execução em Java  
-
+- compilação e execução em Java
 
 *** =estudo/história das linguagens de programação=
 \S 1.3
@@ -26,11 +25,17 @@
 
 **** [[id:compilers--examples--keyword-register-in-C][/Keyword/ ~register~ em C]]
 
+*** [[id:definition--linguagens--linguagem-formal-1][Linguagens Formais]]
+*** [[id:definition--computacao--maquina-abstrata-1][Máquinas Abstratas]]
+*** [[id:definition--computacao--ambiente-de-execucao-1][Ambiente de Execução]]
+*** [[id:definition--linguagens--arvore-de-parsing-1][Árvores de /Parsing/]]
+**** [[id:definition--grafos--arvore-ordenada-1][Árvores Ordenadas]]
 
 *** processadores de texto
-**** [[id:compilers--def][compiladores]]
+**** [[id:definition--compiladores--compiladores-1][compiladores]]
+***** [[id:definition--compiladores--compiladores-1][definição]]
 **** [[id:definition--compiladores--interpretadores-1][interpretadores]]
-
+***** [[id:definition--computacao--bytecode-1][/Bytecode/ Java]]
 *** estrutura de um =conceito/compilador=
 **** [[id:compilers--analysis-and-synthesis--def][/front-end/ e /back-end/ & /análise/ e /síntese/]]
 **** [[id:compilers--symbol-table-management][gerência da tabela de símbolos]]
@@ -38,9 +43,9 @@
 *** [[id:compilers--compilation-phases--def][fases da compilação]]
 **** /front-end/ ou análise
 ***** [[id:compilers--lexical-analysis][análise léxica]]
-***** [[id:compilers--syntax-analysis][análise de sintaxe]]
+***** [[id:definition--compiladores--parsing-1][análise de sintaxe]]
 ***** [[id:compilers--semantic-analysis][análise semântica]]
-***** [[id:compilers--intermediate-code-generation][geração de código intermediário]]
+***** [[id:definition--compiladores--three-address-code-1][geração de código intermediário]]
 **** [[id:compilers--machine-independent-code-optimization][otimização independente de máquina]]
 **** /back-end/ ou síntese
 ***** [[id:compilers--code-generation][geração de código]]
@@ -48,7 +53,6 @@
 
 *** =conceito/ferramentas para construção de compiladores=
 \S 1.2.9
-
 
 *** conceitos em linguagens de programação
 **** =conceito/estático e dinâmico=
@@ -61,7 +65,7 @@
 ***** =exemplo/Example 1.5: C static-scope policy=
 ***** procedimentos, funções e métodos
 ***** =exemplo/Example 1.6: Escopo em fragmento de programa C=
-**** políticas de contrele explícito ao acesso
+**** políticas de controle explícito ao acesso
 **** escopo dinâmico
 ***** declarações e definições
 ***** =exemplo/Example 1.7: Escopo em fragmento de programa C=
@@ -70,9 +74,7 @@
 **** Aliasing
 ***** =exemplo/Example 1.9: aliasing=
 
-
 **** =exercises/Section 1.6=
-
 
 ** Tradução Orientada à Sintaxe
 *** Introdução
@@ -91,19 +93,18 @@ Analysis is organized around the "syntax" of the language to be compiled. The sy
 
 Besides specifying the syntax of a language, a context-free grammar can be used to help guide the translation of programs. In Section 2.3, we introduce a grammar-oriented compiling technique known as syntax-directed translation. Parsing or syntax analysis is introduced in Section 2.4.
 
-The rest of this chapter is a quick tour through the model of a compiler front end in Fig. 2.3. We begin with the parser. For simplicity, we consider the syntax-directed translation of infix expressions to postfix form, a notation in which operators appear after their operands. For example, the postfix form of the expression 9 - 5 + 2 is 95 - 2+. Translation into postfix form is rich enough to illustrate syntax analysis, yet simple enough that the translator is shown in full in Section 2.5. The simple translator handles expressions like 9 - 5 + 2, consisting of digits separated by plus and minus signs. One reason for starting with such simple expressions is that the syntax analyzer can work directly withthe individual characters for operators and operands.
+The rest of this chapter is a quick tour through the model of a compiler front end in Fig. 2.3. We begin with the parser. For simplicity, we consider the syntax-directed translation of infix expressions to postfix form, a notation in which operators appear after their operands. For example, the postfix form of the expression 9 - 5 + 2 is 95 - 2+. Translation into postfix form is rich enough to illustrate syntax analysis, yet simple enough that the translator is shown in full in Section 2.5. The simple translator handles expressions like 9 - 5 + 2, consisting of digits separated by plus and minus signs. One reason for starting with such simple expressions is that the syntax analyzer can work directly with the individual characters for operators and operands.
 #+end_quote
 
-
-*** Um modelo para o [[id:compilers--analysis-and-synthesis--def][/front-end/]] de um [[id:def--compiler][compilador]]
+*** Um modelo para o [[id:compilers--analysis-and-synthesis--def][/front-end/]] de um [[id:definition--compiladores--compiladores-1][compilador]]
 #+ATTR_ORG: :width 600
 [[file:compilers--a-model-of-a-compiler-front-end.png]]
 
 O *analisador léxico* permite ao *tradutor* lidar com construções de múltiplos caracteres, como *identificadores*, enquanto sequências de caracteres; durante a *análise sintática*, os caracteres não são gerenciados individualmente, mas sim tratados como *unitários*, em um *token*.
 
 A *geração de código intermediário* tem, até o momento, duas opções de *representação*:
-- *árvores de sintaxe abstrata* (~ASTs~), que representam a estrutura hierárquica do programa-fonte; e
-- *three-address code*
+- [[id:definition--compiladores--ast-1][árvores de sintaxe abstrata]] (~ASTs~), que representam a estrutura hierárquica do programa-fonte; e
+- [[id:definition--compiladores--three-address-code-1][three-address code]]
 
 #+ATTR_ORG: :width 600
 [[file:compilers--intermediate-code-example.png]]
@@ -114,21 +115,18 @@ O /three-address code/ considera a forma
 x = y\;\mathbf{op}\;z
 \]
 
-
 onde
 
-
-- \( \mathbf{op} \) é um [[id:definition--algebra--binary-operation-2][operador binário]].
+- \( \mathbf{op} \) é um [[id:definition--algebra--binary-operation-2][operador binário]];
 - \( y \) e \( z \) são *endereços* para os *operandos*; e
 - \( x \) é o *endereço* para o *resultado da operação*.
 
-Além disso, também devemos considerar instruções para outras fomras de computação, comparação, /branch/, ~etc.~
+Além disso, também devemos considerar instruções para outras formas de computação, comparação, /branch/, ~etc.~
 
 *** Definindo uma Sintaxe
 =conceito/Gramática Livre de Contexto=.
 
 - =gramáticas livres de contexto= são capazes de descrever a quase totalidade da estrutura hierárquica de programas.
-
 
 **** /produções/, elementos léxicos /terminais/ e /não-terminais/
 Exemplo de /produção/.
@@ -137,21 +135,21 @@ Exemplo de /produção/.
 
 usando as variáveis ~expr~ para representar uma /expressão/; e ~stmt~, um /statement/, então podemos definir uma /regra que estrutura/ construções dessa natureza:
 
-~stmt \to if ( expr ) stmt else stmt~
+~stmt -> if ( expr ) stmt else stmt~
 
 lemos a seta \(\to\) na regra acima como “pode ter a forma”, isto é, ~stmt~ /pode ter a forma de/ ~if ( expr ) stmt else stmt~.
 
-Em uma produção, elementos léxicos como a /keyword/ ~if~ e os parêntes ~(~ e ~)~ são chamados /terminais/. Variáveis como ~expr~ e ~stmt~, representam sequências de terminais, e são chamados /não-terminais/.
+Em uma produção, elementos léxicos como a /keyword/ ~if~ e os parênteses ~(~ e ~)~ são chamados /terminais/. Variáveis como ~expr~ e ~stmt~, representam sequências de terminais, e são chamados /não-terminais/.
 
 **** componentes de uma [[id:definition--linguagens--gramatica-livre-de-contexto-1][/gramática livre de contexto/]]
-Uma /g [[id:definition--linguagens--gramatica-livre-de-contexto-1][/gramática livre de contexto/]] \( \mathbf{G} \) é uma \( 4- \)upla [[cita:compilers-principles-techniques-and-tools::p. 42, \S 2.2.1]] :
+Uma [[id:definition--linguagens--gramatica-livre-de-contexto-1][gramática livre de contexto]] \( \mathbf{G} \) é uma \( 4- \)upla [[cita:compilers-principles-techniques-and-tools::p. 42, \S 2.2.1]]:
 
 1. Um conjunto \( T \) de /símbolos/ *terminais*, ocasionalmente referidos como *tokens*, pois são os símbolos elementares da linguagem conforme definidos em sua gramática.
 2. Um conjunto \( \mathit{N} \) de /símbolos/ *não-terminais*, ocasionalmente referidos por *variáveis sintáticas*. Cada não-terminal é um conjunto de /strings/ de terminais.
-3. Um conjunto \( \mathit{P} \) de *produções*. Cada produção possui um *não-terminal* ao /lado esquerdo/ (~left side~) ou /cabeça/ (~head~). Ligado ao lado esquerdo, há uma *seta* \to ao *lado direito* (~right side~), ou ~body~, corpo da produção. O ~right hand side~ deve ser *uma sequência de /terminais/ e/ou /não-terminais/.*
-   - a /intuição/ por trás de uma produção é *especificar* uma das formas possíveis de se escrever um *constructo*.
-   - /if the *head* nonterminal represents a construct, then the *body* represents a *written form* of the construct/.
-4. Um *símbolo inicial*, *não-terminal*.     
+3. Um conjunto \( \mathit{P} \) de *produções*. Cada produção possui um *não-terminal* ao /lado esquerdo/ (~left side~) ou /cabeça/ (~head~). Ligado ao lado esquerdo, há uma *seta* \(\to\) ao *lado direito* (~right side~), ou ~body~, corpo da produção. O ~right hand side~ deve ser *uma sequência de /terminais/ e/ou /não-terminais/.*
+  - a /intuição/ por trás de uma produção é *especificar* uma das formas possíveis de se escrever um *constructo*.
+  - /if the *head* nonterminal represents a construct, then the *body* represents a *written form* of the construct/.
+4. Um *símbolo inicial*, *não-terminal*.
 
 *Especificam-se gramáticas enquanto /listas de produções/. O /símbolo inicial/ é o /primeiro símbolo a aparecer na gramática/.* [[cita:compilers-principles-techniques-and-tools::p. 43]]
 
@@ -162,17 +160,17 @@ Several examples in this chapter use expressions consisting of digits and plus a
 #+end_quote
 
 #+begin_example
-list \to list + digit
-list \to list - digit
-list \to digit
-digit \to 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9
-#+end_example 
+list -> list + digit
+list -> list - digit
+list -> digit
+digit -> 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9
+#+end_example
 
 Podemos agrupar os corpos das três produções com o símbolo *não-terminal* ~list~:
 
 #+begin_example
-list \to list + digit | list - digit | digit 
-#+end_example 
+list -> list + digit | list - digit | digit
+#+end_example
 
 E, de acordo com nossas convenções, os símbolos *terminais* da nossa gramática são:
 
@@ -182,16 +180,14 @@ E, de acordo com nossas convenções, os símbolos *terminais* da nossa gramáti
 #+begin_quote
 The nonterminals are the italicized names /list/ and /digit/, with list being the *start symbol* /because its productions are given first/.
 
-
-We say a production is /for/ a nonterminal if the nonterminal is the *head* of
-the production.
+We say a production is /for/ a nonterminal if the nonterminal is the *head* of the production.
 
 A /string of terminals/ is a sequence of zero or more terminals.
 
-The string of zero terminals, written as \epsilon , is called the /empty string/. 
+The string of zero terminals, written as \epsilon , is called the /empty string/.
 #+end_quote
 
-**** (~Example 2.2~) Derivações para a  [[id:definition--linguagens--gramatica-livre-de-contexto-1][/gramática/]] (~2.1~)
+**** (~Example 2.2~) Derivações para a [[id:definition--linguagens--gramatica-livre-de-contexto-1][/gramática/]] (~2.1~)
 A linguagem definida pela gramática em ~(2.2)~ consiste de listas de dígitos separadas por sinais \( + \) e \( - \).
 
 #+ATTR_CITA: :ref compilers-principles-techniques-and-tools :pag p. 44, Example 2.2
@@ -204,7 +200,7 @@ b) 9-5 is a list by production (2.2), since 9 is a list and 5 is a digit.
 c) 9-5+2 is a list by production (2.1), since 9-5 is a list and 2 is a digit.
 #+end_quote
 
-**** (~Example 2.3)~  [[id:definition--linguagens--gramatica-livre-de-contexto-1][/gramática/]] para chamadas de função em Java
+**** (~Example 2.3~) [[id:definition--linguagens--gramatica-livre-de-contexto-1][/gramática/]] para chamadas de função em Java
 #+ATTR_CITA: :ref compilers-principles-techniques-and-tools :pag pp. 44, 45; Example 2.3
 #+begin_quote
 *Example 2.3*: A somewhat different sort of /list/ is the /list of parameters/ in a
@@ -222,12 +218,12 @@ productions:
 \end{aligned}
 \]
 
-Note that the second possible body for ~optpamms~ ("optional parameter list") is \epsilon, which stands for the /empty string of symbols/. That is, ~optparams~ *can be replaced by the empty string* , so *a call can consist of a function name followed by the two-terminal string* ~()~.
+Note that the second possible body for ~optparams~ ("optional parameter list") is \epsilon, which stands for the /empty string of symbols/. That is, ~optparams~ *can be replaced by the empty string*, so *a call can consist of a function name followed by the two-terminal string* ~()~.
 
 Notice that the productions for ~params~ are analogous to those for ~digit~ in ~Example 2.1~, with comma in place of the arithmetic operator ~+~ or ~-~, and ~param~ in place of ~digit~. We have not shown the productions for ~param~, since parameters are really arbitrary expressions. Shortly, we shall discuss the appropriate productions for the various language constructs, such as expressions, statements, and so on.
 #+end_quote
 
-*** Uma definição para /parsing/ 
+*** Uma definição para [[id:definition--compiladores--parsing-1][/parsing/]]
 #+ATTR_CITA: :ref compilers-principles-techniques-and-tools :pag p. 45
 #+begin_quote
 *Parsing* is the problem of taking a /string of terminals/ and figuring out /how to derive it from the start symbol of the grammar/, and if /it cannot/ be derived
@@ -235,16 +231,16 @@ from the start symbol of the grammar, then /reporting syntax errors/ within the
 string.
 #+end_quote
 
-**** Árvores de /Parsing/ (Parse Trees)
+**** [[id:definition--linguagens--arvore-de-parsing-1][Árvores de /Parsing/ (Parse Trees)]]
 Uma *árvore de parsing* é uma representação pictográfica das derivações a partir do /símbolo inicial/ de uma gramática para as suas /produções/.
 
-Se um /não-terminal/ ~A~ tem uma produção ~A \to XYZ~, então a árvore de parsing terá um nó interior chamado ~A~ com três filhos ~X~, ~Y~, e ~Z~.
+Se um /não-terminal/ ~A~ tem uma produção ~A -> XYZ~, então a árvore de parsing terá um nó interior chamado ~A~ com três filhos ~X~, ~Y~, e ~Z~.
 
 #+ATTR_ORG: :width 600
 [[file:compilers--parse-tree.png]]
 
-***** Enunciado formal 
-- [[id:compilers--formalization--parse-tree][Definição formal de uma árvore de parsing de acordo com um gramática livre de contexto]];
+***** Enunciado formal
+- [[id:definition--linguagens--arvore-de-parsing-1][Definição formal de uma árvore de parsing de acordo com uma gramática livre de contexto]]
 
 **** (~imagem~) /Terminologia de Árvores/
 #+ATTR_CITA: :ref compilers-principles-techniques-and-tools :pag p. 46
@@ -252,11 +248,11 @@ Se um /não-terminal/ ~A~ tem uma produção ~A \to XYZ~, então a árvore de pa
 #+ATTR_ORG: :width 600
 [[file:compilers--tree-terminology.png]]
 #+end_quote
+
 **** (~Example 2.4~): derivações para a gramática em (~2.2~)
 #+ATTR_CITA: :ref compilers-principles-techniques-and-tools :pag pp. 46, 47; Example 2.4
 #+begin_quote
 *Example 2.4*: The derivation of ~9-5+2~ in Example ~2.2~ is illustrated by the tree in Fig. 2.5. *Each node in the tree is labeled by a grammar symbol*. An *interior node* and *its children* correspond to *a production*; the *interior node corresponds to the head of the production*, *the children to the body*.
-
 
 In Fig. 2.5, *the root is labeled list*, the *start symbol* of the grammar in
 Example ~2.1.~ *The children of the root are labeled*, /from left to right/, ~list~, ~+~,
@@ -265,7 +261,6 @@ and ~digit~. Note that
 \( list \to list + digit \)
 
 is a production in the grammar of Example ~2.1.~ The left child of the root is similar to the root, with a child labeled ~-~ instead of ~+~. The three nodes labeled digit each have one child that is labeled by a digit.
-
 
 /From left to right/, the *leaves of a parse tree* form the *yield of the tree*, which
 is the *string generated* or *derived* from the *nonterminal at the root* of the parse
@@ -317,15 +312,15 @@ sense, because a single ~digit~ is a special case of a ~list~. However, Fig. 2.6
 Por convenção [[cita:compilers-principles-techniques-and-tools::p. 48, \S 2.2.5]], consideramos que ~9+5+2~ é equivalente à ~(9+5)+2~ e que ~9-5-2~ é equivalente à ~(9-5)-2~. Quando um valor (/operand/) tem operadores à esquerda e à direita, precisamos de alguma convenção para decidir qual operador aplica-se ao operando. Para o operador adição, ~+~ *associa-se* à esquerda, porque um operando com sinais ~+~ aos dois lados (~y+x+z~), /pertence ao operador à *esquerda*:/ ~(y+x)+z~.
 
 #+begin_definicao
-Um operador /associa-se à esquerda/ (*left-associative*) se, e somente se, quando existem dois operadores idênticos à esquera e à direita de um operando apropriado, então o operando pertence ao operando *da esquerda*.
+Um operador /associa-se à esquerda/ (*left-associative*) se, e somente se, quando existem dois operadores idênticos à esquerda e à direita de um operando apropriado, então o operando pertence ao operador *da esquerda*.
 
-Caso contrário, um [[id:definition--algebra--binary-operation-2][operador binário]] *mixfixado* /associa-se à direita/, isto é, é *right-associative*
+Caso contrário, um [[id:definition--algebra--binary-operation-2][operador binário]] *mixfixado* /associa-se à direita/, isto é, é *right-associative*.
 #+end_definicao
 
 #+begin_teorema
-Na maioria das linguagens de programaação, isto é, *por convenção* os operadores aritméticos /adição/, /subtração/, /multiplicação/ e /divisão/ são *associativos à esquerda*.
+Na maioria das linguagens de programação, isto é, *por convenção* os operadores aritméticos /adição/, /subtração/, /multiplicação/ e /divisão/ são *associativos à esquerda*.
 
-Também *por convenção*, é *associativo à direita* o operador *exponenciação.*
+Também *por convenção*, é *associativo à direita* o operador *exponenciação*.
 #+end_teorema
 
 #+begin_teorema
@@ -350,7 +345,7 @@ Podemos definir a /associatividade à direita/ de um [[id:definition--algebra--b
 Considere agora a expressão ~9+5*2~. Duas interpretações são, novamente, possíveis: ~(9+5)*2~ e ~9+(5*2)~; dois resultados distintos são produzidos, também. Aqui, as regras de associatividade não nos auxiliam a resolver esta /ambiguidade/.
 
 #+begin_definicao
-Dados dois [[id:definition--algebra--binary-operation-2][operadores binários]] \( \text{op}_1 \) e  \( \text{op}_2 \), dizemos que  \( \text{op}_1 \) tem /maior/ *precedência* do que  \( \text{op}_2 \) se  \( \text{op}_1 \) /toma para si/ um operando ambíguo antes que  \( \text{op}_2 \).
+Dados dois [[id:definition--algebra--binary-operation-2][operadores binários]] \( \text{op}_1 \) e \( \text{op}_2 \), dizemos que \( \text{op}_1 \) tem /maior/ *precedência* do que \( \text{op}_2 \) se \( \text{op}_1 \) /toma para si/ um operando ambíguo antes que \( \text{op}_2 \).
 #+end_definicao
 
 #+begin_definicao
@@ -371,9 +366,9 @@ Podemos construir uma =conceito/gramática livre de contexto= a partir de uma *t
 | associatividade | operador | operador |
 |-----------------+----------+----------|
 | /à esquerda/      | \( + \)  | \( - \)  |
-| /à esquerda/      | \( \times \)  | \( \div \)  |
+| /à esquerda/      | \( \times \) | \( \div \) |
 
-Quanto *mais abaixo* na tabela, *maior a precedência*: /e.g./, \( \operatorname{prec}(\times) > \operatorname{prec}(+) \). 
+Quanto *mais abaixo* na tabela, *maior a precedência*: /e.g./, \( \operatorname{prec}(\times) > \operatorname{prec}(+) \).
 
 Por enquanto, queremos *dois níveis de precedência*, então precisamos de *dois não-terminais* para expressar os níveis de precedência: \( \textit{expr} \) e \( \textit{term} \). Além disso, precisamos de um /terceiro/ *não-terminal* para expressar as *unidades básicas* das nossas expressões aritméticas: \( \textit{factor} \).
 
@@ -401,7 +396,6 @@ Na linguagem descrita, as *unidades básicas* são ou /dígitos/ (números) ou /
 \end{aligned}
 \]
 
-
 A =conceito/gramática livre de contexto= resultante é:
 
 \[
@@ -416,15 +410,14 @@ A =conceito/gramática livre de contexto= resultante é:
 \end{aligned}
 \]
 
-
 *** Generalização para \( n \) operadores
 *** (~Example 2.7~)
 *** (~Exercises 2.8~)
 
-* Notas de estudo
+- Notas de estudo
 #+BEGIN: notas-por-tag :tag "computer-science/compilers" :tipo "estudo" :resumo t
 #+END:
 
-* Relacionadas
+- Relacionadas
 #+BEGIN: notas-relacionadas :limite 5
 #+END:

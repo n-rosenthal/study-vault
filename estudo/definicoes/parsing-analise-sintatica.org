@@ -1,0 +1,24 @@
+:PROPERTIES:
+:ID:       definition--compiladores--parsing-1
+:END:
+#+TITLE: (definition) Parsing (Análise Sintática)
+#+DATE: [2027-01-01 sex]
+#+DESCRIPTION: Definição de parsing como reconstrução de derivação ou árvore sintática a partir de uma gramática
+#+STATUS: semente
+#+NOTE_TYPE: conceito
+#+FILETAGS: :definition:publish:compiladores:conceito:
+
+- Definição
+:PROPERTIES:
+:ID:       definition--compiladores--parsing-1-ext
+:CUSTOM_ID: def-ext
+:ROLE:     definition
+:END:
+
+#+ATTR_HTML: :id definition--compiladores--parsing-1-ext :class semantic-block definition
+#+begin_definicao
+Seja \( G = (V, \Sigma, R, S) \) uma [[id:definition--linguagens--gramatica-livre-de-contexto-1][gramática livre de contexto]] e \( w \in \Sigma^* \) uma cadeia de símbolos terminais (ou sequência de *tokens*).
+*Parsing* (ou *análise sintática*) é o problema computacional de determinar se \( w \in L(G) \) e, em caso afirmativo, construir uma derivação ou [[id:definition--linguagens--arvore-de-parsing-1][árvore de parsing]] para \( w \) a partir de \( S \); caso contrário, sinalizar erro sintático.
+#+end_definicao
+
+- [[id:definition--compiladores--ast-1][ [AST] ]]: em compiladores e interpretadores, o resultado do parsing costuma ser convertido em uma árvore de sintaxe abstrata para facilitar análise semântica e geração/execução de código.

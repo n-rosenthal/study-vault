@@ -1,0 +1,23 @@
+:PROPERTIES:
+:ID:       definition--compiladores--ast-1
+:END:
+#+TITLE: (definition) Árvore de Sintaxe Abstrata (AST)
+#+DATE: [2027-01-01 sex]
+#+DESCRIPTION: Representação hierárquica condensada de um programa omitindo pontuação sintática redundante
+#+STATUS: semente
+#+NOTE_TYPE: conceito
+#+FILETAGS: :definition:publish:compiladores:conceito:
+
+- Definição
+:PROPERTIES:
+:ID:       definition--compiladores--ast-1-ext
+:CUSTOM_ID: def-ext
+:ROLE:     definition
+:END:
+
+#+ATTR_HTML: :id definition--compiladores--ast-1-ext :class semantic-block definition
+#+begin_definicao
+Uma *árvore de sintaxe abstrata* (AST) é uma [[id:definition--grafos--arvore-ordenada-1][árvore ordenada]] que representa a estrutura semântica e hierárquica de um programa, condensando cadeias de produção e omitindo delimitadores puramente sintáticos (como parênteses ou palavras-chave de pontuação) presentes na [[id:definition--linguagens--arvore-de-parsing-1][árvore de parsing]].
+#+end_definicao
+
+- [[id:definition--compiladores--interpretadores-1][ [interpretadores] ]]: avaliadores *tree-walking* percorrem diretamente uma AST para executar expressões e comandos.

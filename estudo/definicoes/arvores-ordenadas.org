@@ -1,0 +1,23 @@
+:PROPERTIES:
+:ID:       definition--grafos--arvore-ordenada-1
+:END:
+#+TITLE: (definition) Árvore Ordenada
+#+DATE: [2027-01-01 sex]
+#+DESCRIPTION: Definição de árvore enraizada ordenada com relação de precedência entre irmãos
+#+STATUS: semente
+#+NOTE_TYPE: conceito
+#+FILETAGS: :definition:publish:grafos:conceito:
+
+- Definição
+:PROPERTIES:
+:ID:       definition--grafos--arvore-ordenada-1-ext
+:CUSTOM_ID: def-ext
+:ROLE:     definition
+:END:
+
+#+ATTR_HTML: :id definition--grafos--arvore-ordenada-1-ext :class semantic-block definition
+#+begin_definition
+Uma *árvore ordenada* é uma árvore enraizada na qual, para cada nó interno, o [[id:definition--algebra--set-1][conjunto]] de seus filhos possui uma ordem linear total (tipicamente chamada de ordem da esquerda para a direita).
+#+end_definition
+
+- [[id:definition--linguagens--arvore-de-parsing-1][ [árvore de parsing] ]]: a ordenação dos filhos é essencial para que a leitura das folhas preserve a sequência da cadeia de entrada.

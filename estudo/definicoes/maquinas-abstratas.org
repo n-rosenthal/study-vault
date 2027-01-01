@@ -1,0 +1,23 @@
+:PROPERTIES:
+:ID:       definition--computacao--maquina-abstrata-1
+:END:
+#+TITLE: (definition) Máquina Abstrata
+#+DATE: [2027-01-01 sex]
+#+DESCRIPTION: Definição de máquina abstrata, espaço de estados, transição e semântica operacional
+#+STATUS: semente
+#+NOTE_TYPE: conceito
+#+FILETAGS: :definition:publish:computacao:conceito:
+
+- Definição
+:PROPERTIES:
+:ID:       definition--computacao--maquina-abstrata-1-ext
+:CUSTOM_ID: def-ext
+:ROLE:     definition
+:END:
+
+#+ATTR_HTML: :id definition--computacao--maquina-abstrata-1-ext :class semantic-block definition
+#+begin_definition
+Uma *máquina abstrata* é um modelo matemático ou computacional de um processador, definido por um conjunto de estados \( \Sigma_M \), estados iniciais/finais e uma [[id:definition--algebra--function-1][função]] (ou relação) de transição \( \delta : \Sigma_M \times \text{Instr} \to \Sigma_M \), que abstrai detalhes físicos de hardware para especificar a execução de instruções ou programas.
+#+end_definition
+
+- [[id:definition--computacao--ambiente-de-execucao-1][ [ambiente de execução] ]]: enquanto a máquina abstrata define o modelo de computação e o conjunto de instruções, o ambiente de execução fornece os serviços concretos em torno dela (memória gerenciada, pilha de chamadas, E/S, bibliotecas e runtime).
