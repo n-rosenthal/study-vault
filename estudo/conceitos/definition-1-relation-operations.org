@@ -16,13 +16,13 @@
 :END:
 
 #+ATTR_HTML: :id definition--algebra--relation-ops-1-ext :class semantic-block definition
-#+begin_definition
+#+begin_definicao
 Sejam \( \dot{r} \subseteq A \times B \) e \( \dot{s} \subseteq B \times C \) duas [[id:definition--algebra--binary-relation-1][relações binárias]]:
 - A *relação identidade* \( \mathrm{id}_A \subseteq A \times A \) relaciona cada elemento de \( A \) apenas consigo mesmo.
 - A *relação inversa* (ou *transposta*) \( \dot{r}^{-1} \subseteq B \times A \) contém os pares \( (b, a) \) tais que \( (a, b) \in \dot{r} \).
 - A *composição* \( \dot{s} \circ \dot{r} \subseteq A \times C \) relaciona \( a \in A \) com \( c \in C \) quando existe algum intermediário \( b \in B \) tal que \( a \mathrel{\dot{r}} b \) e \( b \mathrel{\dot{s}} c \).
 Uma endorrelação \( \dot{r} \subseteq A \times A \) é dita *reflexiva*, *simétrica*, *antissimétrica* ou *transitiva* conforme satisfaça os axiomas estruturais abaixo.
-#+end_definition
+#+end_definicao
 
 * Formalização
 :PROPERTIES:

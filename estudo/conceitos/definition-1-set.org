@@ -16,11 +16,11 @@
 :END:
 
 #+ATTR_HTML: :id definition--algebra--set-1-ext :class semantic-block definition
-#+begin_definition
+#+begin_definicao
 Um *conjunto* \( A \) é uma /coleção bem-definida de objetos/, denominados *elementos* \( a \) de \( A \).
 Quando \( a \) pertence à coleção \( A \), escrevemos \( a \in A \); caso contrário, escrevemos \( a \notin A \).
 Dois conjuntos \( A \) e \( B \) são idênticos (\( A = B \)) se, e somente se, possuem exatamente os mesmos elementos.
-#+end_definition
+#+end_definicao
 
 * Formalização
 :PROPERTIES:

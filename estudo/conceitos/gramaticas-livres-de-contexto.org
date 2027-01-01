@@ -1,0 +1,28 @@
+:PROPERTIES:
+:ID:       definition--linguagens--gramatica-livre-de-contexto-1
+:END:
+#+TITLE: (definition) Gramática Livre de Contexto
+#+DATE: [2027-01-01 sex]
+#+DESCRIPTION: Definição formal de GLC (4-tupla), derivações e linguagem gerada
+#+STATUS: semente
+#+NOTE_TYPE: conceito
+#+FILETAGS: :definition:publish:linguagens:conceito:
+
+- Definição
+:PROPERTIES:
+:ID:       definition--linguagens--gramatica-livre-de-contexto-1-ext
+:CUSTOM_ID: def-ext
+:ROLE:     definition
+:END:
+
+#+ATTR_HTML: :id definition--linguagens--gramatica-livre-de-contexto-1-ext :class semantic-block definition
+#+begin_definicao
+Uma *gramática livre de contexto* (GLC) é uma 4-tupla \( G = (V, \Sigma, R, S) \), onde:
+- \( V \) é um [[id:definition--algebra--set-1][conjunto]] finito de variáveis (não-terminais);
+- \( \Sigma \) é um conjunto finito de símbolos terminais, disjunto de \( V \);
+- \( R \subseteq V \times (V \cup \Sigma)^* \) é um conjunto finito de regras de produção, escritas como \( A \to \alpha \);
+- \( S \in V \) é o símbolo inicial.
+Dizemos que a regra é *livre de contexto* porque a substituição de \( A \) por \( \alpha \) independe dos símbolos que cercam \( A \) na forma sentencial.
+#+end_definicao
+
+- [[id:definition--linguagens--arvore-de-parsing-1][ [árvore de parsing] ]]: toda derivação válida em uma GLC \( G \) corresponde a uma ou mais árvores de derivação (ou árvores de parsing) cujas folhas, lidas da esquerda para a direita, formam uma cadeia \( w \in \Sigma^* \).

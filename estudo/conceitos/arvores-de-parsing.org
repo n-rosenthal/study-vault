@@ -1,0 +1,28 @@
+:PROPERTIES:
+:ID:       definition--linguagens--arvore-de-parsing-1
+:END:
+#+TITLE: (definition) Árvore de Parsing
+#+DATE: [2027-01-01 sex]
+#+DESCRIPTION: Definição de árvore de parsing (árvore de derivação), raiz, nós internos, folhas e ambiguidade
+#+STATUS: semente
+#+NOTE_TYPE: conceito
+#+FILETAGS: :definition:publish:linguagens:conceito:
+
+- Definição
+:PROPERTIES:
+:ID:       definition--linguagens--arvore-de-parsing-1-ext
+:CUSTOM_ID: def-ext
+:ROLE:     definition
+:END:
+
+#+ATTR_HTML: :id definition--linguagens--arvore-de-parsing-1-ext :class semantic-block definition
+#+begin_definicao
+Seja \( G = (V, \Sigma, R, S) \) uma [[id:definition--linguagens--gramatica-livre-de-contexto-1][gramática livre de contexto]].
+Uma *árvore de parsing* (ou *árvore de derivação*) para uma cadeia \( w \in \Sigma^* \) é uma [[id:definition--grafos--arvore-ordenada-1][árvore ordenada]] enraizada tal que:
+- a raiz é rotulada com o símbolo inicial \( S \);
+- cada nó interno é rotulado com uma variável \( A \in V \);
+- se um nó interno \( A \) tem filhos rotulados \( X_1, X_2, \dots, X_k \) (da esquerda para a direita), então \( A \to X_1 X_2 \dots X_k \in R \) (ou \( \varepsilon \) se não houver filhos);
+- a concatenação dos rótulos das folhas, da esquerda para a direita, é igual a \( w \).
+#+end_definicao
+
+- [[id:definition--compiladores--interpretadores-1][ [interpretadores] ]]: na análise sintática e na avaliação semântica, a árvore de parsing explicita a estrutura hierárquica da entrada antes de eventual redução a uma AST ou execução direta.

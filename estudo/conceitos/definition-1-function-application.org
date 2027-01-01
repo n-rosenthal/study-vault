@@ -16,10 +16,10 @@
 :END:
 
 #+ATTR_HTML: :id definition--algebra--function-1-ext :class semantic-block definition
-#+begin_definition
+#+begin_definicao
 Sejam \( A \) e \( B \) dois [[id:definition--algebra--set-1][conjuntos]] quaisquer. Uma *função* (ou *aplicação*) \( f : A \to B \) é uma [[id:definition--algebra--binary-relation-1][relação binária]] \( f \subseteq A \times B \) que é simultaneamente /total/ (todo \( a \in A \) está relacionado a algum \( b \in B \)) e /determinística/ (cada \( a \in A \) está relacionado a no máximo um \( b \in B \)).
 Uma função \( f : A \to B \) é dita *injetiva* se elementos distintos têm imagens distintas, *sobrejetiva* se sua imagem coincide com \( B \), e *bijetiva* se for injetiva e sobrejetiva.
-#+end_definition
+#+end_definicao
 
 * Formalização
 :PROPERTIES:

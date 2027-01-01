@@ -1,0 +1,24 @@
+:PROPERTIES:
+:ID:       definition--compiladores--interpretadores-1
+:END:
+#+TITLE: (definition) Interpretadores
+#+DATE: [2027-01-01 sex]
+#+DESCRIPTION: Definição de interpretador, execução direta de programas e diferença em relação a compiladores
+#+STATUS: semente
+#+NOTE_TYPE: conceito
+#+FILETAGS: :definition:publish:compiladores:conceito:
+
+- Definição
+:PROPERTIES:
+:ID:       definition--compiladores--interpretadores-1-ext
+:CUSTOM_ID: def-ext
+:ROLE:     definition
+:END:
+
+#+ATTR_HTML: :id definition--compiladores--interpretadores-1-ext :class semantic-block definition
+#+begin_definicao
+Seja \( L \) uma [[id:definition--linguagens--linguagem-formal-1][linguagem formal]] e \( M \) uma [[id:definition--computacao--maquina-abstrata-1][máquina abstrata]] (ou ambiente de execução).
+Um *interpretador* para \( L \) é um programa ou sistema que lê, analisa e executa diretamente os comandos ou expressões de um programa \( P \in L \) sobre um estado \( \sigma \), produzindo resultados ou efeitos colaterais sem exigir previamente a tradução completa de \( P \) para um arquivo de código de máquina autônomo.
+#+end_definicao
+
+- [[id:definition--compiladores--compiladores-1][ [compiladores] ]]: enquanto um compilador traduz um programa fonte \( P \in L \) em um programa alvo \( P' \in L' \) para execução posterior, um interpretador intercala análise e execução — podendo operar sobre [[id:definition--linguagens--arvore-de-parsing-1][árvores de parsing]], ASTs ou [[id:definition--computacao--bytecode-1][bytecode]].

@@ -16,11 +16,11 @@
 :END:
 
 #+ATTR_HTML: :id definition--algebra--binary-relation-1-ext :class semantic-block definition
-#+begin_definition
+#+begin_definicao
 Sejam \( A \) e \( B \) dois [[id:algebra--set--def][conjuntos]] quaisquer.
 Uma =relação binária= \( \dot{r} \) de \( A \) para \( B \) é um [[id:algebra--set--def][subconjunto]] do [[id:algebra--cartesian-product--def][produto cartesiano]] \( A \times B \), isto é, \( \dot{r} \subseteq A \times B \).
 Quando \( (a, b) \in \dot{r} \), escrevemos \( a \mathrel{\dot{r}} b \) e dizemos que \( a \) está relacionado com \( b \) por \( \dot{r} \).
-#+end_definition
+#+end_definicao
 
 * Formalização
 :PROPERTIES:

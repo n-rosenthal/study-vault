@@ -16,11 +16,11 @@
 :END:
 
 #+ATTR_HTML: :id definition--algebra--subset-1-ext :class semantic-block definition
-#+begin_definition
+#+begin_definicao
 Sejam \( A \) e \( B \) dois [[id:definition--algebra--set-1][conjuntos]] quaisquer.
 Dizemos que \( A \) é um *subconjunto* de \( B \) (ou que \( A \) está contido em \( B \)), denotado por \( A \subseteq B \), se todo elemento de \( A \) é também elemento de \( B \).
 Quando \( A \subseteq B \) e \( A \neq B \), dizemos que \( A \) é um *subconjunto próprio* de \( B \) (\( A \subsetneq B \)).
-#+end_definition
+#+end_definicao
 
 * Formalização
 :PROPERTIES:

@@ -29,7 +29,7 @@
 
 *** processadores de texto
 **** [[id:compilers--def][compiladores]]
-**** =conceito/interpretador=
+**** [[id:definition--compiladores--interpretadores-1][interpretadores]]
 
 *** estrutura de um =conceito/compilador=
 **** [[id:compilers--analysis-and-synthesis--def][/front-end/ e /back-end/ & /análise/ e /síntese/]]
@@ -143,8 +143,8 @@ lemos a seta \(\to\) na regra acima como “pode ter a forma”, isto é, ~stmt~
 
 Em uma produção, elementos léxicos como a /keyword/ ~if~ e os parêntes ~(~ e ~)~ são chamados /terminais/. Variáveis como ~expr~ e ~stmt~, representam sequências de terminais, e são chamados /não-terminais/.
 
-**** componentes de uma /gramática livre de contexto/
-Uma /gramática livre de contexto/ \( \mathbf{G} \) é uma \( 4- \)upla [[cita:compilers-principles-techniques-and-tools::p. 42, \S 2.2.1]] :
+**** componentes de uma [[id:definition--linguagens--gramatica-livre-de-contexto-1][/gramática livre de contexto/]]
+Uma /g [[id:definition--linguagens--gramatica-livre-de-contexto-1][/gramática livre de contexto/]] \( \mathbf{G} \) é uma \( 4- \)upla [[cita:compilers-principles-techniques-and-tools::p. 42, \S 2.2.1]] :
 
 1. Um conjunto \( T \) de /símbolos/ *terminais*, ocasionalmente referidos como *tokens*, pois são os símbolos elementares da linguagem conforme definidos em sua gramática.
 2. Um conjunto \( \mathit{N} \) de /símbolos/ *não-terminais*, ocasionalmente referidos por *variáveis sintáticas*. Cada não-terminal é um conjunto de /strings/ de terminais.
@@ -155,7 +155,7 @@ Uma /gramática livre de contexto/ \( \mathbf{G} \) é uma \( 4- \)upla [[cita:c
 
 *Especificam-se gramáticas enquanto /listas de produções/. O /símbolo inicial/ é o /primeiro símbolo a aparecer na gramática/.* [[cita:compilers-principles-techniques-and-tools::p. 43]]
 
-**** (~Example 2.1~) exemplo de uma /gramática livre de contexto/
+**** (~Example 2.1~) exemplo de uma [[id:definition--linguagens--gramatica-livre-de-contexto-1][/gramática livre de contexto/]]
 #+ATTR_CITA: :ref compilers-principles-techniques-and-tools :pag p. 41
 #+begin_quote
 Several examples in this chapter use expressions consisting of digits and plus and minus signs; e.g., strings such as 9-5+2, 3-1, or 7. Since a plus or minus sign must appear between two digits, we refer to such expressions as "/lists of digits separated by plus or minus signs/." The following grammar describes the syntax of these expressions. The productions are:
@@ -191,7 +191,7 @@ A /string of terminals/ is a sequence of zero or more terminals.
 The string of zero terminals, written as \epsilon , is called the /empty string/. 
 #+end_quote
 
-**** (~Example 2.2~) Derivações para a gramática (~2.1~)
+**** (~Example 2.2~) Derivações para a  [[id:definition--linguagens--gramatica-livre-de-contexto-1][/gramática/]] (~2.1~)
 A linguagem definida pela gramática em ~(2.2)~ consiste de listas de dígitos separadas por sinais \( + \) e \( - \).
 
 #+ATTR_CITA: :ref compilers-principles-techniques-and-tools :pag p. 44, Example 2.2
@@ -204,7 +204,7 @@ b) 9-5 is a list by production (2.2), since 9 is a list and 5 is a digit.
 c) 9-5+2 is a list by production (2.1), since 9-5 is a list and 2 is a digit.
 #+end_quote
 
-**** (~Example 2.3)~ Gramática para chamadas de função em Java
+**** (~Example 2.3)~  [[id:definition--linguagens--gramatica-livre-de-contexto-1][/gramática/]] para chamadas de função em Java
 #+ATTR_CITA: :ref compilers-principles-techniques-and-tools :pag pp. 44, 45; Example 2.3
 #+begin_quote
 *Example 2.3*: A somewhat different sort of /list/ is the /list of parameters/ in a

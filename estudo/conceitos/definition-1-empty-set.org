@@ -16,10 +16,10 @@
 :END:
 
 #+ATTR_HTML: :id definition--algebra--empty-set-1-ext :class semantic-block definition
-#+begin_definition
+#+begin_definicao
 O *conjunto vazio*, denotado por \( \emptyset \) (ou \( \{\} \)), é o único [[id:definition--algebra--set-1][conjunto]] que não possui nenhum elemento.
 Pelo princípio da extensionalidade, existe um único conjunto vazio, e ele é subconjunto de qualquer conjunto \( A \) (\( \emptyset \subseteq A \)).
-#+end_definition
+#+end_definicao
 
 * Formalização
 :PROPERTIES:

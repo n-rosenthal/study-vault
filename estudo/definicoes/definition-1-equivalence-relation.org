@@ -16,10 +16,10 @@
 :END:
 
 #+ATTR_HTML: :id definition--algebra--equivalence-relation-1-ext :class semantic-block definition
-#+begin_definition
+#+begin_definicao
 Uma [[id:definition--algebra--relation-ops-1][relação binária homogênea]] \( {\sim} \subseteq A \times A \) sobre um [[id:definition--algebra--set-1][conjunto]] \( A \) é chamada de *relação de equivalência* se for simultaneamente /reflexiva/, /simétrica/ e /transitiva/.
 Para cada \( a \in A \), a *classe de equivalência* \( [a]_{\sim} \) é o [[id:definition--algebra--subset-1][subconjunto]] de todos os elementos \( x \in A \) tais que \( x \sim a \). O *conjunto quociente* \( A/{\sim} \) é a coleção de todas as classes de equivalência de \( A \) módulo \( {\sim} \).
-#+end_definition
+#+end_definicao
 
 * Formalização
 :PROPERTIES:

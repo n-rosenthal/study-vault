@@ -16,10 +16,10 @@
 :END:
 
 #+ATTR_HTML: :id definition--algebra--binary-operation-1-ext :class semantic-block definition
-#+begin_definition
+#+begin_definicao
 Seja \( S \) um [[id:definition--algebra--set-1][conjunto]] qualquer.
 Uma *operação binária* (ou *lei de composição interna*) sobre \( S \) é uma [[id:definition--algebra--function-1][função]] \( \star : S \times S \to S \) definida no [[id:definition--algebra--cartesian-product-1][produto cartesiano]] \( S \times S \) com valores em \( S \).
-#+end_definition
+#+end_definicao
 
 - [[id:definition--algebra--subset-closed-under-binary-operation-1][ [subconjunto fechado sob relação binária] ]]: quando uma *operação binária* aplica-se a todos os elementos \( e \in H \) de um [[id:definition--algebra--subset-1][subconjunto]]  \( H \subseteq S \), então dizemos que este subconjunto é /fechado sob/ a relação binária.
 

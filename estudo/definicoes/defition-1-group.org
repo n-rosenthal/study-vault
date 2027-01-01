@@ -16,14 +16,14 @@
 :END:
 
 #+ATTR_HTML: :id definition--algebra--group-1-ext :class semantic-block definition
-#+begin_definition
+#+begin_definicao
 Um *grupo* é um [[id:definition--algebra--set-1][conjunto]] \( G \) munido de uma [[id:definition--algebra--binary-operation-1][operação binária]] \( \cdot : G \times G \to G \) (ou [[id:algebra--monoid--def][monoide]] \( (G, \cdot, e) \)) que satisfaz três axiomas:
 1. *Associatividade:* \( (a \cdot b) \cdot c = a \cdot (b \cdot c) \) para quaisquer \( a, b, c \in G \).
 2. *Elemento Neutro:* Existe \( e \in G \) tal que \( e \cdot a = a \cdot e = a \) para todo \( a \in G \).
 3. *Elemento Inverso:* Para cada \( a \in G \), existe \( a^{-1} \in G \) tal que \( a \cdot a^{-1} = a^{-1} \cdot a = e \).
 
 Quando a operação também é comutativa (\( a \cdot b = b \cdot a \)), dizemos que \( G \) é um *grupo abeliano* (ou *comutativo*).
-#+end_definition
+#+end_definicao
 
 * Formalização
 :PROPERTIES:

@@ -16,6 +16,6 @@
 :END:
 
 #+ATTR_HTML: :id definition--algebra--binary-operation-1-ext :class semantic-block definition
-#+begin_definition
+#+begin_definicao
 Seja \( S \) um [[id:definition--algebra--set-1][conjunto]] qualquer e seja \( \star : S \times S \to S \) uma [[id:definition--algebra--binary-operation-2][operação binária]] qualquer. Então, se um [[id:definition--algebra--subset-1][subconjunto]] \( H \subseteq S \) é dito *fechado* sob \( \star \) se \( a \star b \in H \) para quaisquer \( a, b \in H \).
-#+end_definition
+#+end_definicao

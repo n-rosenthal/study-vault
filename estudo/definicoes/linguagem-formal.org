@@ -1,0 +1,24 @@
+:PROPERTIES:
+:ID:       definition--linguagens--linguagem-formal-1
+:END:
+#+TITLE: (definition) Linguagem Formal
+#+DATE: [2027-01-01 sex]
+#+DESCRIPTION: Definição de alfabeto, cadeia, linguagem formal sobre um alfabeto e operações básicas
+#+STATUS: semente
+#+NOTE_TYPE: conceito
+#+FILETAGS: :definition:publish:linguagens:conceito:
+
+- Definição
+:PROPERTIES:
+:ID:       definition--linguagens--linguagem-formal-1-ext
+:CUSTOM_ID: def-ext
+:ROLE:     definition
+:END:
+
+#+ATTR_HTML: :id definition--linguagens--linguagem-formal-1-ext :class semantic-block definition
+#+begin_definicao
+Seja \( \Sigma \) um [[id:definition--algebra--set-1][conjunto]] finito e não vazio de símbolos, chamado *alfabeto*, e seja \( \Sigma^* \) o conjunto de todas as cadeias finitas (incluindo a cadeia vazia \( \varepsilon \)) formadas por elementos de \( \Sigma \).
+Uma *linguagem formal* sobre \( \Sigma \) é um [[id:definition--algebra--subset-1][subconjunto]] \( L \subseteq \Sigma^* \).
+#+end_definicao
+
+- [[id:definition--linguagens--gramatica-livre-de-contexto-1][ [gramática livre de contexto] ]]: uma linguagem formal pode ser especificada de forma gerativa por uma gramática (como uma GLC) ou de forma reconhecedora por um autômato.

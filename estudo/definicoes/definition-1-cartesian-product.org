@@ -16,11 +16,11 @@
 :END:
 
 #+ATTR_HTML: :id definition--algebra--cartesian-product-1-ext :class semantic-block definition
-#+begin_definition
+#+begin_definicao
 Sejam \( A \) e \( B \) dois [[id:definition--algebra--set-1][conjuntos]] quaisquer.
 O *produto cartesiano* de \( A \) por \( B \), denotado por \( A \times B \), é o conjunto de todos os /pares ordenados/ \( (a, b) \) cuja primeira coordenada pertence a \( A \) e cuja segunda coordenada pertence a \( B \).
 Dois pares ordenados \( (a_1, b_1) \) e \( (a_2, b_2) \) são iguais se, e somente se, \( a_1 = a_2 \) e \( b_1 = b_2 \).
-#+end_definition
+#+end_definicao
 
 * Formalização
 :PROPERTIES:

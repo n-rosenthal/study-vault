@@ -16,13 +16,13 @@
 :END:
 
 #+ATTR_HTML: :id definition--algebra--set-operations-1-ext :class semantic-block definition
-#+begin_definition
+#+begin_definicao
 Sejam \( A \) e \( B \) dois [[id:definition--algebra--subset-1][subconjuntos]] de um conjunto universo \( U \). Definimos as operações booleanas fundamentais:
 - A *união* \( A \cup B \) é o [[id:definition--algebra--set-1][conjunto]] formado pelos elementos que pertencem a \( A \) ou a \( B \).
 - A *interseção* \( A \cap B \) é o conjunto formado pelos elementos que pertencem simultaneamente a \( A \) e a \( B \). Quando \( A \cap B = \emptyset \), dizemos que \( A \) e \( B \) são /disjuntos/.
 - A *diferença* \( A \setminus B \) é o conjunto dos elementos de \( A \) que não pertencem a \( B \).
 - O *complemento* \( A^c \) (relativo a \( U \)) é a diferença \( U \setminus A \).
-#+end_definition
+#+end_definicao
 
 * Formalização
 :PROPERTIES:
