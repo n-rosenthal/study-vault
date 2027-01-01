@@ -110,11 +110,9 @@ A *geração de código intermediário* tem, até o momento, duas opções de *r
 
 O /three-address code/ considera a forma
 
-\((
-
-x = y \mathbf{op} z
-
-\))
+\[
+x = y\;\mathbf{op}\;z
+\]
 
 
 onde
@@ -141,7 +139,7 @@ usando as variáveis ~expr~ para representar uma /expressão/; e ~stmt~, um /sta
 
 ~stmt \to if ( expr ) stmt else stmt~
 
-lemos a seta \to na regra acima como "pode ter a forma", isto é, ~stmt~ /pode der a forma de/ ~if ( expr ) stmt else stmt~.
+lemos a seta \(\to\) na regra acima como “pode ter a forma”, isto é, ~stmt~ /pode ter a forma de/ ~if ( expr ) stmt else stmt~.
 
 Em uma produção, elementos léxicos como a /keyword/ ~if~ e os parêntes ~(~ e ~)~ são chamados /terminais/. Variáveis como ~expr~ e ~stmt~, representam sequências de terminais, e são chamados /não-terminais/.
 
@@ -216,11 +214,13 @@ lists is that an empty list of parameters may be found between the terminals
 ~(~ and ~)~ (=isto é, a lista de parâmetros vazia, em uma chamada de função, é escrita '()', 'foo()'=). We may start to develop a grammar for such sequences with the
 productions:
 
-\((
-call \to id ( optparams )
-optparams \to params | \epsilon
-params \to params , param | param
-\))
+\[
+\begin{aligned}
+\textit{call} &\to \textit{id}\;(\,\textit{optparams}\,)\\
+\textit{optparams} &\to \textit{params}\mid\epsilon\\
+\textit{params} &\to \textit{params},\textit{param}\mid\textit{param}
+\end{aligned}
+\]
 
 Note that the second possible body for ~optpamms~ ("optional parameter list") is \epsilon, which stands for the /empty string of symbols/. That is, ~optparams~ *can be replaced by the empty string* , so *a call can consist of a function name followed by the two-terminal string* ~()~.
 
@@ -335,70 +335,86 @@ Em *C*, o operador *atribuição* ~=~ é *associativo à direita*. A expressão 
 **** uma gramática livre de contexto para /associação à direita/
 Podemos definir a /associatividade à direita/ de um [[id:definition--algebra--binary-operation-2][operador binário]] *mixfixado* (por exemplo, ~=~) para produzir /strings/ como ~a=b=c~ com gramáticas dessa natureza:
 
-\((
-\text{right} \to \text{letter} = \text{right} | \text{letter}
-\text{letter} \to a | b | ... | \
-\))
+\[
+\begin{aligned}
+\textit{right} &\to \textit{letter}=\textit{right}\mid\textit{letter}\\
+\textit{letter} &\to a\mid b\mid\cdots\mid z
+\end{aligned}
+\]
 
 **** (~imagem~) Comparação de árvores de /parsing/ conforme associatividade
 #+ATTR_ORG: :width 600
 [[file:compilers--parse-trees-for-left-and-right-associative-gramars.png]]
 
 *** Precedência de Operadores
-Considere agora a expressão ~9+5*2~. Duas interpretações são, novamente, possíveis: ~(9+5)*2~ e ~9+(5*2)~; dois resultados distintos são produzidos, também. Aqui as regra de associatividade não nos auxiliam a resolver esta /ambiguidade/.
+Considere agora a expressão ~9+5*2~. Duas interpretações são, novamente, possíveis: ~(9+5)*2~ e ~9+(5*2)~; dois resultados distintos são produzidos, também. Aqui, as regras de associatividade não nos auxiliam a resolver esta /ambiguidade/.
 
 #+begin_definicao
 Dados dois [[id:definition--algebra--binary-operation-2][operadores binários]] \( \text{op}_1 \) e  \( \text{op}_2 \), dizemos que  \( \text{op}_1 \) tem /maior/ *precedência* do que  \( \text{op}_2 \) se  \( \text{op}_1 \) /toma para si/ um operando ambíguo antes que  \( \text{op}_2 \).
 #+end_definicao
 
 #+begin_definicao
-Sejam [[id:definition--algebra--binary-operation-2][operadores binários]] \( \text{op}_1 \),  \( \text{op}_2 \in \mathbf{OP}^{2}\). Seja \( \text{precedence : \mathbf{OP}^{2} \to \mathbf{N} \) o mapeamento de operadores binários para naturais conforme sua /precedência/, então
-
-\( \text{op}_1 \prec \text{op}_2 \iff \text{precedence}(\text{op}_1) \gt \text{precedence}(\text{op}_2) \)
+Sejam \( \textit{op}_1,\textit{op}_2 \in \mathbf{OP}^{(2)} \) operadores binários. Seja
+\( \operatorname{prec} : \mathbf{OP}^{(2)} \to \mathbb{N} \) a função que atribui
+a cada operador sua precedência. Definimos:
+\[
+\operatorname{prec}(\textit{op}_1) > \operatorname{prec}(\textit{op}_2)
+\iff \textit{op}_1 \succ_p \textit{op}_2.
+\]
 #+end_definicao
 
-*Por convenção*, a precedência de ~*~ é maior que ~+~, portant devemos ler ~9+5*2~ como ~9+(5*2)~.
+*Por convenção*, a precedência de ~*~ é maior que ~+~, portanto, devemos ler ~9+5*2~ como ~9+(5*2)~.
 
 *** (~Example 2.6~) Uma /gramática/ para /expressões aritméticas/
-Podemos construir uma =conceito/gramática livre de contexto= a partir de uma *tabela* mostrando a *precedência* e a *associatividade* dos [[id:definition--algebra--binary-operation-2][operadores binários]]. Na tabela, /operadores na mesma linha tem a mesma associatividade e precedência/:
+Podemos construir uma =conceito/gramática livre de contexto= a partir de uma *tabela* mostrando a *precedência* e a *associatividade* dos [[id:definition--algebra--binary-operation-2][operadores binários]]. Na tabela, /operadores na mesma linha têm a mesma associatividade e precedência/:
 
 | associatividade | operador | operador |
 |-----------------+----------+----------|
 | /à esquerda/      | \( + \)  | \( - \)  |
 | /à esquerda/      | \( \times \)  | \( \div \)  |
 
-Quanto *mais à baixo* na tabela, *maior a precedência*: /e.g./, \( \text{precedence}(\times) \gt \text{precedence}(-) \). 
+Quanto *mais abaixo* na tabela, *maior a precedência*: /e.g./, \( \operatorname{prec}(\times) > \operatorname{prec}(+) \). 
 
 Por enquanto, queremos *dois níveis de precedência*, então precisamos de *dois não-terminais* para expressar os níveis de precedência: \( \textit{expr} \) e \( \textit{term} \). Além disso, precisamos de um /terceiro/ *não-terminal* para expressar as *unidades básicas* das nossas expressões aritméticas: \( \textit{factor} \).
 
-\( \textit{factor} \to \textb{digit} | ( \textit{expr} \)
+\[ \textit{factor} \to \textit{digit} \mid (\,\textit{expr}\,) \]
 
-Na linguagem descrita, as *unidades básicas* são ou /dígitos/, números, ou /expressões envoltas em parênteses/.
+Na linguagem descrita, as *unidades básicas* são ou /dígitos/ (números) ou /expressões envoltas em parênteses/.
 
 *Começamos pelos operadores de maior precedência*, isto é, os mais abaixo na tabela. Considerando os operadores \( \times \) e \( \div \), devemos escrever suas produções conforme sua /associatividade à esquerda/. É semelhante à =conceito/associação à esquerda em listas=, vista anteriormente. *O nível mais alto de precedência* é expresso pelo *não-terminal* \( \textit{term} \).
 
-\((
-\textit{term} \to \textit{term} \times \textb{factor}
-              | \textit{term} \div \textb{factor}
-              | \textb{factor}
-\))
+\[
+\begin{aligned}
+\textit{term} &\to \textit{term}\times\textit{factor}\\
+              &\mid \textit{term}\div\textit{factor}\\
+              &\mid \textit{factor}
+\end{aligned}
+\]
 
-*Os operadores de menor precedência* \( \plus \) e \( \minus \) são expressos pelo *não-terminal* \( \textit{expr} \). De forma análoga, suas produções são listas de termos associados à esquerda:
+*Os operadores de menor precedência* \( + \) e \( - \) são expressos pelo *não-terminal* \( \textit{expr} \). De forma análoga, suas produções são listas de termos associados à esquerda:
 
-\((
-\textit{expr} \to \textit{expr} \plus \textb{term}
-              | \textit{expr} \minus \textb{term}
-              | \textb{term}
-\))
+\[
+\begin{aligned}
+\textit{expr} &\to \textit{expr}+\textit{term}\\
+              &\mid \textit{expr}-\textit{term}\\
+              &\mid \textit{term}
+\end{aligned}
+\]
 
 
 A =conceito/gramática livre de contexto= resultante é:
 
-\((
-\textit{expr} \to \textit{expr} \plus \textb{term} | \textit{expr} \minus \textb{term} | \textb{term}
-\textit{term} \to \textit{term} \times \textb{factor} | \textit{term} \div \textb{factor} | \textb{factor}
-\textit{factor} \to \textb{digit} | ( \textit{expr}
-\))
+\[
+\begin{aligned}
+\textit{expr} &\to \textit{expr}+\textit{term}
+              \mid \textit{expr}-\textit{term}
+              \mid \textit{term}\\
+\textit{term} &\to \textit{term}\times\textit{factor}
+              \mid \textit{term}\div\textit{factor}
+              \mid \textit{factor}\\
+\textit{factor} &\to \textit{digit}\mid(\,\textit{expr}\,)
+\end{aligned}
+\]
 
 
 *** Generalização para \( n \) operadores
